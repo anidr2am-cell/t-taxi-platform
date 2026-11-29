@@ -286,9 +286,8 @@ class AdminDispatchService {
     settlementBlocked = false,
     settlementBlockReason = null,
   ) {
-    const eligibilityState = settlementBlocked
-      ? "NOT_ELIGIBLE"
-      : this.mapDriverEligibility(row);
+    // Settlement debt blocks self-claim, not explicit administrator assignment.
+    const eligibilityState = this.mapDriverEligibility(row);
     return {
       driverId: row.id,
       displayName: row.name,
@@ -1227,19 +1226,7 @@ class AdminDispatchService {
         errorCode: ERROR_CODES.DRIVER_NOT_ELIGIBLE,
       });
     }
-    const blocked =
-      await this.commissionSettlementService.driverHasBlockingSettlement(
-        driver.id,
-      );
-    if (blocked) {
-      throw new AppError(
-        "This driver cannot receive a new job until the previous settlement is confirmed.",
-        {
-          statusCode: HTTP_STATUS.CONFLICT,
-          errorCode: ERROR_CODES.DRIVER_NOT_ELIGIBLE,
-        },
-      );
-    }
+    // Keep operational checks; only the administrator may assign despite debt.
     return driver;
   }
 

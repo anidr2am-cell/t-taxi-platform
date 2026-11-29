@@ -1604,15 +1604,7 @@ class BookingService {
         errorCode: ERROR_CODES.DRIVER_NOT_ELIGIBLE,
       });
     }
-    if (
-      this.commissionSettlementService
-      && await this.commissionSettlementService.driverHasBlockingSettlement(driver.id)
-    ) {
-      throw new AppError('Driver has a blocking settlement', {
-        statusCode: HTTP_STATUS.CONFLICT,
-        errorCode: ERROR_CODES.DRIVER_NOT_ELIGIBLE,
-      });
-    }
+    // Explicit administrator assignment may bypass commission debt only.
     const vehicle = await this.driverRepository.findMatchingVehicle(
       conn,
       driver.id,

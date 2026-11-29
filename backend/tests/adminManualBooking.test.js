@@ -412,7 +412,6 @@ for (const [driverId, expectedCode] of [
   [98, 'DRIVER_NOT_ELIGIBLE'],
   [97, 'DRIVER_VEHICLE_NOT_FOUND'],
   [96, 'DRIVER_BOOKING_TIME_CONFLICT'],
-  [95, 'DRIVER_NOT_ELIGIBLE'],
 ]) {
   test(`createAdminManualBooking rejects ineligible direct driver ${driverId}`, async () => {
     const { service, calls, input, restoreContainer } = createHarness();
@@ -788,4 +787,16 @@ test('new manual airport pickup persists code inferred from registered boundary'
    assert.equal(calls.transferUpsertPayload.airportId,1);
    assert.equal(calls.transferUpsertPayload.airportCodeCustom,null);
  }finally{setRealtimeIo(null);restoreContainer();}
+});
+
+test('admin manual direct assignment allows commission debt without changing settlement', async () => {
+  const { service, calls, input, restoreContainer } = createHarness();
+  input.driverId = 95;
+  try {
+    const result = await service.createAdminManualBooking(input, ADMIN);
+    assert.equal(result.directAssignment.driverId,95);
+    assert.equal(calls.assignments.length,1);
+    assert.equal(calls.commits,1);
+    assert.equal(calls.rollbacks,0);
+  } finally { setRealtimeIo(null); restoreContainer(); }
 });
