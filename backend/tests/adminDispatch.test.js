@@ -1728,7 +1728,7 @@ test("assign creates exactly one active assignment", async () => {
   assert.equal(insertCount, 1);
 });
 
-test("reassign deactivates previous assignment and creates one new active assignment", async () => {
+test("admin reassign allows debt and preserves exactly one active assignment", async () => {
   let deactivated = false;
   let insertCount = 0;
   const bookingRepo = {
@@ -1786,7 +1786,7 @@ test("reassign deactivates previous assignment and creates one new active assign
     bookingRepo,
     driverRepo,
     {},
-    settlementStub,
+    { async driverHasBlockingSettlement() { return true; } },
     null,
     null,
     scoringService,
@@ -2176,7 +2176,7 @@ test("listDrivers marks pickup conflict without masking other errors", async () 
 });
 
 for (const pickup of ['2020-01-01 12:00:00','2099-01-01 12:00:00']) {
-  test(`admin assignment is not restricted by pickup ${pickup}`, async () => {
+  test(`admin assignment permits debt and is not restricted by pickup ${pickup}`, async () => {
     let committed = false;
     const conn = {async beginTransaction(){},async commit(){committed=true;},async rollback(){},release(){}};
     const repo = {
@@ -2191,7 +2191,7 @@ for (const pickup of ['2020-01-01 12:00:00','2099-01-01 12:00:00']) {
       async findActiveAssignmentPickupsForConflict(){return [];},
     };
     const statusService={async transitionInTransaction(){return {result:{},domainEvent:null,eventPayload:null};}};
-    const service=new AdminDispatchService({async getConnection(){return conn;}},repo,driverRepo,statusService,settlementStub,null,null,scoringService);
+    const service=new AdminDispatchService({async getConnection(){return conn;}},repo,driverRepo,statusService,{async driverHasBlockingSettlement(){return true;}},null,null,scoringService);
     const result=await service.assignDriver('TX209901010001',{driverId:6},{id:1,role:'ADMIN'});
     assert.equal(result.bookingStatus,'DRIVER_ASSIGNED');
     assert.equal(result.driver.driverId,6);
@@ -2207,3 +2207,22 @@ test('customer itinerary request is visible in admin detail without applying it'
  const service=new AdminDispatchService({},repository,{}, {},settlementStub,null,null,scoringService);
  const detail=await service.getBookingDetail(row.booking_number);assert.deepEqual(detail.customerChangeRequest,change);assert.equal(detail.route.destination.address,row.destination_address);assert.equal(detail.pricing.totalAmount,row.total_amount);
 });
+
+for (const conflict of [false,true]) {
+ test(`admin list allows debtor unless pickup conflicts: ${conflict}`,async()=>{
+  const driver={id:6,name:'QA Debtor',is_active:1,is_archived:0,status:'OFFLINE',active_assignment_count:1};
+  const service=new AdminDispatchService({async getConnection(){return {release(){}};}},
+    {async findBookingPickupContextByNumber(){return {id:1,scheduled_pickup_at:'2026-12-01 12:00:00'};}},
+    {async listForAdminAssignment(){return [driver];},async findActiveAssignmentPickupsForConflict(){return conflict?[{id:2,scheduled_pickup_at:'2026-12-01 12:30:00'}]:[];}},
+    {},{async driverHasBlockingSettlement(){return true;}},null,null,scoringService);
+  const [item]=await service.listDrivers({bookingNumber:'TX209901010001'});
+  assert.equal(item.assignmentEligible,!conflict);
+  assert.match(item.settlementBlockReason,/commission/);
+ });
+}
+for(const driver of [{id:6,is_active:0,status:'OFFLINE'},{id:6,is_active:1,is_archived:1,status:'OFFLINE'},{id:6,is_active:1,status:'SUSPENDED'}]) {
+ test(`admin debt exception keeps operational restrictions ${JSON.stringify(driver)}`,async()=>{
+  const service=new AdminDispatchService({}, {},{async findByIdForUpdate(){return driver;}},{},{async driverHasBlockingSettlement(){return true;}});
+  await assert.rejects(()=>service.ensureDriverEligible({},6),e=>e.errorCode===ERROR_CODES.DRIVER_NOT_ELIGIBLE);
+ });
+}

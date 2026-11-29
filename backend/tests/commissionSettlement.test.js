@@ -496,7 +496,7 @@ test('rejection requires reason via validator', async () => {
   assert.equal(res.status, 400);
 });
 
-test('overdue blocking prevents assignment', async () => {
+test('overdue debt permits explicit admin assignment', async () => {
   const bookingRepo = {};
   const driverRepo = {
     async findByIdForUpdate() {
@@ -526,10 +526,8 @@ test('overdue blocking prevents assignment', async () => {
     new (require('../src/services/driverCandidateScoring.service'))(),
   );
 
-  await assert.rejects(
-    () => service.ensureDriverEligible(conn, 5),
-    (err) => err.errorCode === ERROR_CODES.DRIVER_NOT_ELIGIBLE,
-  );
+  assert.equal((await service.ensureDriverEligible(conn, 5)).id, 5);
+  assert.equal(await settlementService.driverHasBlockingSettlement(5), true);
 });
 
 test('unresolved settlement blocks even before its due date', async () => {
