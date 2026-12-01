@@ -99,11 +99,13 @@ class _AdminFlightDepartureDialogState
             Text(widget.number),
             Text(t(8)),
             const SizedBox(height: 12),
+            Text(t(4)),
+            const SizedBox(height: 6),
             TextField(
               controller: _date,
               enabled: !_busy,
               decoration: InputDecoration(
-                labelText: t(4),
+                labelText: 'YYYY-MM-DD',
                 hintText: '2026-12-01',
               ),
               onChanged: (_) => setState(() {
@@ -132,7 +134,7 @@ class _AdminFlightDepartureDialogState
                         ? null
                         : (v) => setState(() => _selected = v),
                     title: Text(
-                      '${o['scheduledLocal']} · ${o['airportCode'] ?? ''}',
+                      '${(o['scheduledLocal'] as String).substring(0,10)} · ${(o['scheduledLocal'] as String).substring(11,16)} · ${o['airportCode'] ?? ''}',
                     ),
                   );
                 },

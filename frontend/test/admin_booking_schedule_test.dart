@@ -162,4 +162,15 @@ void main() {
       expect(api.saved, 0);
     },
   );
+  for(final lang in ['ko','en','th','ja','zh','zh-TW','ru']){
+    testWidgets('departure form does not truncate the date label at 375px $lang',(tester)async{
+      tester.view.physicalSize=const Size(375,950);tester.view.devicePixelRatio=1;
+      addTearDown(tester.view.resetPhysicalSize);addTearDown(tester.view.resetDevicePixelRatio);
+      final l10n=AppLocalizations(lang);await tester.pumpWidget(MaterialApp(home:Scaffold(body:AdminFlightDepartureDialog(api:FakeDepartureApi(),number:'TX209912010001',l10n:l10n))));
+      expect(find.text(AdminScheduleText.text(l10n,4)),findsOneWidget);
+      expect(tester.widget<Text>(find.text(AdminScheduleText.text(l10n,4))).maxLines,isNull);
+      expect(tester.takeException(),isNull);
+    });
+  }
+
 }
