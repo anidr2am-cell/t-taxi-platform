@@ -1,9 +1,11 @@
+import 'admin_schedule_text.dart';
 import '../../../l10n/app_localizations.dart';
 
 class AdminBookingView {
   static const needsAction = 'needs_action';
   static const issues = 'issues';
   static const today = 'today';
+  static const flightDepartureMissing = 'flight_departure_missing';
   static const upcoming = 'upcoming';
   static const inProgress = 'in_progress';
   static const settlement = 'settlement';
@@ -14,6 +16,7 @@ class AdminBookingView {
   static const ordered = [
     needsAction,
     today,
+    flightDepartureMissing,
     upcoming,
     inProgress,
     settlement,
@@ -28,6 +31,8 @@ class AdminOperationsUx {
     switch (view) {
       case AdminBookingView.needsAction:
         return l10n.t('admin_ops_view_needs_action');
+      case AdminBookingView.flightDepartureMissing:
+        return AdminScheduleText.text(l10n,0);
       case AdminBookingView.today:
         return l10n.t('admin_ops_view_today');
       case AdminBookingView.upcoming:
@@ -53,6 +58,8 @@ class AdminOperationsUx {
         return l10n.t('admin_ops_summary_needs_action');
       case 'unassigned':
         return l10n.t('admin_ops_summary_unassigned');
+      case 'flightDepartureMissing':
+        return AdminScheduleText.text(l10n,0);
       case 'today':
         return l10n.t('admin_ops_summary_today');
       case 'inProgress':
@@ -72,6 +79,8 @@ class AdminOperationsUx {
         return AdminBookingView.needsAction;
       case 'unassigned':
         return AdminBookingView.all;
+      case 'flightDepartureMissing':
+        return AdminBookingView.flightDepartureMissing;
       case 'today':
         return AdminBookingView.today;
       case 'inProgress':

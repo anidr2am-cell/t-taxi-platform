@@ -547,7 +547,8 @@ test("list and count filters share buildAdminBookingFilters", () => {
   const built = repo.buildAdminBookingFilters(filters);
   assert.ok(built.whereSql.includes("b.deleted_at IS NULL"));
   assert.ok(built.whereSql.includes("st.code = ?") === false);
-  assert.ok(built.whereSql.includes("b.scheduled_pickup_at >="));
+  assert.ok(built.whereSql.includes("$.departure.scheduledLocal"));
+  assert.ok(built.whereSql.includes("ELSE b.scheduled_pickup_at END"));
   assert.ok(built.params.length > 0);
   assert.equal(filters.adminUserId, 2);
 });

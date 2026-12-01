@@ -1,3 +1,4 @@
+const {scheduleFromRow}=require('../utils/adminBookingSchedule.util');
 const { resolveBookingAirport } = require('../utils/bookingAirport.util');
 const { driverInsurance } = require('../utils/driverInsurance.util');
 const { buildAdminDriverFinancialSummary } = require('../utils/adminDriverFinancialSummary');
@@ -207,6 +208,7 @@ class AdminDispatchService {
         name: row.service_type_name,
       },
       scheduledPickupAt: formatServiceDateTimeIso(row.scheduled_pickup_at),
+      adminSchedule: scheduleFromRow(row),
       origin: this.mapRouteEndpoint(
         locationNames,
         "origin",
@@ -480,6 +482,7 @@ class AdminDispatchService {
       needsAction: summary.needs_action ?? 0,
       unassigned: summary.unassigned ?? 0,
       today: summary.today ?? 0,
+      flightDepartureMissing: summary.flight_departure_missing ?? 0,
       inProgress: summary.in_progress ?? 0,
       settlementPending: summary.settlement ?? 0,
       issues: summary.issues ?? 0,

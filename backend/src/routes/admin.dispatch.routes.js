@@ -40,6 +40,13 @@ const { LOCALES, CHANNELS } = require('../utils/reviewRequest.util');
 const { success } = require('../utils/apiResponse');
 const asyncHandler = require('../utils/asyncHandler');
 const container = require('../helpers/container');
+const departureBody = Joi.object({flightDate:Joi.string().pattern(/^\d{4}-\d{2}-\d{2}$/).required()});
+router.post('/bookings/:bookingNumber/flight-departure/preview',adminOnly,
+ validate({params:bookingNumberParamsSchema,body:departureBody}),
+ asyncHandler(async(req,res)=>success(res,await container.get('adminFlightDepartureService').preview(req.params.bookingNumber,req.body))));
+router.post('/bookings/:bookingNumber/flight-departure/confirm',adminOnly,
+ validate({params:bookingNumberParamsSchema,body:departureBody.keys({scheduledAt:Joi.string().isoDate().required()})}),
+ asyncHandler(async(req,res)=>success(res,await container.get('adminFlightDepartureService').confirm(req.params.bookingNumber,req.body,req.user))));
 const vehicleMediaParams = Joi.object({
   id: Joi.number().integer().positive().required(),
   vehicleId: Joi.number().integer().positive().required(),

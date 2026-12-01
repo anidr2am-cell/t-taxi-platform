@@ -545,7 +545,7 @@ test('guest lookup exposes scheduledPickupAt regardless of booking status', asyn
 test('guest lookup OPEN cancellation uses pickup time and exposes scheduledPickupAt in response', async () => {
   const { service } = buildService(bookingRow({
     status: 'OPEN',
-    scheduled_pickup_at_text: '2026-12-01 09:30:00',
+    scheduled_pickup_at_text: '2099-12-01 09:30:00',
   }));
 
   const result = await service.lookup({
@@ -553,7 +553,7 @@ test('guest lookup OPEN cancellation uses pickup time and exposes scheduledPicku
     phone: '+66 81 234 5678',
   });
 
-  assert.equal(result.scheduledPickupAt, '2026-12-01T09:30:00+07:00');
+  assert.equal(result.scheduledPickupAt, '2099-12-01T09:30:00+07:00');
   assert.equal(result.canCancel, true);
   assert.equal(result.cancellationBlockedReason, null);
 });
@@ -561,7 +561,7 @@ test('guest lookup OPEN cancellation uses pickup time and exposes scheduledPicku
 test('guest lookup DRIVER_ASSIGNED cancellation uses pickup time instead of invalid pickup block', async () => {
   const { service } = buildService(bookingRow({
     status: 'DRIVER_ASSIGNED',
-    scheduled_pickup_at_text: '2026-12-01 09:30:00',
+    scheduled_pickup_at_text: '2099-12-01 09:30:00',
   }));
 
   const result = await service.lookup({
@@ -569,7 +569,7 @@ test('guest lookup DRIVER_ASSIGNED cancellation uses pickup time instead of inva
     phone: '+66 81 234 5678',
   });
 
-  assert.equal(result.scheduledPickupAt, '2026-12-01T09:30:00+07:00');
+  assert.equal(result.scheduledPickupAt, '2099-12-01T09:30:00+07:00');
   assert.equal(result.canCancel, true);
   assert.equal(result.cancellationBlockedReason, null);
 });

@@ -36,6 +36,7 @@ class BookingWizardState {
   final String additionalRequests;
   final String flightNumber;
   final String flightDate;
+  final Map<String, dynamic>? flightDeparture;
   final int? selectedCouponId;
   final int mileageAmountToUse;
   final String paymentMethod;
@@ -72,6 +73,7 @@ class BookingWizardState {
     this.additionalRequests = '',
     this.flightNumber = '',
     this.flightDate = '',
+    this.flightDeparture,
     this.selectedCouponId,
     this.mileageAmountToUse = 0,
     this.paymentMethod = 'PAY_DRIVER',
@@ -119,6 +121,8 @@ class BookingWizardState {
     String? additionalRequests,
     String? flightNumber,
     String? flightDate,
+    Map<String, dynamic>? flightDeparture,
+    bool clearFlightDeparture = false,
     int? selectedCouponId,
     bool clearSelectedCoupon = false,
     int? mileageAmountToUse,
@@ -161,6 +165,9 @@ class BookingWizardState {
       additionalRequests: additionalRequests ?? this.additionalRequests,
       flightNumber: flightNumber ?? this.flightNumber,
       flightDate: flightDate ?? this.flightDate,
+      flightDeparture: clearFlightDeparture
+          ? null
+          : flightDeparture ?? this.flightDeparture,
       selectedCouponId: clearSelectedCoupon
           ? null
           : (selectedCouponId ?? this.selectedCouponId),
@@ -200,6 +207,7 @@ class BookingWizardState {
     'additionalRequests': additionalRequests,
     'flightNumber': flightNumber,
     'flightDate': flightDate,
+    'flightDeparture': flightDeparture,
     'paymentMethod': paymentMethod,
     'paymentCurrency': paymentCurrency,
   };
@@ -251,6 +259,9 @@ class BookingWizardState {
       additionalRequests: json['additionalRequests'] as String? ?? '',
       flightNumber: json['flightNumber'] as String? ?? '',
       flightDate: json['flightDate'] as String? ?? '',
+      flightDeparture: json['flightDeparture'] is Map
+          ? Map<String, dynamic>.from(json['flightDeparture'] as Map)
+          : null,
       paymentMethod: json['paymentMethod'] as String? ?? 'PAY_DRIVER',
       paymentCurrency: json['paymentCurrency'] as String?,
     );

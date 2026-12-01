@@ -145,6 +145,15 @@ class _StepFlightLookupState extends State<StepFlightLookup> {
           : result.flightNumber,
       pickupDelayMinutes: delayMinutes,
       flightDate: widget.state.flightDate,
+      departure:
+          result.departure.scheduledAt != null &&
+              result.departure.scheduledLocal != null
+          ? {
+              'scheduledAt': result.departure.scheduledAt,
+              'scheduledLocal': result.departure.scheduledLocal,
+              'airportCode': result.departure.airportCode,
+            }
+          : null,
       arrivalAirportCode: result.arrival.airportCode,
       arrivalTimestamp:
           result.arrival.estimatedAt ?? result.arrival.scheduledAt,

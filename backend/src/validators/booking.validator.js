@@ -137,6 +137,7 @@ const createBookingSchema = Joi.object({
     preferFemaleDriver: Joi.boolean().default(false),
   }).default({}),
   transfer: Joi.object({
+    departure: Joi.object({scheduledAt:Joi.string().isoDate().required(),scheduledLocal:Joi.string().max(40).custom((v,h)=>Number.isFinite(Date.parse(v))?v:h.error('string.isoDate')).required(),airportCode:Joi.string().length(3).uppercase().allow(null)}).optional(),
     airportIata: Joi.string().length(3).uppercase().allow(null),
     flightNumber: Joi.string().max(20).allow(null).empty('').custom((value, helpers) => {
       const normalized = normalizeFlightNumber(value);

@@ -545,6 +545,7 @@ container.register(
   "adminQrReissueService",
   (c) => new AdminQrReissueService(database.pool, c.get("bookingRepository")),
 );
+container.register("adminFlightDepartureService",c=>new (require('../services/adminFlightDeparture.service'))(database.pool,new (require('../repositories/adminFlightDeparture.repository'))(),c.get('flightService')));
 container.register(
   "adminDispatchService",
   (c) =>

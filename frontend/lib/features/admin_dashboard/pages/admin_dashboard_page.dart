@@ -1,3 +1,4 @@
+import '../../admin_dispatch/utils/admin_schedule_text.dart';
 import 'package:flutter/material.dart';
 
 import '../../../l10n/app_localizations.dart';
@@ -161,7 +162,7 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
           AppUi.sectionHeader(
             context,
             title: l10n.t('admin_dashboard_today_bookings_section'),
-            subtitle: l10n.t('admin_dashboard_today_bookings_sub'),
+            subtitle: AdminScheduleText.text(l10n,2),
           ),
           Wrap(
             spacing: 12,

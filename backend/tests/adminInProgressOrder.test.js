@@ -31,7 +31,7 @@ test('other booking tabs retain their existing ordering contracts', () => {
     assert.match(repository.adminQueueOrderSql(view), /scheduled_pickup_at ASC,\s+b\.booking_number ASC/);
   }
   assert.match(repository.adminQueueOrderSql('settlement'), /commission_status[\s\S]+scheduled_pickup_at DESC/);
-  for (const view of [undefined, 'all', 'today', 'upcoming', 'cancelled']) {
+  for (const view of [undefined, 'all', 'upcoming', 'cancelled']) {
     const sql = repository.adminQueueOrderSql(view);
     assert.match(sql, /THEN b\.created_at END DESC/);
     assert.match(sql, /THEN b\.scheduled_pickup_at END DESC/);

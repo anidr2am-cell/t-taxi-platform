@@ -259,6 +259,7 @@ class BookingWizardController extends ChangeNotifier {
           clearPricing: true,
           clearError: true,
           flightNumber: '',
+          clearFlightDeparture: true,
           flightDate: '',
           clearPickupDateTime:
               initialServiceType == BookingServiceType.airportPickup,
@@ -351,6 +352,7 @@ class BookingWizardController extends ChangeNotifier {
       clearPricing: true,
       clearError: true,
       flightNumber: '',
+          clearFlightDeparture: true,
       flightDate: '',
       clearPickupDateTime: type == BookingServiceType.airportPickup,
     );
@@ -880,6 +882,7 @@ class BookingWizardController extends ChangeNotifier {
       messengerId: messengerId,
       additionalRequests: additionalRequests,
       flightNumber: flightNumber,
+      clearFlightDeparture: (flightNumber != null && _normalizeFlightNumber(flightNumber) != _normalizeFlightNumber(_state.flightNumber)) || (flightDate != null && flightDate != _state.flightDate),
       flightDate: flightDate,
       clearError: true,
     );
@@ -1016,6 +1019,7 @@ class BookingWizardController extends ChangeNotifier {
   Future<bool> applyConfirmedFlight({
     required String flightNumber,
     required String flightDate,
+    Map<String,dynamic>? departure,
     required String? arrivalAirportCode,
     required String? arrivalTimestamp,
     int pickupDelayMinutes = 50,
@@ -1035,6 +1039,8 @@ class BookingWizardController extends ChangeNotifier {
       pickupDate: formatDate(pickupBangkok),
       pickupTime: formatTime(pickupBangkok),
       flightNumber: flightNumber.trim().toUpperCase(),
+      flightDeparture: departure,
+      clearFlightDeparture: departure == null,
       flightDate: flightDate,
       clearRecommendation: true,
       clearSelectedVehicle: true,
@@ -1147,6 +1153,8 @@ class BookingWizardController extends ChangeNotifier {
           if (_state.serviceType == BookingServiceType.airportPickup &&
               _state.flightNumber.trim().isNotEmpty)
             'flightNumber': _normalizeFlightNumber(_state.flightNumber),
+          if (_state.flightNumber.trim().isNotEmpty && _state.flightDeparture != null)
+            'departure': _state.flightDeparture,
         },
       'customer': {
         'name': _state.customerName.trim(),
