@@ -55,6 +55,8 @@ class AdminDispatchApiService {
 
   String get _base => '${_baseUrl ?? AppConfig.apiBaseUrl}/api/v1';
 
+  Future<Map<String,dynamic>> previewFlightDeparture(String number,String date) async => Map<String,dynamic>.from(await _request('POST','/admin/bookings/$number/flight-departure/preview',body:{'flightDate':date}) as Map);
+  Future<void> confirmFlightDeparture(String number,String date,String scheduledAt) async {await _request('POST','/admin/bookings/$number/flight-departure/confirm',body:{'flightDate':date,'scheduledAt':scheduledAt});}
   Future<Map<String, dynamic>> getStatistics(String from, String to) async {
     final result = await _request(
       'GET', '/admin/statistics', query: {'from': from, 'to': to},

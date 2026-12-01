@@ -37,7 +37,7 @@ function validPayload(overrides = {}) {
     serviceTypeCode: 'AIRPORT_PICKUP',
     vehicleTypeCode: 'SUV',
     vehicleCount: 1,
-    scheduledPickupAt: '2026-12-01T02:30:00.000Z',
+    scheduledPickupAt: '2099-12-01T02:30:00.000Z',
     originAirportIata: 'BKK',
     destinationLocationCode: 'PATTAYA',
     origin: {
@@ -96,7 +96,7 @@ function createBookingHarness() {
         id: 10,
         booking_number: 'TX202607130001',
         status: BOOKING_STATUS.OPEN,
-        scheduled_pickup_at: '2026-12-01T02:30:00.000Z',
+        scheduled_pickup_at: '2099-12-01T02:30:00.000Z',
         payment_method: 'PAY_DRIVER',
         payment_status: 'UNPAID',
         total_amount: SERVER_PRICE.totalAmount,

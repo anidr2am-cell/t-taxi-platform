@@ -1,3 +1,4 @@
+const {normalizeDeparture}=require('../utils/adminBookingSchedule.util');
 const { resolveBookingAirport } = require('../utils/bookingAirport.util');
 const { resolveBookingContactChannel } = require('../utils/bookingContactChannel');
 const { normalizeMarketingAttribution } = require('../utils/marketingAttribution.util');
@@ -1305,6 +1306,7 @@ class BookingService {
         flightNumber: flightInfo.flightNumber,
         airlineCode: flightInfo.airlineCode,
         flightDate: flightInfo.flightDate,
+        flightRawData: normalizeDeparture(flightInfo.flightNumber,input.transfer?.departure),
         golfCourseId: input.golf?.courseId ?? input.transfer?.golfCourseId ?? null,
         golfRegion: input.transfer?.golfRegion ?? null,
         driverIncluded: input.golf?.tripType==='ROUND_TRIP' || Boolean(input.transfer?.driverIncluded),
@@ -2044,6 +2046,7 @@ class BookingService {
       flightNumber: flightInfo.flightNumber,
       airlineCode: flightInfo.airlineCode,
       flightDate: flightInfo.flightDate,
+      flightRawData: normalizeDeparture(flightInfo.flightNumber,input.transfer?.departure),
       golfCourseId,
       golfRegion,
       driverIncluded,

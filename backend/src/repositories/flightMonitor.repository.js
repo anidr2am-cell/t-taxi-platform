@@ -68,6 +68,7 @@ class FlightMonitorRepository {
           b.scheduled_pickup_at,
           DATE_FORMAT(b.scheduled_pickup_at, '%Y-%m-%d %H:%i:%s') AS scheduled_pickup_at_text,
           btd.flight_number,
+          btd.flight_raw_data,
           btd.airline_code,
           btd.flight_date,
           btd.departure_airport_iata,
@@ -114,6 +115,7 @@ class FlightMonitorRepository {
           st.code AS service_type_code,
           btd.id AS transfer_id,
           btd.flight_number,
+          btd.flight_raw_data,
           btd.airline_code,
           btd.flight_date,
           btd.departure_airport_iata,
@@ -150,6 +152,7 @@ class FlightMonitorRepository {
       `
         UPDATE booking_transfer_details
         SET
+          flight_raw_data = COALESCE(?, flight_raw_data),
           airline_code = ?,
           flight_date = ?,
           departure_airport_iata = ?,
@@ -169,6 +172,7 @@ class FlightMonitorRepository {
           AND (? IS NULL OR flight_number = ?)
       `,
       [
+        data.flightRawData ? JSON.stringify(data.flightRawData) : null,
         data.airlineCode,
         data.flightDate,
         data.departureAirportIata,
@@ -200,6 +204,7 @@ class FlightMonitorRepository {
           st.code AS service_type_code,
           btd.id AS transfer_id,
           btd.flight_number,
+          btd.flight_raw_data,
           btd.airline_code,
           btd.flight_date,
           btd.departure_airport_iata,

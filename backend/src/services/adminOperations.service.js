@@ -189,6 +189,11 @@ class AdminOperationsService {
       case ADMIN_BOOKING_VIEWS.ISSUES:
         next.issuesOnly = true;
         break;
+      case ADMIN_BOOKING_VIEWS.FLIGHT_DEPARTURE_MISSING:
+        next.excludeTerminalStatuses = true;
+        next.serviceDateFrom = null;
+        next.serviceDateTo = null;
+        break;
       case ADMIN_BOOKING_VIEWS.TODAY:
         next.excludeTerminalStatuses = true;
         if (!next.serviceDateFrom) next.serviceDateFrom = today.start;
@@ -678,6 +683,7 @@ class AdminOperationsService {
       ADMIN_BOOKING_VIEWS.NEEDS_ACTION,
       "unassigned",
       ADMIN_BOOKING_VIEWS.TODAY,
+      ADMIN_BOOKING_VIEWS.FLIGHT_DEPARTURE_MISSING,
       ADMIN_BOOKING_VIEWS.IN_PROGRESS,
       ADMIN_BOOKING_VIEWS.SETTLEMENT,
       "issues",

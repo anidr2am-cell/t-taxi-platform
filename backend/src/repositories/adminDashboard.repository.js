@@ -1,3 +1,4 @@
+const {calendarSql}=require('../utils/adminBookingSchedule.util');
 const database = require('../config/database');
 
 class AdminDashboardRepository {
@@ -27,10 +28,11 @@ class AdminDashboardRepository {
           SUM(CASE WHEN b.status = 'CANCELLED' THEN 1 ELSE 0 END) AS cancelled,
           SUM(CASE WHEN b.status = 'NO_SHOW' THEN 1 ELSE 0 END) AS no_show
         FROM bookings b
+        LEFT JOIN booking_transfer_details btd ON btd.booking_id=b.id AND btd.deleted_at IS NULL
         WHERE b.deleted_at IS NULL
           AND b.is_archived = 0
-          AND b.scheduled_pickup_at >= ?
-          AND b.scheduled_pickup_at < ?
+          AND (${calendarSql}) >= ?
+          AND (${calendarSql}) < ?
       `,
       [range.start, range.end],
     );

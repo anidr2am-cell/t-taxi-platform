@@ -1,3 +1,5 @@
+import '../widgets/admin_flight_departure_dialog.dart';
+import '../utils/admin_schedule_text.dart';
 import '../../admin/widgets/admin_copy_button.dart';
 import '../../admin/widgets/admin_selection_area.dart';
 import 'dart:async';
@@ -471,6 +473,8 @@ class _AdminDispatchQueuePageState extends State<AdminDispatchQueuePage> {
           _buildArchiveActions(l10n),
           _buildSummaryCards(l10n),
           _buildTabs(l10n),
+          if (_view == AdminBookingView.today || _view == AdminBookingView.flightDepartureMissing)
+            Padding(padding:AppUi.pagePadding(context),child:Text(AdminScheduleText.text(l10n,2))),
           if (_view == AdminBookingView.completed)
             Padding(
               padding: AppUi.pagePadding(context).copyWith(top: 0, bottom: AppTokens.spaceSm),
@@ -593,6 +597,7 @@ class _AdminDispatchQueuePageState extends State<AdminDispatchQueuePage> {
       'needsAction',
       'unassigned',
       'today',
+      'flightDepartureMissing',
       'inProgress',
       'settlementPending',
       'issues',
@@ -643,7 +648,7 @@ class _AdminDispatchQueuePageState extends State<AdminDispatchQueuePage> {
           final selected = _view == view && !_unassignedOnly;
           return ChoiceChip(
             label: SizedBox(
-              width: view == AdminBookingView.completed ? AppTokens.spaceXl * 3 : null,
+              width: view == AdminBookingView.flightDepartureMissing ? 220 : view == AdminBookingView.completed ? AppTokens.spaceXl * 3 : null,
               child: Text(AdminOperationsUx.viewLabel(l10n, view)),
             ),
             selected: selected,
@@ -746,6 +751,10 @@ class _AdminDispatchQueuePageState extends State<AdminDispatchQueuePage> {
                 }
               },
               onPrimaryAction: () => _openDetail(bookingNumber),
+              onConfirmDeparture: () async {
+                final confirmed=await showDialog<bool>(context:context,builder:(_)=>AdminFlightDepartureDialog(api:_api,number:bookingNumber,l10n:l10n));
+                if(confirmed==true && mounted){_load(page:1);_loadSummary();}
+              },
             ),
           );
         },
@@ -860,6 +869,7 @@ class _AdminDispatchQueuePageState extends State<AdminDispatchQueuePage> {
                 destination: _adminRouteEndpointFromItem(item['destination']),
               ),
               const SizedBox(height: AppTokens.spaceSm),
+              AdminFlightDepartureLabel(item: item, l10n: l10n),
               Text(
                 '${l10n.t('admin_pickup_requested_at')} : ${_formatAdminBangkokDateTime(item['scheduledPickupAt'] as String?)}',
               ),
@@ -995,6 +1005,7 @@ class _BookingListCard extends StatelessWidget {
     required this.onPrimaryAction,
     required this.archiveSelected,
     required this.showArchived,
+    this.onConfirmDeparture,
     required this.onArchiveSelected,
     required this.onRestore,
     this.selected = false,
@@ -1004,6 +1015,7 @@ class _BookingListCard extends StatelessWidget {
   final AppLocalizations l10n;
   final VoidCallback onTap;
   final VoidCallback onPrimaryAction;
+  final VoidCallback? onConfirmDeparture;
   final bool archiveSelected;
   final bool showArchived;
   final ValueChanged<bool> onArchiveSelected;
@@ -1180,6 +1192,7 @@ class _BookingListCard extends StatelessWidget {
             overflow: TextOverflow.ellipsis,
           ),
           const SizedBox(height: 4),
+          AdminFlightDepartureLabel(item: item, l10n: l10n),
           Text(
             '${l10n.t('admin_pickup_requested_at')} : ${_formatAdminBangkokDateTime(item['scheduledPickupAt'] as String?)} · ${item['customerDisplayName'] ?? '-'} · ${item['passengerCount'] ?? '-'} pax',
             style: const TextStyle(
@@ -1209,6 +1222,8 @@ class _BookingListCard extends StatelessWidget {
             child: Wrap(
               spacing: AppTokens.spaceXs,
               children: [
+                if (item['adminSchedule'] is Map && item['adminSchedule']['missing']==true)
+                  OutlinedButton(onPressed:onConfirmDeparture,child:Text(AdminScheduleText.text(l10n,3))),
                 if (isArchived)
                   OutlinedButton.icon(
                     onPressed: onRestore,

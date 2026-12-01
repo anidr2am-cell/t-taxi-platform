@@ -1,3 +1,4 @@
+const {normalizeDeparture,scheduleFromRow}=require('../utils/adminBookingSchedule.util');
 const AppError = require('../utils/AppError');
 const HTTP_STATUS = require('../constants/httpStatus');
 const ERROR_CODES = require('../constants/errorCodes');
@@ -125,6 +126,8 @@ class AdminFlightMonitorService {
   }
 
   deriveFlightDate(row) {
+    const departure=scheduleFromRow(row);
+    if(!departure.missing && departure.basis==='FLIGHT_DEPARTURE')return departure.localAt.slice(0,10);
     if (row.flight_date) {
       const value = row.flight_date instanceof Date
         ? row.flight_date.toISOString().slice(0, 10)
@@ -145,10 +148,11 @@ class AdminFlightMonitorService {
     return `Delayed ${delayMinutes} min`;
   }
 
-  mapProviderToTransferUpdate(providerResult, flightDate) {
+  mapProviderToTransferUpdate(providerResult, flightDate, previous = null) {
     return {
       airlineCode: providerResult.airlineCode,
       flightDate,
+      flightRawData: previous && scheduleFromRow(previous).missing ? null : normalizeDeparture(providerResult.flightNumber, providerResult.departure),
       departureAirportIata: providerResult.departure?.airportCode ?? null,
       arrivalAirportIata: providerResult.arrival?.airportCode ?? null,
       flightScheduledArrivalAt: this.parseProviderDateTime(providerResult.arrival?.scheduledAt),
@@ -388,7 +392,7 @@ class AdminFlightMonitorService {
       throw err;
     }
 
-    const update = this.mapProviderToTransferUpdate(providerResult, flightDate);
+    const update = this.mapProviderToTransferUpdate(providerResult, flightDate, row);
     const conn = await this.pool.getConnection();
     let outboxIds = [];
     try {

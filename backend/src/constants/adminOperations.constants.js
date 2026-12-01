@@ -4,6 +4,7 @@ const ADMIN_BOOKING_VIEWS = {
   NEEDS_ACTION: 'needs_action',
   ISSUES: 'issues',
   TODAY: 'today',
+  FLIGHT_DEPARTURE_MISSING: 'flight_departure_missing',
   UPCOMING: 'upcoming',
   IN_PROGRESS: 'in_progress',
   SETTLEMENT: 'settlement',

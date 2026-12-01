@@ -1,3 +1,4 @@
+const {calendarSql,missingSql}=require('../utils/adminBookingSchedule.util');
 const { pointForBooking, explicitAirport, airportFromRegions } = require('../utils/bookingAirport.util');
 const database = require('../config/database');
 const { PICKUP_CONFLICT_MIN_GAP_SECONDS } = require('../policies/driverBookingConflictPolicy');
@@ -379,8 +380,8 @@ class BookingRepository {
           booking_id, airport_id, airport_code_custom, flight_number,
           airline_code, flight_date,
           golf_course_id, golf_region, driver_included,
-          flight_scheduled_arrival_at, flight_estimated_arrival_at
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+          flight_scheduled_arrival_at, flight_estimated_arrival_at, flight_raw_data
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
       `,
       [
         bookingId,
@@ -394,6 +395,7 @@ class BookingRepository {
         transfer.driverIncluded ? 1 : 0,
         transfer.flightScheduledArrivalAt ?? null,
         transfer.flightEstimatedArrivalAt ?? null,
+        transfer.flightRawData ? JSON.stringify(transfer.flightRawData) : null,
       ],
     );
   }
@@ -465,6 +467,7 @@ class BookingRepository {
     );
     if (existing[0]?.id) {
       const sets = [
+        'flight_raw_data = IF(flight_number <=> ? AND flight_date <=> ?, flight_raw_data, NULL)',
         'airport_id = ?',
         'airport_code_custom = ?',
         'flight_number = ?',
@@ -475,6 +478,8 @@ class BookingRepository {
         'driver_included = ?',
       ];
       const params = [
+        transfer.flightNumber,
+        transfer.flightDate ?? null,
         transfer.airportId,
         transfer.airportCodeCustom,
         transfer.flightNumber,
@@ -1922,6 +1927,8 @@ class BookingRepository {
       where.push('b.is_archived = 0');
     }
 
+    if (filters.view === 'flight_departure_missing') where.push(missingSql);
+
     if (filters.status) {
       where.push('b.status = ?');
       params.push(filters.status);
@@ -1966,12 +1973,12 @@ class BookingRepository {
     }
 
     if (filters.serviceDateFrom) {
-      where.push('b.scheduled_pickup_at >= ?');
+      where.push(filters.view === 'today' ? `(${calendarSql}) >= ?` : 'b.scheduled_pickup_at >= ?');
       params.push(filters.serviceDateFrom);
     }
 
     if (filters.serviceDateTo) {
-      where.push('b.scheduled_pickup_at < ?');
+      where.push(filters.view === 'today' ? `(${calendarSql}) < ?` : 'b.scheduled_pickup_at < ?');
       params.push(filters.serviceDateTo);
     }
 
@@ -2116,6 +2123,7 @@ class BookingRepository {
         bl.golf_bags,
         bl.special_items,
         btd.flight_number,
+        btd.flight_raw_data,
         btd.delay_status,
         (
           SELECT r.rating
@@ -2169,6 +2177,7 @@ class BookingRepository {
   }
 
   adminQueueOrderSql(view) {
+    if (view === 'today') return `ORDER BY (${calendarSql}) ASC, b.booking_number ASC`;
     if (view === 'needs_action' || view === 'in_progress') {
       return `
         ORDER BY

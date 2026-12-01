@@ -1,3 +1,4 @@
+import 'admin_calendar_qa.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:http/http.dart' as http;
@@ -35,9 +36,9 @@ class AdminManualQaApp extends StatelessWidget {
       title: 'Admin Manual QA',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.lightTheme,
-      locale: Locale(Uri.base.queryParameters['lang'] ?? 'ko'),
+      locale: (Uri.base.queryParameters['lang'] == 'zh-TW') ? const Locale('zh','TW') : Locale(Uri.base.queryParameters['lang'] ?? 'ko'),
       supportedLocales: AppLocalizations.customerSupportedLanguages
-          .map((code) => Locale(code))
+          .map((code) => code == 'zh-TW' ? const Locale('zh','TW') : Locale(code))
           .toList(),
       localizationsDelegates: [
         AppLocalizationsDelegate(Uri.base.queryParameters['lang'] ?? 'ko'),
@@ -45,7 +46,9 @@ class AdminManualQaApp extends StatelessWidget {
         GlobalWidgetsLocalizations.delegate,
         GlobalCupertinoLocalizations.delegate,
       ],
-      home: Uri.base.queryParameters['view'] == 'contact'
+      home: Uri.base.queryParameters['view'] == 'calendar'
+          ? const AdminCalendarQa()
+          : Uri.base.queryParameters['view'] == 'contact'
           ? const CallingCountryCustomerQa()
           : const AdminManualQaHome(),
     );

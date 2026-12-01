@@ -38,7 +38,7 @@ const PRICE = {
 const BOOKING_INPUT = {
   serviceTypeCode: 'AIRPORT_PICKUP',
   vehicleTypeCode: 'VAN',
-  scheduledPickupAt: '2026-12-01T02:30:00.000Z',
+  scheduledPickupAt: '2099-12-01T02:30:00.000Z',
   origin: { name: 'BKK Airport', placeId: 'origin-place' },
   destination: { name: 'Pattaya Hotel', placeId: 'destination-place' },
   passengers: { adults: 2, children: 0, infants: 0 },

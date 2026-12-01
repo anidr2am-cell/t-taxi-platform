@@ -112,12 +112,17 @@ void main() {
     final applied = await controller.applyConfirmedFlight(
       flightNumber: 'TG401',
       flightDate: '2026-10-15',
+      departure: {'scheduledAt':'2026-10-15T08:30:00Z','scheduledLocal':'2026-10-15T17:30:00+09:00','airportCode':'ICN'},
       arrivalAirportCode: 'BKK',
       arrivalTimestamp: '2026-10-16T16:30:00Z',
     );
     expect(applied, isTrue);
     expect(controller.state.pickupDate, '2026-10-17');
     expect(controller.state.pickupTime, '00:20');
+    expect(controller.state.flightDeparture?['scheduledLocal'],'2026-10-15T17:30:00+09:00');
+    await controller.updateCustomerInfo(flightNumber:'NEW123');
+    expect(controller.state.flightDeparture,isNull);
+    expect(controller.state.pickupTime,'00:20');
   });
 
   testWidgets('opposite endpoint is excluded from recent places', (
@@ -175,6 +180,7 @@ void main() {
     await controller.applyConfirmedFlight(
       flightNumber: 'tg401',
       flightDate: '2026-10-15',
+      departure: {'scheduledAt':'2026-10-15T08:30:00Z','scheduledLocal':'2026-10-15T17:30:00+09:00','airportCode':'ICN'},
       arrivalAirportCode: 'BKK',
       arrivalTimestamp: '2026-10-15T19:30:00Z',
     );
