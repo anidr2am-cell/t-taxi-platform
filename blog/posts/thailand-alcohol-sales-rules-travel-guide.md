@@ -5,7 +5,7 @@ slug: thailand-alcohol-sales-rules-travel-guide
 lang: ko
 category: travel
 date: 2026-11-26
-updated: 2026-11-26
+updated: 2026-12-03
 translationKey: thailand-alcohol-sales-rules-travel-guide
 cover: /blog/assets/illustrations/thailand-alcohol-rules-20261126.png
 coverWidth: 1536
@@ -62,7 +62,7 @@ TRider 차량 상담에는 **이동 날짜, 출발지·목적지, 탑승 인원,
 
 [공항 택시 예약 준비 안내](/blog/thailand-airport-taxi-booking-guide)를 읽고 [TRider 차량 예약](https://trider.taxi/booking?lang=ko)에서 실제 차량과 최종 요금을 확인할 수 있습니다. 이동 동선이 고민되면 [TRider 차량 상담](https://open.kakao.com/o/suG4krMi)으로 문의하세요.
 
-한국 골퍼는 버디골프에서 **365일 1인 조인과 일행 라운드**를 상담할 수 있습니다. 체류 시기, 실제 플레이 인원, 희망 코스와 숙소부터 알려주시면 골프와 공항·골프장 이동을 함께 살펴봅니다. 코스·티타임·비용은 확인 후 안내합니다. [버디골프 밴드](https://www.band.us/band/90363824)와 [버디골프 상담](https://open.kakao.com/o/s1NCCSWi)을 이용해 주세요.
+한국 골퍼는 버디골프에서 **365일 1인 조인과 일행 라운드**를 상담할 수 있습니다. 체류 시기, 실제 플레이 인원, 희망 코스와 숙소부터 알려주시면 골프와 공항·골프장 이동을 함께 살펴봅니다. 코스·티타임·비용은 확인 후 안내합니다. [버디골프 카카오톡 상담](https://open.kakao.com/o/s1NCCSWi)을 이용해 주세요.
 
 해외 고객의 골프는 실제 플레이어 2명 이상 일행의 단독 라운드 기준이며, 차량만 예약하는 경우에는 이 골프 인원 조건을 적용하지 않습니다. 차량 예약 양식 제출만으로 골프 티타임이 확정되지는 않습니다.
 
