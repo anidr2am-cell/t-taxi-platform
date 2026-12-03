@@ -28,19 +28,26 @@ class PricingResult {
   final String currency;
   final List<ChargeLineItem> chargeItems;
   final num totalAmount;
+  final Map<String, dynamic>? distanceAdjustment;
 
   const PricingResult({
     required this.currency,
     required this.chargeItems,
     required this.totalAmount,
+    this.distanceAdjustment,
   });
 
   factory PricingResult.fromJson(Map<String, dynamic> json) {
     final items = (json['chargeItems'] as List<dynamic>? ?? [])
-        .map((e) => ChargeLineItem.fromJson(Map<String, dynamic>.from(e as Map)))
+        .map(
+          (e) => ChargeLineItem.fromJson(Map<String, dynamic>.from(e as Map)),
+        )
         .toList();
     return PricingResult(
       currency: json['currency'] as String? ?? 'THB',
+      distanceAdjustment: json['distanceAdjustment'] is Map
+          ? Map<String, dynamic>.from(json['distanceAdjustment'] as Map)
+          : null,
       chargeItems: items,
       totalAmount: json['totalAmount'] as num? ?? 0,
     );

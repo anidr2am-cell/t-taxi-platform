@@ -1,3 +1,4 @@
+import 'pattaya_distance_note.dart';
 import 'package:flutter/material.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../theme/app_tokens.dart';
@@ -191,6 +192,7 @@ class StepConfirmation extends StatelessWidget {
                     pricing.currency,
                   ),
                 ),
+              PattayaDistanceNote(pricing:pricing,l10n:l10n),
               if (couponDiscount != null && couponDiscount! > 0)
                 AppUi.summaryRow(
                   label: l10n.t('booking_coupon_discount_label'),
