@@ -710,8 +710,9 @@ class PricingService {
         baseAmount, options: input.options ?? {}, serviceTypeCode: serviceType.code,
         scheduledPickupAt: input.scheduledPickupAt, customerFacing: true,
       });
-      return { ...this.formatCalculateResponse({ ...priced, currency: regionalFare.currency }),
+      const quote = { ...this.formatCalculateResponse({ ...priced, currency: regionalFare.currency }),
         pricingMode: 'REGION_FIXED', originRegion: origin.code, destinationRegion: destination.code };
+      return this.pattayaAirportDistanceService ? this.pattayaAirportDistanceService.apply(quote,input,origin,destination) : quote;
     }
     const [o, d] = await Promise.all([
       this.locationRepository.findByCode(origin.fare_location_code),
@@ -723,8 +724,9 @@ class PricingService {
         destinationLocationId: d.id, vehicleCount: input.vehicleCount ?? 1, options: input.options ?? {},
         scheduledPickupAt: input.scheduledPickupAt, customerFacing: true });
       // No nearest-route or C-distance fallback for a region-matched quote.
-      return { ...this.formatCalculateResponse(quote), pricingMode: 'REGION_FIXED',
+      const response = { ...this.formatCalculateResponse(quote), pricingMode: 'REGION_FIXED',
         originRegion: origin.code, destinationRegion: destination.code };
+      return this.pattayaAirportDistanceService ? this.pattayaAirportDistanceService.apply(response,input,origin,destination) : response;
     } catch (err) {
       if (err.errorCode === ERROR_CODES.NOT_FOUND || o.id === d.id) throw inquiry();
       throw err;

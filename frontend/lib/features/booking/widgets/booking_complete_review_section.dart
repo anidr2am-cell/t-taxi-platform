@@ -1,3 +1,4 @@
+import 'pattaya_distance_note.dart';
 import 'package:flutter/material.dart';
 
 import '../../../l10n/app_localizations.dart';
@@ -175,6 +176,7 @@ class BookingCompleteReviewSection extends StatelessWidget {
                     pricing.currency,
                   ),
                 ),
+                PattayaDistanceNote(pricing:pricing,l10n:l10n),
                 for (final item in pricing.additionalCharges)
                   AppUi.summaryRow(
                     label: PricingDisplay.chargeItemLabel(l10n, item),

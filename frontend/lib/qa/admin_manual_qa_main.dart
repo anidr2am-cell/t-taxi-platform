@@ -1,3 +1,4 @@
+import 'pattaya_distance_qa.dart';
 import 'admin_calendar_qa.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -46,7 +47,9 @@ class AdminManualQaApp extends StatelessWidget {
         GlobalWidgetsLocalizations.delegate,
         GlobalCupertinoLocalizations.delegate,
       ],
-      home: Uri.base.queryParameters['view'] == 'calendar'
+      home: Uri.base.queryParameters['view'] == 'distance'
+          ? const PattayaDistanceQa()
+          : Uri.base.queryParameters['view'] == 'calendar'
           ? const AdminCalendarQa()
           : Uri.base.queryParameters['view'] == 'contact'
           ? const CallingCountryCustomerQa()

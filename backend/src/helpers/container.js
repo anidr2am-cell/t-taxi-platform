@@ -237,6 +237,14 @@ container.register(
       c.get("cityTransferDistancePricingService"),
       require('../config/env').regionFixedFaresEnabled ? new PricingRegionRepository() : null,
     );
+    const config = require('../config/env');
+    if (config.pattayaAirportDistanceSurchargeEnabled) {
+      const RoadDistanceService = require('../services/roadDistance.service');
+      const { PattayaAirportDistanceService } = require('../services/pattayaAirportDistance.service');
+      pricing.pattayaAirportDistanceService = new PattayaAirportDistanceService(
+        new RoadDistanceService(config.external.googleMapsApiKey),
+      );
+    }
     pricing.golfPricingService = new (require('../services/golfPricing.service'))(
       new (require('../repositories/golfPricing.repository'))(), new PricingRegionRepository(), pricing);
     return pricing;
