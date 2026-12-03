@@ -6,7 +6,7 @@ lang: ko
 category: golf
 bookingService: GOLF_TRANSFER
 date: 2026-10-01
-updated: 2026-11-28
+updated: 2026-12-03
 translationKey: pattaya-solo-golf-join
 ---
 
@@ -14,7 +14,7 @@ translationKey: pattaya-solo-golf-join
 
 [버디골프 카카오톡으로 1인 조인·일행 라운드 상담하기](https://open.kakao.com/o/s1NCCSWi)
 
-첫 메시지는 “파타야 체류 시기 ○월 / 골프 1명 / 코스 미정”처럼 간단히 보내셔도 됩니다. 실제 골프장·티타임·요금과 이동 조건은 상담 답변으로 확인해 주세요. [버디골프 밴드 첫 상담 안내](https://www.band.us/band/90363824/post/4110)에서도 준비 내용을 볼 수 있습니다.
+첫 메시지는 “파타야 체류 시기 ○월 / 골프 1명 / 코스 미정”처럼 간단히 보내셔도 됩니다. 실제 골프장·티타임·요금과 이동 조건은 상담 답변으로 확인해 주세요.
 
 ## 혼자 오셔도 365일 조인 가능합니다
 
