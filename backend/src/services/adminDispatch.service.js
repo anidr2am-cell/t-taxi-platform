@@ -185,6 +185,21 @@ class AdminDispatchService {
     };
   }
 
+  mapCompletedAssignment(row) {
+    if (row.assignment_id || !['COMPLETED', 'SETTLEMENT_PENDING'].includes(row.status) || !row.completed_assignment_id) return null;
+    return {
+      assignmentId: row.completed_assignment_id, driverId: row.completed_driver_id,
+      driverDisplayName: row.completed_driver_name ?? null,
+      status: 'COMPLETED', isActive: false,
+      assignedAt: formatServiceDateTimeIso(row.completed_assigned_at),
+      completedAt: formatServiceDateTimeIso(row.completed_at),
+      vehicle: row.completed_vehicle_plate || row.completed_vehicle_model || row.completed_vehicle_type_code ? {
+        plateNumber: row.completed_vehicle_plate ?? null, modelName: row.completed_vehicle_model ?? null,
+        typeCode: row.completed_vehicle_type_code ?? null, typeName: row.completed_vehicle_type_name ?? null,
+      } : null,
+    };
+  }
+
   mapQueueItem(row) {
     const passengerCount =
       (row.adults ?? 0) + (row.children ?? 0) + (row.infants ?? 0);
@@ -239,6 +254,7 @@ class AdminDispatchService {
       totalAmount: Number(row.total_amount),
       currency: row.currency,
       activeAssignment: this.mapActiveAssignment(row),
+      completedAssignment: this.mapCompletedAssignment(row),
       bookingGroup: row.is_new_booking ? "NEW" : "EXISTING",
       archive: {
         isArchived: Boolean(row.is_archived),
@@ -511,6 +527,12 @@ class AdminDispatchService {
       row.id,
     );
     const activeAssignment = assignments.find((a) => a.is_active === 1) ?? null;
+    // Completion history is separate from the live assignment used by all action checks.
+    const completedAssignment = !activeAssignment && ['COMPLETED', 'SETTLEMENT_PENDING'].includes(row.status)
+      ? assignments.filter(a => a.status === 'COMPLETED' && Number(a.is_active) === 0)
+        .sort((a,b) => (new Date(b.completed_at ?? b.unassigned_at ?? b.assigned_at).getTime() - new Date(a.completed_at ?? a.unassigned_at ?? a.assigned_at).getTime()) || b.id-a.id)[0] ?? null
+      : null;
+
     const metadata = this.parseMetadata(row.metadata);
     const locationNames = this.locationNamesFromMetadata(metadata);
     const reviewRow = this.reviewRepository
@@ -543,6 +565,7 @@ class AdminDispatchService {
       scheduled_pickup_at: row.scheduled_pickup_at,
       driver_id: row.driver_id,
       assignment_id: activeAssignment?.id ?? null,
+      completed_assignment_id: completedAssignment?.id ?? null,
       commission_status: row.commission_status,
       commission_receipt_file_id: row.commission_receipt_file_id,
       metadata: row.metadata,
@@ -703,6 +726,13 @@ class AdminDispatchService {
             assignmentReason: activeAssignment.assignment_reason,
           }
         : null,
+      completedAssignment: completedAssignment ? {
+        assignmentId: completedAssignment.id, driverId: completedAssignment.driver_id,
+        driverDisplayName: completedAssignment.driver_name ?? null,
+        vehicle: this.mapAssignmentVehicle(completedAssignment), status: 'COMPLETED', isActive: false,
+        assignedAt: formatServiceDateTimeIso(completedAssignment.assigned_at),
+        completedAt: formatServiceDateTimeIso(completedAssignment.completed_at ?? completedAssignment.unassigned_at),
+      } : null,
       assignmentHistory: assignments.map((item) => ({
         assignmentId: item.id,
         driverId: item.driver_id,
@@ -713,6 +743,7 @@ class AdminDispatchService {
         isActive: item.is_active === 1,
         assignedAt: formatServiceDateTimeIso(item.assigned_at),
         unassignedAt: formatServiceDateTimeIso(item.unassigned_at),
+        completedAt: formatServiceDateTimeIso(item.completed_at),
         assignmentReason: item.assignment_reason,
       })),
       statusHistory: statusHistory.map((item) => ({

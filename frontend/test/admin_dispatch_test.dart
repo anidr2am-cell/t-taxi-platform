@@ -445,6 +445,28 @@ Map<String, dynamic> _queueItem(String bookingNumber) => {
 };
 
 void main() {
+
+  testWidgets('completed detail shows trip driver and vehicle without live dispatch actions', (tester) async {
+    tester.view.physicalSize=const Size(1440,1200);tester.view.devicePixelRatio=1;
+    addTearDown(tester.view.resetPhysicalSize);addTearDown(tester.view.resetDevicePixelRatio);
+    final d={..._completedDueDetail(),'activeAssignment':null,'commissionStatus':'PAID','completedAssignment':{'assignmentId':5,'driverId':15,'driverDisplayName':'QA Trip Driver','status':'COMPLETED','isActive':false,'vehicle':{'typeCode':'SEDAN','plateNumber':'QA-555'}}};
+    final api=_FakeAdminApi(token:'token',detailResponse:d);
+    await tester.pumpWidget(MaterialApp(home:AdminBookingDetailPage(bookingNumber:'QA-COMPLETED',api:api,settlementApi:_FakeSettlementApi(detail:const {'commissionStatus':'PAID','commissionAmount':200,'currency':'THB'}),onChanged:(){})));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('QA Trip Driver'),findsWidgets);
+    await tester.ensureVisible(find.text('QA-555').last);
+    expect(find.text('QA-555'),findsOneWidget);
+    expect(find.widgetWithText(FilledButton,'Assign driver'),findsNothing);
+    expect(api.assignCalls,0);expect(api.reassignCalls,0);
+  });
+  testWidgets('completed list displays historical trip driver instead of unassigned', (tester) async {
+    tester.view.physicalSize=const Size(1440,1000);tester.view.devicePixelRatio=1;
+    addTearDown(tester.view.resetPhysicalSize);addTearDown(tester.view.resetDevicePixelRatio);
+    final r={..._queueItem('QA-COMPLETED'),'status':'COMPLETED','completedAssignment':{'driverId':15,'driverDisplayName':'QA Trip Driver','status':'COMPLETED','isActive':false}};
+    await tester.pumpWidget(MaterialApp(home:AdminDispatchQueuePage(api:_FakeAdminApi(token:'token',bookingsResponse:{'page':1,'page_size':20,'total':1,'items':[r]}))));
+    await tester.pumpAndSettle();
+    expect(find.text('Trip driver: QA Trip Driver'),findsOneWidget);
+  });
   testWidgets('trip ended tab requests completed view without implicit dates',(tester) async {
     tester.view.physicalSize=const Size(1440,1000);tester.view.devicePixelRatio=1;
     addTearDown(tester.view.resetPhysicalSize);addTearDown(tester.view.resetDevicePixelRatio);

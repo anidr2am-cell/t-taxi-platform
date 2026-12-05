@@ -1,3 +1,4 @@
+import 'admin_booking_assignment_display.dart';
 import 'package:intl/intl.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../driver/utils/driver_backend_datetime.dart';
@@ -98,10 +99,7 @@ List<AdminDriverCheckMessage> buildAdminDriverCheckMessages(
     return parts.isEmpty ? missing : parts;
   }
 
-  final assignmentRaw = _map(detail['activeAssignment']);
-  final assignment = assignmentRaw['isActive'] == false
-      ? <String, dynamic>{}
-      : assignmentRaw;
+  final assignment = adminBookingDisplayAssignment(detail) ?? <String,dynamic>{};
   final vehicle = _map(assignment['vehicle']);
 
   String render(String language) {

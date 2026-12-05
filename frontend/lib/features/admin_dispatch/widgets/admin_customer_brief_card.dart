@@ -1,3 +1,4 @@
+import '../utils/admin_booking_assignment_display.dart';
 import 'dart:convert';
 import 'dart:typed_data';
 import 'package:flutter/material.dart';
@@ -96,7 +97,7 @@ class _AdminCustomerBriefCardState extends State<AdminCustomerBriefCard> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          if (!_assigned) Text(t('unassigned')),
+          if (!_assigned) Text(adminBookingTripEnded(widget.detail) ? adminTripDriverText(l, 'ended') : t('unassigned')),
           DropdownButtonFormField<String>(
             initialValue: locale,
             decoration: InputDecoration(labelText: t('locale')),

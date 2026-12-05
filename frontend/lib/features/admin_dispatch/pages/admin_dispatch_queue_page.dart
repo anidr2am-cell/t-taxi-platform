@@ -1,3 +1,4 @@
+import '../utils/admin_booking_assignment_display.dart';
 import '../widgets/admin_flight_departure_dialog.dart';
 import '../utils/admin_schedule_text.dart';
 import '../../admin/widgets/admin_copy_button.dart';
@@ -1024,14 +1025,10 @@ class _BookingListCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final assignment = item['activeAssignment'] is Map
-        ? Map<String, dynamic>.from(item['activeAssignment'] as Map)
-        : null;
-    final unassigned = assignment == null;
-    final driverName = assignment?['driverDisplayName'] as String?;
-    final assignmentLabel = driverName == null || driverName.isEmpty
-        ? l10n.t('admin_dispatch_unassigned')
-        : driverName;
+    final assignment = adminBookingDisplayAssignment(item);
+    final ended = adminBookingTripEnded(item);
+    final unassigned = assignment == null && !ended;
+    final assignmentLabel = adminBookingDriverName(item,l10n);
     final status = item['status'] as String? ?? '';
     final amount = item['totalAmount'];
     final currency = item['currency'] as String? ?? '';
@@ -1204,7 +1201,7 @@ class _BookingListCard extends StatelessWidget {
           ),
           const SizedBox(height: 6),
           Text(
-            '${l10n.t('admin_dispatch_assigned_driver')}: $assignmentLabel',
+            '${ended ? adminTripDriverText(l10n, 'driver') : l10n.t('admin_dispatch_assigned_driver')}: $assignmentLabel',
             style: TextStyle(
               fontWeight: FontWeight.w700,
               color: unassigned ? AppTokens.warning : AppTokens.textPrimary,

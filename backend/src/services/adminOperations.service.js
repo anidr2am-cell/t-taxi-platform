@@ -292,6 +292,9 @@ class AdminOperationsService {
   }
 
   isUnassigned(row) {
+    // A finished trip is not an order awaiting assignment. Display history is not live dispatch state.
+    if (row.status === BOOKING_STATUS.COMPLETED) return false;
+    if (row.status === BOOKING_STATUS.SETTLEMENT_PENDING && row.completed_assignment_id) return false;
     return !row.assignment_id;
   }
 
