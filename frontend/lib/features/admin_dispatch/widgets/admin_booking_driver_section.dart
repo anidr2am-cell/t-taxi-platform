@@ -78,11 +78,12 @@ class AdminBookingDriverSection extends StatelessWidget {
             if (assignment['assignedAt'] != null)
               AppUi.summaryRow(
                 label: l10n.t('admin_ui_assigned_at'),
-                value:
-                    formatBackendServiceDateTimeBangkok(
-                      value(assignment['assignedAt']),
-                    ) ??
-                    '-',
+                value: historical
+                    ? formatBackendServiceDateTimeBangkok(
+                            value(assignment['assignedAt']),
+                          ) ??
+                          '-'
+                    : value(assignment['assignedAt']),
               ),
             if (historical && assignment['completedAt'] != null)
               AppUi.summaryRow(
