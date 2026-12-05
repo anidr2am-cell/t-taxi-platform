@@ -1,3 +1,4 @@
+import '../../driver/utils/driver_backend_datetime.dart';
 import 'package:flutter/material.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../theme/app_tokens.dart';
@@ -77,12 +78,20 @@ class AdminBookingDriverSection extends StatelessWidget {
             if (assignment['assignedAt'] != null)
               AppUi.summaryRow(
                 label: l10n.t('admin_ui_assigned_at'),
-                value: value(assignment['assignedAt']),
+                value:
+                    formatBackendServiceDateTimeBangkok(
+                      value(assignment['assignedAt']),
+                    ) ??
+                    '-',
               ),
             if (historical && assignment['completedAt'] != null)
               AppUi.summaryRow(
                 label: adminTripDriverText(l10n, 'completedAt'),
-                value: value(assignment['completedAt']),
+                value:
+                    formatBackendServiceDateTimeBangkok(
+                      value(assignment['completedAt']),
+                    ) ??
+                    '-',
               ),
             AppUi.summaryRow(
               label: l10n.t('admin_dispatch_assignment'),

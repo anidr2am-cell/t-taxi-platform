@@ -2087,7 +2087,7 @@ class BookingRepository {
         WHERE history.booking_id = b.id AND history.deleted_at IS NULL
           AND history.status = 'COMPLETED' AND history.is_active = 0
           AND b.status IN ('COMPLETED', 'SETTLEMENT_PENDING') AND bda.id IS NULL
-        ORDER BY history.completed_at DESC, history.id DESC LIMIT 1
+        ORDER BY COALESCE(history.completed_at, history.unassigned_at, history.assigned_at) DESC, history.id DESC LIMIT 1
       )
       LEFT JOIN drivers completed_driver ON completed_driver.id = completed_bda.driver_id AND completed_driver.deleted_at IS NULL
       LEFT JOIN driver_vehicles completed_vehicle ON completed_vehicle.id = completed_bda.driver_vehicle_id AND completed_vehicle.deleted_at IS NULL

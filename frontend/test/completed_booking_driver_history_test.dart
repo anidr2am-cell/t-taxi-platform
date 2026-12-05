@@ -13,7 +13,7 @@ const completed = {
   'status': 'COMPLETED',
   'isActive': false,
   'assignedAt': '2026-12-01T10:00:00+07:00',
-  'completedAt': '2026-12-01T12:00:00+07:00',
+  'completedAt': '2026-12-01T05:00:00.000Z',
   'vehicle': {
     'typeCode': 'SEDAN',
     'plateNumber': 'QA-555',
@@ -110,6 +110,7 @@ void main() {
       expect(find.text('QA Trip Driver'), findsOneWidget);
       expect(find.text('QA-555'), findsOneWidget);
       expect(find.text('QA Model'), findsOneWidget);
+      expect(find.text('2026-12-01 12:00'), findsOneWidget);
       expect(find.text(l.t('admin_dispatch_unassigned')), findsNothing);
       expect(find.text(l.t('booking_trip_completed')), findsOneWidget);
       expect(tester.takeException(), isNull);

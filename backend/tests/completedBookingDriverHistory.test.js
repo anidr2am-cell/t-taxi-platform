@@ -133,11 +133,27 @@ test("queue SQL selects exactly one inactive completed history and preserves act
   assert.match(sql, /history.status = 'COMPLETED' AND history.is_active = 0/);
   assert.match(
     sql,
-    /ORDER BY history.completed_at DESC, history.id DESC LIMIT 1/,
+    /ORDER BY COALESCE\(history.completed_at, history.unassigned_at, history.assigned_at\) DESC, history.id DESC LIMIT 1/,
   );
   assert.match(sql, /bda.id IS NULL/);
   assert.match(sql, /completed_driver.name AS completed_driver_name/);
   const q = repo.buildAdminBookingFilters({ search: "QA-5" });
   assert.match(q.whereSql, /completed_vehicle.plate_number LIKE/);
   assert.equal(q.params.filter((x) => x === "%QA-5%").length, 13);
+});
+
+test("legacy completion timestamps use the same fallback ordering in list and detail", async () => {
+  const r = row(),
+    older = history(8),
+    newer = {
+      ...history(5),
+      completed_at: null,
+      unassigned_at: "2026-11-02 12:00:00",
+    };
+  const d = await service(r, [older, newer]).getBookingDetail(r.booking_number);
+  assert.equal(d.completedAssignment.driverId, newer.driver_id);
+  assert.equal(
+    new Date(d.completedAssignment.completedAt).getTime(),
+    new Date("2026-11-02T12:00:00+07:00").getTime(),
+  );
 });
