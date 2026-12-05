@@ -1,3 +1,5 @@
+import 'package:frontend/features/admin_dispatch/utils/admin_driver_check_messages.dart';
+import 'package:frontend/features/admin_dispatch/utils/admin_customer_brief.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:frontend/l10n/app_localizations.dart';
@@ -25,6 +27,30 @@ const detail = {
   'allowedActions': <String>[],
 };
 void main() {
+  test(
+    'admin copy uses completed driver without exposing customer contact or enabling customer handoff',
+    () {
+      final d = {
+        ...detail,
+        'customer': {
+          'phone': 'PRIVATE_PHONE',
+          'email': 'PRIVATE_EMAIL',
+          'messengerId': 'PRIVATE_ID',
+        },
+      };
+      final message = buildAdminDriverCheckMessages(d).single;
+      expect(message.thai, contains('QA Trip Driver'));
+      expect(message.thai, contains('QA-555'));
+      expect(message.korean, contains('QA Trip Driver'));
+      for (final private in ['PRIVATE_PHONE', 'PRIVATE_EMAIL', 'PRIVATE_ID']) {
+        expect(message.thai, isNot(contains(private)));
+        expect(message.korean, isNot(contains(private)));
+      }
+      expect(buildAdminCustomerBrief(d, 'ko'), '');
+      expect(d['activeAssignment'], isNull);
+    },
+  );
+
   test(
     'display history does not become live assignment or revive a released order',
     () {
