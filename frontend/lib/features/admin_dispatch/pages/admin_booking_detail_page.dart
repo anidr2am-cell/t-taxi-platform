@@ -1,3 +1,5 @@
+import '../utils/admin_booking_assignment_display.dart';
+import '../widgets/admin_booking_driver_section.dart';
 import '../widgets/admin_customer_change_request_card.dart';
 import '../widgets/admin_gate_arrival_link.dart';
 import '../widgets/admin_receipt_email_card.dart';
@@ -1775,20 +1777,17 @@ class _AdminBookingDetailPageState extends State<AdminBookingDetailPage> {
     final operations = detail['operations'] is Map
         ? Map<String, dynamic>.from(detail['operations'] as Map)
         : null;
-    final assignment = detail['activeAssignment'] is Map
-        ? Map<String, dynamic>.from(detail['activeAssignment'] as Map)
-        : null;
+    final assignment = adminBookingDisplayAssignment(detail);
+    final ended = adminBookingTripEnded(detail);
     final latest = _latestStatusEvent(detail);
     final changedAt = _latestStatusChangedAt(detail);
     final reason = operations?['primaryActionReason'] as String?;
     final diagnostic = AdminOperationsUx.statusDiagnosticLabel(l10n, reason);
-    final driverName =
-        assignment?['driverDisplayName'] as String? ??
-        l10n.t('admin_dispatch_unassigned');
+    final driverName = adminBookingDriverName(detail,l10n);
     final driverStatus = assignment?['driverStatus'] as String?;
     final assignmentStatus = assignment == null
-        ? l10n.t('admin_dispatch_unassigned')
-        : assignment['status'] as String? ?? '-';
+        ? (ended ? '-' : l10n.t('admin_dispatch_unassigned'))
+        : assignment['isActive'] == false ? l10n.t('booking_trip_completed') : assignment['status'] as String? ?? '-';
     final previousDriverName = _previousReleasedDriverName(l10n, detail);
     final summaryRows = <Widget>[
       AppUi.summaryRow(
@@ -2254,68 +2253,8 @@ class _AdminBookingDetailPageState extends State<AdminBookingDetailPage> {
     );
   }
 
-  Widget _assignmentSection(
-    AppLocalizations l10n,
-    Map<String, dynamic> detail,
-  ) {
-    final assignment = detail['activeAssignment'] is Map
-        ? Map<String, dynamic>.from(detail['activeAssignment'] as Map)
-        : null;
-    final vehicle = assignment?['vehicle'] is Map
-        ? Map<String, dynamic>.from(assignment!['vehicle'] as Map)
-        : null;
-
-    return AppUi.adminDetailSection(
-      context: context,
-      title: l10n.t('admin_detail_driver_vehicle'),
-      backgroundColor: assignment == null ? AppTokens.warningLight : null,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            l10n.t('admin_dispatch_assigned_driver'),
-            style: const TextStyle(fontWeight: FontWeight.w700),
-          ),
-          const SizedBox(height: AppTokens.spaceSm),
-          if (assignment == null)
-            AppUi.summaryRow(
-              label: l10n.t('admin_dispatch_assignment'),
-              value: l10n.t('admin_dispatch_unassigned'),
-            )
-          else ...[
-            AppUi.summaryRow(
-              label: l10n.t('name'),
-              value: assignment['driverDisplayName'] as String? ?? '',
-            ),
-            if (assignment['driverStatus'] != null)
-              AppUi.summaryRow(
-                label: l10n.t('status'),
-                value: assignment['driverStatus'] as String,
-              ),
-            if (vehicle != null) ...[
-              AppUi.summaryRow(
-                label: l10n.t('airport_meeting_vehicle_type'),
-                value: _vehicleTypeLabel(vehicle),
-              ),
-              AppUi.summaryRow(
-                label: l10n.t('airport_meeting_vehicle_plate'),
-                value: _vehiclePlateLabel(vehicle),
-              ),
-            ],
-            if (assignment['assignedAt'] != null)
-              AppUi.summaryRow(
-                label: context.l10n.t('admin_ui_assigned_at'),
-                value: assignment['assignedAt'] as String,
-              ),
-            AppUi.summaryRow(
-              label: l10n.t('admin_dispatch_assignment'),
-              value: assignment['status'] as String? ?? '',
-            ),
-          ],
-        ],
-      ),
-    );
-  }
+  Widget _assignmentSection(AppLocalizations l10n,Map<String,dynamic> detail) =>
+      AdminBookingDriverSection(detail:detail,l10n:l10n);
 
   Widget _customerReviewSection(
     AppLocalizations l10n,
@@ -2906,19 +2845,6 @@ class _AdminBookingDetailPageState extends State<AdminBookingDetailPage> {
         ],
       ),
     );
-  }
-
-  String _vehicleTypeLabel(Map<String, dynamic> vehicle) {
-    final typeName = (vehicle['typeName'] as String?)?.trim();
-    if (typeName != null && typeName.isNotEmpty) return typeName;
-    final typeCode = (vehicle['typeCode'] as String?)?.trim();
-    if (typeCode != null && typeCode.isNotEmpty) return typeCode;
-    return '-';
-  }
-
-  String _vehiclePlateLabel(Map<String, dynamic> vehicle) {
-    final plate = (vehicle['plateNumber'] as String?)?.trim();
-    return plate == null || plate.isEmpty ? '-' : plate;
   }
 
   // ignore: unused_element

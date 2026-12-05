@@ -2056,9 +2056,12 @@ class BookingRepository {
           OR d.name LIKE ?
           OR d.phone LIKE ?
           OR dv.plate_number LIKE ?
+          OR completed_driver.name LIKE ?
+          OR completed_driver.phone LIKE ?
+          OR completed_vehicle.plate_number LIKE ?
         )
       `);
-      params.push(term, term, term, term, term, term, term, term, term, term);
+      params.push(term, term, term, term, term, term, term, term, term, term, term, term, term);
     }
 
     return { whereSql: where.join(' AND '), params };
@@ -2078,6 +2081,17 @@ class BookingRepository {
       LEFT JOIN drivers d ON d.id = bda.driver_id AND d.deleted_at IS NULL
       LEFT JOIN driver_vehicles dv ON dv.id = bda.driver_vehicle_id AND dv.deleted_at IS NULL
       LEFT JOIN vehicle_types av ON av.id = dv.vehicle_type_id AND av.deleted_at IS NULL
+      -- Historical driver is display-only and cannot become an active assignment.
+      LEFT JOIN booking_driver_assignments completed_bda ON completed_bda.id = (
+        SELECT history.id FROM booking_driver_assignments history
+        WHERE history.booking_id = b.id AND history.deleted_at IS NULL
+          AND history.status = 'COMPLETED' AND history.is_active = 0
+          AND b.status IN ('COMPLETED', 'SETTLEMENT_PENDING') AND bda.id IS NULL
+        ORDER BY COALESCE(history.completed_at, history.unassigned_at, history.assigned_at) DESC, history.id DESC LIMIT 1
+      )
+      LEFT JOIN drivers completed_driver ON completed_driver.id = completed_bda.driver_id AND completed_driver.deleted_at IS NULL
+      LEFT JOIN driver_vehicles completed_vehicle ON completed_vehicle.id = completed_bda.driver_vehicle_id AND completed_vehicle.deleted_at IS NULL
+      LEFT JOIN vehicle_types completed_type ON completed_type.id = completed_vehicle.vehicle_type_id AND completed_type.deleted_at IS NULL
     `;
   }
 
@@ -2143,6 +2157,15 @@ class BookingRepository {
         dv.model_name AS assigned_vehicle_model,
         av.code AS assigned_vehicle_type_code,
         av.name AS assigned_vehicle_type_name,
+        completed_bda.id AS completed_assignment_id,
+        completed_bda.driver_id AS completed_driver_id,
+        completed_driver.name AS completed_driver_name,
+        completed_bda.assigned_at AS completed_assigned_at,
+        completed_bda.completed_at AS completed_at,
+        completed_vehicle.plate_number AS completed_vehicle_plate,
+        completed_vehicle.model_name AS completed_vehicle_model,
+        completed_type.code AS completed_vehicle_type_code,
+        completed_type.name AS completed_vehicle_type_name,
         (
           SELECT rbda.unassigned_at
           FROM booking_driver_assignments rbda
@@ -2409,6 +2432,7 @@ class BookingRepository {
           bda.assigned_at,
           bda.unassigned_at,
           bda.accepted_at,
+          bda.completed_at,
           d.name AS driver_name,
           d.phone AS driver_phone,
           d.status AS driver_status,

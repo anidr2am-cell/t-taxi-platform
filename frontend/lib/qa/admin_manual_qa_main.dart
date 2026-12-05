@@ -1,3 +1,4 @@
+import 'completed_driver_qa.dart';
 import 'pattaya_distance_qa.dart';
 import 'admin_calendar_qa.dart';
 import 'package:flutter/material.dart';
@@ -47,7 +48,9 @@ class AdminManualQaApp extends StatelessWidget {
         GlobalWidgetsLocalizations.delegate,
         GlobalCupertinoLocalizations.delegate,
       ],
-      home: Uri.base.queryParameters['view'] == 'distance'
+      home: Uri.base.queryParameters['view'] == 'completed-driver'
+          ? const CompletedDriverQa()
+          : Uri.base.queryParameters['view'] == 'distance'
           ? const PattayaDistanceQa()
           : Uri.base.queryParameters['view'] == 'calendar'
           ? const AdminCalendarQa()
