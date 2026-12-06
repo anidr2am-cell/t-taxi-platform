@@ -1,6 +1,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const update = require('../src/services/adminCustomerBookingUpdate');
+const { formatInstantAsServiceDateTime } = require('../src/utils/serviceDateTime.util');
 const { assertNoPickupTimeConflict } = require('../src/policies/driverBookingConflictPolicy');
 const { adminManualBookingUpdateSchema } = require('../src/validators/admin.validator');
 
@@ -31,7 +32,7 @@ function fixture({ status = 'CONFIRMED', assigned = false, conflicts = [], capac
     vehicleRepository: { async findTypeByCode(code) {return {id:code==='SUV'?2:1,code};}},
     vehicleRecommendationService: {async recommend() {return {selectableVehicles:capacity};}},
     driverRepository: {async findByIdForUpdate() {return {id:9};}, async findActiveAssignmentPickupsForConflict(_c,d,exclude) {calls.checks.push({d,exclude});return conflicts;}},
-    formatThailandDateTime: x=>String(x), parseBookingMetadata: x=>structuredClone(x), async buildLocationMetadata(x) {return {name:x.name};},
+    formatThailandDateTime: formatInstantAsServiceDateTime, parseBookingMetadata: x=>structuredClone(x), async buildLocationMetadata(x) {return {name:x.name};},
     resolvePlaceAddress: x=>x.address, resolveAdminManualNameSignUpdate: (_x,f)=>({nameSign:Boolean(f.name_sign_text)}),
     async persistAdminManualTransfer(_c,_id,input) {calls.transfer=input.transfer;},
   };
@@ -54,7 +55,7 @@ test('route metadata is replaced instead of retaining the previous Thai place na
   const f=fixture();await save(f,{origin:{name:'New QA hotel',address:'New QA address',lat:12,lng:100}});assert.deepEqual(f.calls.fields.metadata.originLocation,{name:'New QA hotel'});assert.equal(f.calls.fields.originAddress,'New QA address');
 });
 test('assigned pickup change checks existing conflict policy excluding this booking',async()=>{
-  const f=fixture({assigned:true});await save(f,{scheduledPickupAt:'2026-12-21T12:00:00+07:00'});assert.deepEqual(f.calls.checks,[{d:9,exclude:1}]);assert.equal(f.calls.fields.scheduledPickupAt,'2026-12-21T12:00:00+07:00');
+  const f=fixture({assigned:true});await save(f,{scheduledPickupAt:'2026-12-21T12:00:00+07:00'});assert.deepEqual(f.calls.checks,[{d:9,exclude:1}]);assert.equal(f.calls.fields.scheduledPickupAt,'2026-12-21 12:00:00');
 });
 test('conflicting pickup is rejected before any write',async()=>{
   const rows=[{booking_id:2,scheduled_pickup_at:'2026-12-21 12:00:00'}];const f=fixture({assigned:true,conflicts:rows});
