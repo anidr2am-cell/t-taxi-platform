@@ -2226,3 +2226,12 @@ for(const driver of [{id:6,is_active:0,status:'OFFLINE'},{id:6,is_active:1,is_ar
   await assert.rejects(()=>service.ensureDriverEligible({},6),e=>e.errorCode===ERROR_CODES.DRIVER_NOT_ELIGIBLE);
  });
 }
+
+for (const status of ['PENDING','OPEN','CONFIRMED','DRIVER_ASSIGNED','ON_ROUTE','COMPLETED']) test(`customer booking edit capability for ${status}`, async () => {
+ const row=queueRow({booking_source:'CUSTOMER',status});
+ const repo={findAdminBookingDetail:async()=>row,findActiveAirportRegions:async()=>require('./helpers/airportRegionFixture')(),findChargeItemsByBookingId:async()=>[],findStatusLogsByBookingId:async()=>[],findAssignmentsByBookingId:async()=>[]};
+ const service=new AdminDispatchService({},repo,{}, {},settlementStub,null,null,scoringService);
+ const detail=await service.getBookingDetail(row.booking_number);
+ assert.equal(detail.manualCallActions.canEdit,['PENDING','OPEN','CONFIRMED','DRIVER_ASSIGNED'].includes(status));
+ assert.equal(detail.manualCallActions.canCancel,false);
+});

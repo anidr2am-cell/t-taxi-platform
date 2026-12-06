@@ -188,7 +188,7 @@ class _AdminBookingDetailPageState extends State<AdminBookingDetailPage> {
       AdminPageRoute(
         builder: (context) => Scaffold(
           appBar: AppBar(
-            title: Text(context.l10n.t('admin_manual_booking_edit_title')),
+            title: Text(context.l10n.t(_detail?['bookingSource'] == 'CUSTOMER' ? 'admin_customer_booking_edit_title' : 'admin_manual_booking_edit_title')),
           ),
           body: AdminManualBookingCreatePage(
             dispatchApi: widget.api,
@@ -1269,7 +1269,7 @@ class _AdminBookingDetailPageState extends State<AdminBookingDetailPage> {
       standardActions.add(
         actionCell(
           AppUi.secondaryButton(
-            label: l10n.t('admin_manual_booking_edit'),
+            label: l10n.t(detail['bookingSource'] == 'CUSTOMER' ? 'admin_customer_booking_edit_edit' : 'admin_manual_booking_edit'),
             icon: Icons.edit_outlined,
             onPressed: _submitting ? null : _openManualCallEdit,
             fullWidth: true,

@@ -586,7 +586,7 @@ class AdminDispatchService {
       bookingSource: row.booking_source ?? "CUSTOMER",
       isAdminManualCall: isAdminManual,
       manualCallActions: {
-        canEdit: manualManageable && ADMIN_MANUAL_EDIT_STATUSES.has(row.status),
+        canEdit: isAdminManual ? manualManageable && ADMIN_MANUAL_EDIT_STATUSES.has(row.status) : ['PENDING', 'OPEN', 'CONFIRMED', 'DRIVER_ASSIGNED'].includes(row.status),
         canCancel: manualManageable,
       },
       archive: {

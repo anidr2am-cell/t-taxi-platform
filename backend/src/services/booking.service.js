@@ -2420,10 +2420,7 @@ class BookingService {
         });
       }
       if (booking.booking_source !== 'ADMIN_MANUAL') {
-        throw new AppError('Only admin manual bookings can be updated', {
-          statusCode: HTTP_STATUS.CONFLICT,
-          errorCode: ERROR_CODES.VALIDATION_ERROR,
-        });
+        return await require('./adminCustomerBookingUpdate')(this, conn, booking, input, adminUser);
       }
       if (!editableStatuses.has(booking.status)) {
         throw new AppError('Admin manual booking cannot be updated in the current status', {
