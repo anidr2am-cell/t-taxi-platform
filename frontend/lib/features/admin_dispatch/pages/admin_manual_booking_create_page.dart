@@ -321,7 +321,7 @@ class _AdminManualBookingCreatePageState
         if (supportedValues.isNotEmpty) {
           _activeVehicleTypes = supportedValues;
         }
-        if (!_activeVehicleTypes.contains(_vehicleTypeCode)) {
+        if (!_isEditMode && !_activeVehicleTypes.contains(_vehicleTypeCode)) {
           _vehicleTypeCode = _activeVehicleTypes.first;
           _selectedDirectDriverId = null;
         }
@@ -451,6 +451,9 @@ class _AdminManualBookingCreatePageState
     return [..._activeVehicleTypes, _vehicleTypeCode];
   }
 
+  bool _editingCustomerBooking = false;
+  int? _editingCustomerOwnerId;
+
   bool get _showsFlightSection =>
       _serviceTypeCode == 'AIRPORT_PICKUP';
 
@@ -477,6 +480,7 @@ class _AdminManualBookingCreatePageState
         return;
       }
 
+      final customerBooking = detail['bookingSource'] == 'CUSTOMER';
       final route = _bookingDetailMap(detail['route']);
       final origin = _bookingDetailMap(route['origin']);
       final destination = _bookingDetailMap(route['destination']);
@@ -560,8 +564,17 @@ class _AdminManualBookingCreatePageState
         if (_golfRegion != null && _golfRegion!.isNotEmpty) {
           _loadGolfCourses(_golfRegion!);
         }
+        _editingCustomerBooking = customerBooking;
+        _editingCustomerOwnerId = customerBooking ? customerUserId : null;
+        if (customerBooking) {
+          _messengerType = _bookingDetailString(customer['messengerType']);
+          _messengerIdController.text =
+              _bookingDetailString(customer['messengerId']) ?? '';
+        }
         _payoutController.text = payout > 0 ? '$payout' : '';
-        _customerChargeController.clear();
+        _customerChargeController.text = customerBooking
+            ? '${_bookingDetailInt(pricing['totalAmount']) ?? 0}'
+            : '';
         _paymentCollection =
             paymentMethod == 'ADMIN_COLLECTED' ? 'ADMIN_COLLECTED' : 'DRIVER_COLLECTS';
         _memoController.text = _bookingDetailString(detail['specialRequests']) ?? '';
@@ -574,7 +587,7 @@ class _AdminManualBookingCreatePageState
         _guestNameController.clear();
         _guestPhoneController.clear();
         _guestEmailController.clear();
-        if (customerUserId != null) {
+        if (customerUserId != null && !customerBooking) {
           _selectedCustomer = AdminCustomerSearchResult(
             id: customerUserId,
             name: _bookingDetailString(customer['name']),
@@ -915,6 +928,26 @@ class _AdminManualBookingCreatePageState
       return;
     }
 
+    if (_editingCustomerBooking) {
+      final confirmed = await showDialog<bool>(
+        context: context,
+        builder: (c) => AlertDialog(
+          title: Text(context.l10n.t('admin_customer_booking_edit_title')),
+          content: Text(context.l10n.t('admin_customer_booking_edit_confirm')),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(c, false),
+              child: Text(context.l10n.t('cancel')),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.pop(c, true),
+              child: Text(context.l10n.t('admin_ui_confirm')),
+            ),
+          ],
+        ),
+      );
+      if (confirmed != true || !mounted) return;
+    }
     setState(() {
       _submitting = true;
       _submitError = null;
@@ -931,7 +964,8 @@ class _AdminManualBookingCreatePageState
         'vehicleTypeCode': _vehicleTypeCode,
         if (_showsGolfSection && _golf != null) 'golf': _golf,
         'serviceTypeCode': _serviceTypeCode,
-        'payoutAmount': int.parse(_payoutController.text.trim()),
+        'payoutAmount': _editingCustomerBooking
+            ? null : int.parse(_payoutController.text.trim()),
         'customerChargeAmount': customerCharge,
         'paymentCollection': _paymentCollection,
         'customer': _selectedCustomer != null
@@ -970,21 +1004,40 @@ class _AdminManualBookingCreatePageState
       if (_isEditMode) {
         result = await _dispatchApi.updateManualBooking(
           _editingBookingNumber!,
+          preserveFareConfirmed: _editingCustomerBooking ? true : null,
           origin: payload['origin'] as Map<String, dynamic>,
           destination: payload['destination'] as Map<String, dynamic>,
           scheduledPickupAt: payload['scheduledPickupAt'] as String,
           vehicleTypeCode: payload['vehicleTypeCode'] as String,
-          payoutAmount: payload['payoutAmount'] as int,
-          customerChargeAmount: payload['customerChargeAmount'] as int?,
-          paymentCollection: payload['paymentCollection'] as String,
-          customer: payload['customer'] as Map<String, dynamic>,
-          memo: payload['memo'] as String?,
+          payoutAmount: _editingCustomerBooking
+              ? null
+              : payload['payoutAmount'] as int,
+          customerChargeAmount: _editingCustomerBooking
+              ? null : payload['customerChargeAmount'] as int?,
+          paymentCollection: _editingCustomerBooking
+              ? null
+              : payload['paymentCollection'] as String,
+          customer: _editingCustomerBooking
+              ? {
+                  if (_editingCustomerOwnerId != null)
+                    'customerUserId': _editingCustomerOwnerId,
+                  if (_selectedCustomer == null)
+                    'name': _guestNameController.text.trim(),
+                  if (_selectedCustomer == null)
+                    'email': _guestEmailController.text.trim(),
+                  'phone': guestPhone,
+                }
+              : payload['customer'] as Map<String, dynamic>,
+          memo: _editingCustomerBooking ? _memoController.text.trim() : payload['memo'] as String?,
           passengers: payload['passengers'] as Map<String, dynamic>,
           luggage: payload['luggage'] as Map<String, dynamic>,
           serviceTypeCode: payload['serviceTypeCode'] as String,
-          nameSign: payload['nameSign'] as bool,
+          nameSign: _editingCustomerBooking
+              ? null
+              : payload['nameSign'] as bool,
           nameSignText: payload['nameSignText'] as String?,
-          preferFemaleDriver: payload['preferFemaleDriver'] as bool,
+          preferFemaleDriver: _editingCustomerBooking
+              ? null : payload['preferFemaleDriver'] as bool,
           originAirportIata: payload['originAirportIata'] as String?,
           transfer: payload['transfer'] as Map<String, dynamic>?,
         );
@@ -1146,7 +1199,9 @@ class _AdminManualBookingCreatePageState
               AppUi.sectionHeader(
                 context,
                 title: _isEditMode
-                    ? l10n.t('admin_manual_booking_edit_title')
+                    ? l10n.t(_editingCustomerBooking
+                          ? 'admin_customer_booking_edit_title'
+                          :'admin_manual_booking_edit_title')
                     : l10n.t('admin_manual_booking_title'),
               ),
               if (_createdBookingNumber != null && !_isEditMode) ...[
@@ -1208,10 +1263,16 @@ class _AdminManualBookingCreatePageState
                       ),
                     ],
                   ),
-                ),
-                const SizedBox(height: AppTokens.spaceMd),
-              ],
-              if (_isEditMode && widget.editBookingNumber != null) ...[
+              ),
+              const SizedBox(height: AppTokens.spaceMd),
+            ],
+            if (_editingCustomerBooking) ...[
+              AppUi.surfaceCard(
+                child: Text(l10n.t('admin_customer_booking_edit_notice')),
+              ),
+              const SizedBox(height: AppTokens.spaceMd),
+            ],
+              if (_isEditMode && widget.editBookingNumber != null && !_editingCustomerBooking) ...[
                 Align(
                   alignment: Alignment.centerRight,
                   child: OutlinedButton.icon(
@@ -1519,8 +1580,8 @@ class _AdminManualBookingCreatePageState
                   title: Text(l10n.t('booking_prefer_female_driver')),
                   subtitle: Text(l10n.t('booking_preference_disclaimer')),
                   value: _preferFemaleDriver,
-                  onChanged: _submitting
-                      ? null
+                  onChanged: (_submitting
+                      || _editingCustomerBooking) ? null
                       : (value) => setState(() => _preferFemaleDriver = value),
                 ),
               ),
@@ -1535,7 +1596,7 @@ class _AdminManualBookingCreatePageState
                       title: Text(l10n.t('pricing_name_sign_with_picket')),
                       subtitle: Text(l10n.t('admin_manual_booking_name_sign_hint')),
                       value: _nameSign,
-                      onChanged: _submitting ? null : _onNameSignChanged,
+                      onChanged: (_submitting || _editingCustomerBooking) ? null : _onNameSignChanged,
                     ),
                     if (_nameSign) ...[
                       const SizedBox(height: AppTokens.spaceSm),
@@ -1571,10 +1632,11 @@ class _AdminManualBookingCreatePageState
                     const SizedBox(height: AppTokens.spaceSm),
                     TextField(
                       controller: _searchController,
+                      enabled: !_editingCustomerBooking,
                       decoration: InputDecoration(
                         labelText: l10n.t('admin_coupon_search_hint'),
                         suffixIcon: IconButton(
-                          onPressed: _searching ? null : _searchCustomers,
+                          onPressed: (_searching || _editingCustomerBooking) ? null : _searchCustomers,
                           icon: _searching
                               ? const SizedBox(
                                   width: 18,
@@ -1665,8 +1727,12 @@ class _AdminManualBookingCreatePageState
                               'admin_manual_booking_messenger_${type.toLowerCase()}',
                             )),
                           ),
+                        if (_editingCustomerBooking && _messengerType != null &&
+                            !const {'KAKAO', 'LINE', 'WHATSAPP', 'SMS'}.contains(_messengerType))
+                          DropdownMenuItem<String?>(value: _messengerType,
+                            child: Text(_messengerType == 'WECHAT' ? 'WeChat' : _messengerType == 'TELEGRAM' ? 'Telegram' : _messengerType!)),
                       ],
-                      onChanged: _submitting ? null : (value) => setState(() {
+                      onChanged: (_submitting || _editingCustomerBooking) ? null : (value) => setState(() {
                         _messengerType = value;
                         _guestPhoneDialCode = value == 'KAKAO' ? '+82' : '+66';
                         _guestPhoneCountryCode = value == 'KAKAO' ? 'KR' : 'TH';
@@ -1686,6 +1752,7 @@ class _AdminManualBookingCreatePageState
                         TextFormField(
                         key: const Key('adminManualMessengerId'),
                         controller: _messengerIdController,
+                          readOnly: _editingCustomerBooking,
                         keyboardType: TextInputType.text,
                         decoration: InputDecoration(
                           labelText: _messengerType == 'KAKAO'
@@ -1711,7 +1778,7 @@ class _AdminManualBookingCreatePageState
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    TextFormField(
+                    if (!_editingCustomerBooking) TextFormField(
                       key: const Key('adminManualBookingPayoutAmount'),
                       controller: _payoutController,
                       keyboardType: TextInputType.number,
@@ -1729,6 +1796,7 @@ class _AdminManualBookingCreatePageState
                     TextFormField(
                       key: const Key('adminManualBookingCustomerChargeAmount'),
                       controller: _customerChargeController,
+                      readOnly: _editingCustomerBooking,
                       keyboardType: TextInputType.number,
                       inputFormatters: [FilteringTextInputFormatter.digitsOnly],
                       decoration: InputDecoration(
@@ -1759,6 +1827,7 @@ class _AdminManualBookingCreatePageState
                         style: const TextStyle(color: AppTokens.success),
                       ),
                     const SizedBox(height: AppTokens.spaceLg),
+                    if (!_editingCustomerBooking) ...[
                     Text(
                       l10n.t('admin_manual_booking_payment_method'),
                       style: Theme.of(context).textTheme.titleSmall,
@@ -1792,6 +1861,7 @@ class _AdminManualBookingCreatePageState
                           style: const TextStyle(color: AppTokens.textSecondary),
                         ),
                       ),
+                    ],
                     ],
                   ],
                 ),

@@ -1,5 +1,7 @@
 import 'package:frontend/features/admin_dispatch/widgets/admin_manual_flight_section.dart';
 import 'dart:async';
+import 'dart:convert';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:frontend/features/admin_dispatch/models/admin_calling_codes.dart';
 
 import 'package:flutter/material.dart';
@@ -204,6 +206,48 @@ Future<void> _reveal(WidgetTester tester, Finder target) async {
 }
 
 void main() {
+  for(final messenger in ['WECHAT','TELEGRAM']) testWidgets('customer edit retains $messenger without dropdown failure',(tester) async {
+    tester.view.physicalSize=const Size(1100,12000);tester.view.devicePixelRatio=1;
+    addTearDown(tester.view.resetPhysicalSize);addTearDown(tester.view.resetDevicePixelRatio);
+    final detail=await _FakeDispatchApi(()async=>{}).getBookingDetail('TX202612200001');
+    detail['bookingSource']='CUSTOMER';detail['pricing']={'totalAmount':1400,'paymentMethod':'CARD','chargeItems':[]};
+    (detail['customer'] as Map)['messengerType']=messenger;
+    await tester.pumpWidget(_wrap(AdminManualBookingCreatePage(editBookingNumber:'TX202612200001',dispatchApi:_FakeDispatchApi(()async=>{},editDetail:detail),couponApi:const _FakeCouponApi(),bookingApi:_fakeBookingApi(),vehicleTypeApi:_fakeVehicleTypeApi())));
+    await tester.pumpAndSettle();
+    expect(tester.takeException(),isNull);
+    final field=tester.widget<DropdownButtonFormField<String?>>(find.byKey(const Key('adminManualMessengerType')));
+    expect(field.initialValue,messenger);
+  });
+
+  testWidgets('customer edit preserves financial fields, owner and paid options in outgoing request', (tester) async {
+    SharedPreferences.setMockInitialValues({'admin_access_token':'QA_ONLY'});
+    tester.view.physicalSize=const Size(1100,12000);tester.view.devicePixelRatio=1;
+    addTearDown(tester.view.resetPhysicalSize);addTearDown(tester.view.resetDevicePixelRatio);
+    final detail=await _FakeDispatchApi(()async=>{}).getBookingDetail('TX202612200001');
+    detail['bookingSource']='CUSTOMER';detail['scheduledPickupAt']='2026-12-20T10:00:00+07:00';
+    detail['serviceType']={'code':'CITY_TRANSFER'};detail['pricing']={'paymentMethod':'CARD','paymentStatus':'PAID','totalAmount':1400,'chargeItems':[]};
+    Map<String,dynamic>? sent;
+    final api=AdminDispatchApiService(baseUrl:'https://qa.invalid',client:MockClient((r)async{
+      if(r.method=='PATCH'){sent=jsonDecode(r.body) as Map<String,dynamic>;return http.Response(jsonEncode({'success':true,'data':{'bookingNumber':'TX202612200001'}}),200);}
+      return http.Response(jsonEncode({'success':true,'data':detail}),200);
+    }));
+    await tester.pumpWidget(_wrap(AdminManualBookingCreatePage(editBookingNumber:'TX202612200001',dispatchApi:api,couponApi:const _FakeCouponApi(),bookingApi:_fakeBookingApi(),vehicleTypeApi:_fakeVehicleTypeApi())));
+    await tester.pumpAndSettle();
+    expect(find.text('고객 예약 수정'),findsOneWidget);
+    expect(find.byKey(const Key('adminManualBookingPayoutAmount')),findsNothing);
+    expect(find.text(AppLocalizations('ko').t('admin_manual_booking_cancel')),findsNothing);
+    expect(tester.widget<EditableText>(find.descendant(of:find.byKey(const Key('adminManualBookingCustomerChargeAmount')),matching:find.byType(EditableText))).readOnly,isTrue);
+    expect(tester.widget<SwitchListTile>(find.byKey(const Key('adminManualBookingNameSign'))).onChanged,isNull);
+    await tester.enterText(find.byWidgetPredicate((w)=>w is EditableText && w.controller.text=='memo'),'');
+    await _tapSubmit(tester);await tester.pumpAndSettle();
+    expect(sent,isNull);expect(find.text('변경 내용을 확인했고 기존 예약 요금을 유지합니다. 저장할까요?'),findsOneWidget);
+    await tester.tap(find.descendant(of:find.byType(AlertDialog),matching:find.byType(FilledButton)));await tester.pumpAndSettle();
+    expect(sent,isNotNull);expect(sent!['preserveFareConfirmed'],isTrue);expect(sent!['memo'],'');
+    for(final key in ['payoutAmount','customerChargeAmount','paymentCollection','nameSign','preferFemaleDriver']){expect(sent!.containsKey(key),isFalse,reason:key);}
+    expect((sent!['customer'] as Map)['customerUserId'],42);
+    expect((sent!['customer'] as Map)['name'],'Guest');
+  });
+
   testWidgets('admin order follows customer route schedule vehicle contact payment order', (tester) async {
     tester.view.physicalSize=const Size(1100,12000);
     tester.view.devicePixelRatio=1;

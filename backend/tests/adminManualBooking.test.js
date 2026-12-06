@@ -800,3 +800,15 @@ test('admin manual direct assignment allows commission debt without changing set
     assert.equal(calls.rollbacks,0);
   } finally { setRealtimeIo(null); restoreContainer(); }
 });
+
+test('admin update entry point edits customer booking without manual payout or commission rewrite', async () => {
+ const {service,calls,restoreContainer}=createHarness();
+ try {
+  service.bookingRepository.findByBookingNumberForUpdate=async()=>({id:10,booking_number:'TX202612200001',booking_source:'CUSTOMER',status:'CONFIRMED',total_amount:1400,commission_exempt:0});
+  service.bookingRepository.findActiveAssignmentForUpdate=async()=>null;
+  await service.updateAdminManualBooking('TX202612200001',{preserveFareConfirmed:true,memo:'QA revised request'},ADMIN);
+  assert.equal(calls.commits,1);assert.equal(calls.rollbacks,0);assert.equal(calls.lastUpdateFields.totalAmount,1400);
+  assert.equal(calls.lastUpdateFields.paymentMethod,'PAY_DRIVER');assert.equal(calls.lastUpdateFields.specialRequests,'QA revised request');
+  assert.equal(calls.payoutUpserts,0);assert.deepEqual(calls.commissionUpdates,[]);assert.deepEqual(calls.assignments,[]);assert.deepEqual(calls.notifications,[]);
+ } finally {restoreContainer();}
+});

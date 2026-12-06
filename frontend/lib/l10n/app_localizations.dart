@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'booking_ux_text.dart';
+import 'admin_customer_booking_edit_text.dart';
 import 'customer_traditional_chinese.dart';
 
 class AppLocalizations {
@@ -11621,6 +11622,10 @@ class AppLocalizations {
       : Locale(code);
 
   String t(String key) {
+    const editPrefix = 'admin_customer_booking_edit_';
+    if (key.startsWith(editPrefix)) {
+      return adminCustomerBookingEditText[languageCode]?[key.substring(editPrefix.length)] ?? adminCustomerBookingEditText['en']![key.substring(editPrefix.length)] ?? key;
+    }
     if (languageCode == 'zh-TW') {
       return customerTraditionalChinese[key] ?? bookingUxText['zh-TW']?[key] ?? AppLocalizations('zh').t(key);
     }

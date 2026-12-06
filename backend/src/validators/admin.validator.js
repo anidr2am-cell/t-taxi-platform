@@ -283,6 +283,7 @@ const adminManualBookingCreateSchema = Joi.object({
 });
 
 const adminManualBookingUpdateSchema = Joi.object({
+  preserveFareConfirmed: Joi.boolean().optional(),
   origin: adminManualLocationSchema.optional(),
   destination: adminManualLocationSchema.optional(),
   scheduledPickupAt: Joi.string().isoDate().optional(),

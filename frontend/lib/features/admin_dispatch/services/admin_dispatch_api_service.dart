@@ -616,42 +616,45 @@ class AdminDispatchApiService {
 
   Future<Map<String, dynamic>> updateManualBooking(
     String bookingNumber, {
+    bool? preserveFareConfirmed,
     required Map<String, dynamic> origin,
     required Map<String, dynamic> destination,
     required String scheduledPickupAt,
     required String vehicleTypeCode,
-    required int payoutAmount,
+    int? payoutAmount,
     int? customerChargeAmount,
-    required String paymentCollection,
+    String? paymentCollection,
     required Map<String, dynamic> customer,
     String? memo,
     Map<String, dynamic>? passengers,
     Map<String, dynamic>? luggage,
     String? serviceTypeCode,
-    bool nameSign = false,
+    bool? nameSign,
     String? nameSignText,
-    bool preferFemaleDriver = false,
+    bool? preferFemaleDriver,
     String? originAirportIata,
     Map<String, dynamic>? transfer,
   }) async {
     final payload = <String, dynamic>{
+      if (preserveFareConfirmed != null)
+        'preserveFareConfirmed': preserveFareConfirmed,
       'origin': origin,
       'destination': destination,
       'scheduledPickupAt': scheduledPickupAt,
       'vehicleTypeCode': vehicleTypeCode,
-      'payoutAmount': payoutAmount,
-      'paymentCollection': paymentCollection,
+      if (payoutAmount != null)'payoutAmount': payoutAmount,
+      if (paymentCollection != null)'paymentCollection': paymentCollection,
       'customer': customer,
-      'nameSign': nameSign,
-      if (nameSign && nameSignText != null && nameSignText.isNotEmpty)
+      if (nameSign != null)'nameSign': nameSign,
+      if (nameSignText != null && nameSignText.isNotEmpty)
         'nameSignText': nameSignText,
       if (customerChargeAmount != null)
         'customerChargeAmount': customerChargeAmount,
-      if (memo != null && memo.isNotEmpty) 'memo': memo,
+       if (memo != null) 'memo': memo,
       if (passengers != null) 'passengers': passengers,
       if (luggage != null) 'luggage': luggage,
       if (serviceTypeCode != null) 'serviceTypeCode': serviceTypeCode,
-      'preferFemaleDriver': preferFemaleDriver,
+      if (preferFemaleDriver != null)'preferFemaleDriver': preferFemaleDriver,
       if (originAirportIata != null && originAirportIata.isNotEmpty)
         'originAirportIata': originAirportIata,
       if (transfer != null) 'transfer': transfer,
