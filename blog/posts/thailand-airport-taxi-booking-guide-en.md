@@ -6,7 +6,7 @@ lang: en
 category: airport
 translationKey: thailand-airport-taxi-booking-guide
 date: 2026-10-19
-updated: 2026-10-31
+updated: 2026-12-08
 related:
   - thailand-airport-taxi-fare-tips-en
   - trider-airport-transfer-faq-en
@@ -15,6 +15,11 @@ related:
 Booking a Thailand airport taxi for Bangkok or Pattaya? Start with the airport code and direction of travel, then review the final quote for the passengers, luggage and destination you enter.
 
 Use this checklist for a pre-booked transfer between Bangkok airports and your accommodation. An airport pickup and a transfer back to the airport need different journey details, so check the direction before opening the form.
+
+- [Book an airport pickup: BKK or DMK to your hotel](/booking?service=AIRPORT_PICKUP&lang=en)
+- [Book an airport drop-off: your hotel to BKK or DMK](/booking?service=AIRPORT_DROPOFF&lang=en)
+
+Not sure which journey or vehicle to choose? [Ask about your transfer on WhatsApp](https://wa.me/66815693445).
 
 ## 1. Choose your airport and travel direction
 
@@ -87,4 +92,4 @@ An airport pickup does not automatically book your return. If you also need a ho
 - Have you included everyone and all the luggage?
 - Have you reviewed the final total and selected options?
 
-[Start an English transfer booking](/booking?lang=en), or read the [airport transfer FAQ](/blog/trider-airport-transfer-faq-en) for payment and cancellation details.
+[Book your airport pickup](/booking?service=AIRPORT_PICKUP&lang=en) or [book your hotel-to-airport drop-off](/booking?service=AIRPORT_DROPOFF&lang=en). Read the [airport transfer FAQ](/blog/trider-airport-transfer-faq-en) for payment and cancellation details.
