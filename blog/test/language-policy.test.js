@@ -79,8 +79,10 @@ test('airport and localized golf guides preset the correct service without chang
  assert.ok(read(blog,zhAirportSlugs[1]).includes('ZH-BKK-PATTAYA-GUIDE'));
  const checklist=read(blog,'thailand-airport-taxi-booking-guide-en');
  const checklistLinks=[...checklist.matchAll(/href="(\/booking[^\"]*)"/g)].map(m=>new URL(m[1].replaceAll('&amp;','&'),'https://trider.taxi'));
- assert.equal(checklistLinks.length,3);
- for(const url of checklistLinks){assert.equal(url.searchParams.get('lang'),'en');assert.equal(url.searchParams.has('service'),false);assert.equal(url.searchParams.has('utm_source'),false);}
+ assert.equal(checklistLinks.length,6);
+ assert.equal(checklistLinks.filter(url=>!url.searchParams.has('service')).length,2); // Shared header/footer remain neutral.
+ for(const service of ['AIRPORT_PICKUP','AIRPORT_DROPOFF']) assert.equal(checklistLinks.filter(url=>url.searchParams.get('service')===service).length,2);
+ for(const url of checklistLinks){assert.equal(url.searchParams.get('lang'),'en');assert.equal(url.searchParams.has('utm_source'),false);}
  assert.match(checklist,/Airport pickup: airport to accommodation/);
  assert.match(checklist,/Airport drop-off: accommodation to airport/);
  assert.ok(checklist.includes('https://wa.me/66815693445'));

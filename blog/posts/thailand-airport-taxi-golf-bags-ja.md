@@ -6,7 +6,7 @@ lang: ja
 category: airport
 bookingService: AIRPORT_PICKUP
 date: 2026-11-13
-updated: 2026-11-13
+updated: 2026-12-08
 translationKey: thailand-airport-taxi-golf-bags
 cover: /blog/assets/photos/airport-transfer-luggage-space.jpg
 coverWidth: 1108
@@ -14,6 +14,7 @@ coverHeight: 1477
 related:
   - thailand-airport-taxi-booking-guide-ja
   - suvarnabhumi-to-pattaya-ja
+  - pattaya-one-day-golf-ja
 ---
 
 2名での空港送迎でも、機内持ち込みバッグだけの場合と、ゴルフ用ハードケースと大型スーツケースを持参する場合では、必要な荷室が違います。[TRiderの空港お迎え予約フォーム](/booking?service=AIRPORT_PICKUP&lang=ja)で、到着空港とホテルを指定して車両と料金をご確認ください。
@@ -25,3 +26,9 @@ related:
 ## 車両1台分の見積もりを確認する
 
 航空券に記載された到着空港とホテルの住所を入力し、車種と最終見積もりを確認してください。TRiderの車両料金は1台あたりで、カード払いと現金払いで同じです。ホテルから出発空港へ向かう際は[空港への送迎フォーム](/booking?service=AIRPORT_DROPOFF&lang=ja)をご利用ください。[荷物についてLINEで相談する](https://lin.ee/55A9phq)。
+
+## パタヤのゴルフ日程と送迎をまとめて相談する
+
+コースの手配も必要な方は、[Buddy Golfのパタヤ・ゴルフ予約案内](/blog/pattaya-one-day-golf-ja)をご覧ください。海外からのお客様向けのラウンド手配は、実際にプレーする方2名以上の同行者のみのプライベートラウンドです。各ゴルフ場の2名プレーの可否、ティータイム、最終料金は確認後にご案内します。
+
+[LINEでゴルフ日程と空港・ゴルフ場送迎を相談する](https://lin.ee/55A9phq)。滞在予定日、実際のプレー人数、宿泊先、ゴルフバッグの個数をお知らせください。コース未定でもご相談いただけます。空港送迎など車両のみの予約には、ゴルフの「プレーする方2名以上」という条件は適用されません。
