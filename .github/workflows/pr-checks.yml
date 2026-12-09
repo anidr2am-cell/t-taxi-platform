@@ -137,4 +137,4 @@ jobs:
         run: flutter pub get
 
       - name: Build web (verification only)
-        run: flutter build web --release --no-wasm-dry-run
+        run: flutter build web --release --no-wasm-dry-run && dart run tool/version_web_fonts.dart build/web

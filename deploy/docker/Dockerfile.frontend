@@ -116,6 +116,8 @@ RUN EFFECTIVE_API_BASE_URL="${API_BASE_URL:-http://localhost:3100}" \
     fi \
     && cp /tmp/flutter_service_worker_cleanup.js build/web/flutter_service_worker.js
 
+RUN dart run tool/version_web_fonts.dart build/web
+
 FROM nginx:1.27-alpine
 
 COPY deploy/docker/mime.types /etc/nginx/mime.types
