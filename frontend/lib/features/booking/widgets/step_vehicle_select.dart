@@ -255,7 +255,7 @@ class StepVehicleSelect extends StatelessWidget {
           Padding(
             padding: const EdgeInsets.only(top: WizardCompact.fieldGap),
             child: state.errorMessage == 'pricing_inquiry_required'
-                ? (embedded ? const SizedBox.shrink() : const FareInquiryCard())
+                ? (embedded ? const SizedBox.shrink() : FareInquiryCard(trip: state))
                 : WizardErrorView(
                     message: state.errorMessage!,
                     onRetry: controller.loadPricing,
