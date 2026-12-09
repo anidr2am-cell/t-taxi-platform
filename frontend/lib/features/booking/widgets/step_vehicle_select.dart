@@ -13,6 +13,61 @@ import 'wizard_ui.dart';
 import 'fare_inquiry_card.dart';
 import '../utils/customer_booking_format.dart';
 
+/// Keep the current choice visible before the passenger and luggage inputs.
+class SelectedVehicleOverview extends StatelessWidget {
+  const SelectedVehicleOverview({
+    super.key,
+    required this.state,
+    required this.controller,
+  });
+
+  final BookingWizardState state;
+  final BookingWizardController controller;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final vehicle =
+        state.selectedVehicle ?? state.recommendation?.recommendedVehicle;
+    if (vehicle == null) return const SizedBox.shrink();
+    final price = controller.isLoading
+        ? l10n.t('ux_calculating')
+        : state.pricing != null
+        ? CustomerBookingFormat.money(
+            state.pricing!.totalAmount,
+            state.pricing!.currency,
+          )
+        : l10n.t(
+            state.errorMessage == 'pricing_inquiry_required'
+                ? 'fare_inquiry_title'
+                : 'ux_fare_pending',
+          );
+    return KeyedSubtree(
+      key: const Key('selected_vehicle_overview'),
+      child: AppUi.surfaceCard(
+        backgroundColor: AppTokens.primaryLight,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              '${l10n.t(state.selectedVehicle == null ? 'recommended' : 'vehicle')}: ${CustomerBookingFormat.vehicle(l10n, vehicle)}',
+              style: const TextStyle(fontWeight: FontWeight.w700),
+            ),
+            Text(price, key: const Key('selected_vehicle_overview_price')),
+            Text(
+              '${l10n.t('passengers')}: ${state.adults + state.children + state.infants} · '
+              '${l10n.t('small_carriers')}: ${state.luggage20} · '
+              '${l10n.t('large_carriers')}: ${state.luggage24} · '
+              '${l10n.t('golf_bags')}: ${state.golfBags}',
+              style: Theme.of(context).textTheme.bodySmall,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
 class StepVehicleSelect extends StatelessWidget {
   final BookingWizardState state;
   final BookingWizardController controller;
@@ -255,7 +310,9 @@ class StepVehicleSelect extends StatelessWidget {
           Padding(
             padding: const EdgeInsets.only(top: WizardCompact.fieldGap),
             child: state.errorMessage == 'pricing_inquiry_required'
-                ? (embedded ? const SizedBox.shrink() : FareInquiryCard(trip: state))
+                ? (embedded
+                      ? const SizedBox.shrink()
+                      : FareInquiryCard(trip: state))
                 : WizardErrorView(
                     message: state.errorMessage!,
                     onRetry: controller.loadPricing,
@@ -328,7 +385,7 @@ class _PricingBreakdown extends StatelessWidget {
               label: PricingDisplay.chargeItemLabel(l10n, item),
               value: CustomerBookingFormat.money(item.amount, pricing.currency),
             ),
-          PattayaDistanceNote(pricing:pricing,l10n:l10n),
+          PattayaDistanceNote(pricing: pricing, l10n: l10n),
           Divider(height: compact ? 16 : 24),
           AppUi.summaryRow(
             label: l10n.t('total'),

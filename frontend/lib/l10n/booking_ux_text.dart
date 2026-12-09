@@ -1,5 +1,6 @@
 const Map<String, Map<String, String>> bookingUxText = {
   "zh-TW": {
+    "ux_cta_vehicle_price": "{vehicle} · {price} · 下一步",
     "ux_line_id_optional": "LINE ID（選填）",
     "ux_line_no_id_help": "不知道LINE ID也能預約。預約後請在官方LINE對話中傳送預約編號。電話號碼仍為必填。",
     "ux_booking_copy": "複製預約編號",
@@ -20,6 +21,7 @@ const Map<String, Map<String, String>> bookingUxText = {
     "ux_calculating": "正在計算車資…",
   },
   "en": {
+    "ux_cta_vehicle_price": "{vehicle} · {price} · Next",
     "ux_line_id_optional": "LINE ID (optional)",
     "ux_line_no_id_help": "No LINE ID? Leave this blank. After booking, open our official LINE and send your booking number. Your phone number is still required.",
     "ux_booking_copy": "Copy booking number",
@@ -60,6 +62,7 @@ const Map<String, Map<String, String>> bookingUxText = {
     "ux_recommendation_reason": "Recommended for your passengers and luggage",
   },
   "ko": {
+    "ux_cta_vehicle_price": "{vehicle} · {price} · 다음",
     "ux_line_id_optional": "LINE ID (선택)",
     "ux_line_no_id_help": "LINE ID를 몰라도 예약할 수 있습니다. 예약 후 공식 LINE 채팅에 예약번호를 보내주세요. 전화번호는 필수입니다.",
     "ux_booking_copy": "예약번호 복사",
@@ -97,6 +100,7 @@ const Map<String, Map<String, String>> bookingUxText = {
     "ux_recommendation_reason": "입력한 인원과 짐에 맞는 추천 차량입니다",
   },
   "ja": {
+    "ux_cta_vehicle_price": "{vehicle} · {price} · 次へ",
     "ux_line_id_optional": "LINE ID（任意）",
     "ux_line_no_id_help": "LINE IDが不明でも予約できます。予約後、公式LINEのトークで予約番号を送信してください。電話番号は必須です。",
     "ux_booking_copy": "予約番号をコピー",
@@ -139,6 +143,7 @@ const Map<String, Map<String, String>> bookingUxText = {
     "ui_next": "次へ",
   },
   "zh": {
+    "ux_cta_vehicle_price": "{vehicle} · {price} · 下一步",
     "ux_line_id_optional": "LINE ID（选填）",
     "ux_line_no_id_help": "不知道LINE ID也能预订。预订后请在官方LINE聊天中发送预订编号。电话号码仍为必填。",
     "ux_booking_copy": "复制预订编号",
@@ -173,6 +178,7 @@ const Map<String, Map<String, String>> bookingUxText = {
     "ux_recommendation_reason": "根据您输入的人数和行李推荐",
   },
   "th": {
+    "ux_cta_vehicle_price": "{vehicle} · {price} · ถัดไป",
     "ux_line_id_optional": "LINE ID (ไม่บังคับ)",
     "ux_line_no_id_help": "ไม่ทราบ LINE ID ก็จองได้ หลังจองกรุณาส่งหมายเลขการจองในแชท LINE ทางการ ยังคงต้องระบุหมายเลขโทรศัพท์",
     "ux_booking_copy": "คัดลอกหมายเลขการจอง",
@@ -213,6 +219,7 @@ const Map<String, Map<String, String>> bookingUxText = {
     "ux_recommendation_reason": "รถที่แนะนำตามจำนวนผู้โดยสารและสัมภาระ",
   },
   "ru": {
+    "ux_cta_vehicle_price": "{vehicle} · {price} · Далее",
     "ux_line_id_optional": "LINE ID (необязательно)",
     "ux_line_no_id_help": "Можно забронировать без LINE ID. После бронирования отправьте номер бронирования в официальный чат LINE. Номер телефона обязателен.",
     "ux_booking_copy": "Скопировать номер бронирования",

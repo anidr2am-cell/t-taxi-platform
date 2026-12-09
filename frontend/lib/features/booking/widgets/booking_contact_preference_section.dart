@@ -214,9 +214,8 @@ class _BookingContactPreferenceSectionState
                   : l10n
                         .t('booking_contact_optional_id')
                         .replaceAll('{channel}', _label(l10n, type)),
-              helperMaxLines: 6,
-              helperText: type == BookingContactPreference.line
-                  ? l10n.t('ux_line_no_id_help')
+              helper: type == BookingContactPreference.line
+                  ? Text(l10n.t('ux_line_no_id_help'))
                   : null,
             ),
             onChanged: widget.onMessengerIdChanged,
