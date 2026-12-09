@@ -462,6 +462,7 @@ class _BookingWizardPageState extends State<BookingWizardPage> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             StepPickupDateTime(
+              onFlightConfirmed: _handleAdvance,
               embedded: true,
               state: state,
               controller: _controller,

@@ -210,12 +210,13 @@ class _BookingContactPreferenceSectionState
               labelText: isKakao
                   ? l10n.t('booking_contact_kakao_id_optional')
                   : type == BookingContactPreference.line
-                  ? '${l10n.t('field_required')} ${l10n.t('booking_contact_line_id')}'
+                  ? l10n.t('ux_line_id_optional')
                   : l10n
                         .t('booking_contact_optional_id')
                         .replaceAll('{channel}', _label(l10n, type)),
+              helperMaxLines: 6,
               helperText: type == BookingContactPreference.line
-                  ? l10n.t('booking_contact_id_searchable_notice')
+                  ? l10n.t('ux_line_no_id_help')
                   : null,
             ),
             onChanged: widget.onMessengerIdChanged,

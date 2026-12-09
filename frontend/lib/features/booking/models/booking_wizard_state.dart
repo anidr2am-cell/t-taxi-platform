@@ -13,6 +13,8 @@ class BookingWizardState {
   final LocationOption? destination;
   final String? pickupDate;
   final String? pickupTime;
+  final bool scheduleByFlight;
+  final bool manualTimeExpanded;
   final int adults;
   final int children;
   final int infants;
@@ -50,6 +52,8 @@ class BookingWizardState {
     this.destination,
     this.pickupDate,
     this.pickupTime,
+    this.scheduleByFlight = true,
+    this.manualTimeExpanded = false,
     this.adults = 1,
     this.children = 0,
     this.infants = 0,
@@ -93,6 +97,8 @@ class BookingWizardState {
     bool clearDestination = false,
     String? pickupDate,
     String? pickupTime,
+    bool? scheduleByFlight,
+    bool? manualTimeExpanded,
     bool clearPickupDateTime = false,
     int? adults,
     int? children,
@@ -138,6 +144,8 @@ class BookingWizardState {
       destination: clearDestination ? null : (destination ?? this.destination),
       pickupDate: clearPickupDateTime ? null : (pickupDate ?? this.pickupDate),
       pickupTime: clearPickupDateTime ? null : (pickupTime ?? this.pickupTime),
+      scheduleByFlight: scheduleByFlight ?? this.scheduleByFlight,
+      manualTimeExpanded: manualTimeExpanded ?? this.manualTimeExpanded,
       adults: adults ?? this.adults,
       children: children ?? this.children,
       infants: infants ?? this.infants,
@@ -187,6 +195,8 @@ class BookingWizardState {
     'destination': destination?.toJson(),
     'pickupDate': pickupDate,
     'pickupTime': pickupTime,
+    'scheduleByFlight': scheduleByFlight,
+    'manualTimeExpanded': manualTimeExpanded,
     'adults': adults,
     'children': children,
     'infants': infants,
@@ -233,6 +243,11 @@ class BookingWizardState {
           : null,
       pickupDate: json['pickupDate'] as String?,
       pickupTime: json['pickupTime'] as String?,
+      scheduleByFlight:
+          json['scheduleByFlight'] as bool? ??
+          !(json['pickupTime'] != null &&
+              (json['flightNumber'] as String? ?? '').isEmpty),
+      manualTimeExpanded: json['manualTimeExpanded'] as bool? ?? false,
       adults: json['adults'] as int? ?? 1,
       children: json['children'] as int? ?? 0,
       infants: json['infants'] as int? ?? 0,

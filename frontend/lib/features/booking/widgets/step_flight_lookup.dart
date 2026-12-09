@@ -34,6 +34,7 @@ class _StepFlightLookupState extends State<StepFlightLookup> {
   late final TextEditingController _flightController;
   final GlobalKey _resultsAnchorKey = GlobalKey();
   bool _loading = false;
+  bool _confirming = false;
   int? _confirmedIndex;
   int _searchGeneration = 0;
   int _selectedDelayMinutes = 50;
@@ -139,32 +140,41 @@ class _StepFlightLookupState extends State<StepFlightLookup> {
     int index, {
     int delayMinutes = 50,
   }) async {
-    final applied = await widget.controller.applyConfirmedFlight(
-      flightNumber: result.flightNumber.isEmpty
-          ? _flightController.text
-          : result.flightNumber,
-      pickupDelayMinutes: delayMinutes,
-      flightDate: widget.state.flightDate,
-      departure:
-          result.departure.scheduledAt != null &&
-              result.departure.scheduledLocal != null
-          ? {
-              'scheduledAt': result.departure.scheduledAt,
-              'scheduledLocal': result.departure.scheduledLocal,
-              'airportCode': result.departure.airportCode,
-            }
-          : null,
-      arrivalAirportCode: result.arrival.airportCode,
-      arrivalTimestamp:
-          result.arrival.estimatedAt ?? result.arrival.scheduledAt,
-    );
-    if (!mounted) return;
-    setState(() {
-      _confirmedIndex = applied ? index : null;
-      _selectedDelayMinutes = delayMinutes;
-      _errorKey = applied ? null : 'flight_lookup_airport_unsupported';
-    });
-    if (applied) widget.onFlightConfirmed?.call();
+    if (_confirming) return;
+    setState(() => _confirming = true);
+    try {
+      final applied = await widget.controller.applyConfirmedFlight(
+        flightNumber: result.flightNumber.isEmpty
+            ? _flightController.text
+            : result.flightNumber,
+        pickupDelayMinutes: delayMinutes,
+        flightDate: widget.state.flightDate,
+        departure:
+            result.departure.scheduledAt != null &&
+                result.departure.scheduledLocal != null
+            ? {
+                'scheduledAt': result.departure.scheduledAt,
+                'scheduledLocal': result.departure.scheduledLocal,
+                'airportCode': result.departure.airportCode,
+              }
+            : null,
+        arrivalAirportCode: result.arrival.airportCode,
+        arrivalTimestamp:
+            result.arrival.estimatedAt ?? result.arrival.scheduledAt,
+      );
+      if (!mounted) return;
+      setState(() {
+        _confirmedIndex = applied ? index : null;
+        _selectedDelayMinutes = delayMinutes;
+        _errorKey = applied ? null : 'flight_lookup_airport_unsupported';
+      });
+      if (applied) {
+        widget.controller.setPickupTimeInputValid(true);
+        widget.onFlightConfirmed?.call();
+      }
+    } finally {
+      if (mounted) setState(() => _confirming = false);
+    }
   }
 
   @override
@@ -318,7 +328,7 @@ class _StepFlightLookupState extends State<StepFlightLookup> {
             const SizedBox(height: AppTokens.spaceSm),
             TextButton.icon(
               key: Key('route_flight_confirm_button_$index'),
-              onPressed: () => _confirm(result, index),
+              onPressed: _confirming ? null : () => _confirm(result, index),
               icon: Icon(
                 _confirmedIndex == index && _selectedDelayMinutes == 50
                     ? Icons.check_circle
@@ -331,7 +341,9 @@ class _StepFlightLookupState extends State<StepFlightLookup> {
             ),
             TextButton.icon(
               key: Key('route_flight_use_arrival_$index'),
-              onPressed: () => _confirm(result, index, delayMinutes: 0),
+              onPressed: _confirming
+                  ? null
+                  : () => _confirm(result, index, delayMinutes: 0),
               icon: Icon(
                 _confirmedIndex == index && _selectedDelayMinutes == 0
                     ? Icons.check_circle

@@ -25,7 +25,7 @@ class CustomerBookingEditService {
  if(fields.messengerType==='SMS'&&before.messengerType!=='SMS')fail('VALIDATION_ERROR',422);
  if(changed.some(k=>['phone','messengerType','messengerId'].includes(k))){
   if(!/^\+[1-9]\d{6,14}$/.test(fields.phone||''))fail('VALIDATION_ERROR',422);
-  if(fields.messengerType==='LINE'&&!fields.messengerId)fail('VALIDATION_ERROR',422);
+  // LINE ID is optional; a valid international phone remains required.
  }
  if(changed.includes('flightNumber')&&!['AIRPORT_PICKUP','AIRPORT_DROPOFF'].includes(row.service_type_code))fail('VALIDATION_ERROR',422);
  const requestText=input.changeRequest?.trim();const requestChanged=Boolean(requestText&&requestText!==before.changeRequest?.message);

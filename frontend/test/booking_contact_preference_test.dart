@@ -147,20 +147,37 @@ void main() {
     );
   });
 
-  testWidgets('dropdown has five choices, no SMS, and preserves phone on selection', (tester) async {
-    await tester.binding.setSurfaceSize(const Size(375,812));
-    addTearDown(()=>tester.binding.setSurfaceSize(null));
-    await tester.pumpWidget(_app(const _ContactHarness()));await tester.pumpAndSettle();
-    await tester.enterText(find.byKey(const ValueKey('booking-contact-phone')), '01012345678');
-    final field=find.byKey(const ValueKey('booking-messenger-select-KAKAO'));
-    final dropdown=tester.widget<DropdownButtonFormField<String>>(field);
-    expect(dropdown.initialValue,'KAKAO');
-    await tester.tap(field);await tester.pumpAndSettle();
-    expect(find.text('위챗'),findsOneWidget);expect(find.text('텔레그램'),findsOneWidget);expect(find.text('전화·문자'),findsNothing);
-    await tester.tap(find.text('위챗'));await tester.pumpAndSettle();
-    expect(find.byKey(const ValueKey('booking-messenger-select-WECHAT')),findsOneWidget);
-    expect(find.text('01012345678'),findsOneWidget);expect(tester.takeException(),isNull);
-  });
+  testWidgets(
+    'dropdown has five choices, no SMS, and preserves phone on selection',
+    (tester) async {
+      await tester.binding.setSurfaceSize(const Size(375, 812));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+      await tester.pumpWidget(_app(const _ContactHarness()));
+      await tester.pumpAndSettle();
+      await tester.enterText(
+        find.byKey(const ValueKey('booking-contact-phone')),
+        '01012345678',
+      );
+      final field = find.byKey(
+        const ValueKey('booking-messenger-select-KAKAO'),
+      );
+      final dropdown = tester.widget<DropdownButtonFormField<String>>(field);
+      expect(dropdown.initialValue, 'KAKAO');
+      await tester.tap(field);
+      await tester.pumpAndSettle();
+      expect(find.text('위챗'), findsOneWidget);
+      expect(find.text('텔레그램'), findsOneWidget);
+      expect(find.text('전화·문자'), findsNothing);
+      await tester.tap(find.text('위챗'));
+      await tester.pumpAndSettle();
+      expect(
+        find.byKey(const ValueKey('booking-messenger-select-WECHAT')),
+        findsOneWidget,
+      );
+      expect(find.text('01012345678'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    },
+  );
 
   for (final languageCode in AppLocalizations.supportedLanguages) {
     testWidgets(
@@ -217,6 +234,29 @@ void main() {
     expect(customer['messengerType'], 'KAKAO');
     expect(customer.containsKey('messengerId'), isFalse);
   });
+  test('LINE accepts phone without ID, keeps phone mandatory', () async {
+    final controller = await buildContractAirportPickupController();
+    await controller.updateCustomerInfo(
+      name: 'Guest',
+      phone: '09012345678',
+      countryCode: '+81',
+      messengerType: 'LINE',
+      messengerId: '',
+    );
+    expect(
+      controller.safeEntryStep(controller.state, BookingWizardSteps.review),
+      BookingWizardSteps.review,
+    );
+    final customer = controller.buildCreatePayload()['customer'] as Map;
+    expect(customer['phone'], '+819012345678');
+    expect(customer.containsKey('messengerId'), isFalse);
+    await controller.updateCustomerInfo(phone: '');
+    expect(
+      controller.safeEntryStep(controller.state, BookingWizardSteps.review),
+      BookingWizardSteps.customer,
+    );
+  });
+
   test('LINE requires phone and preserves ID in the contact summary', () async {
     final controller = await buildContractAirportPickupController();
     await controller.updateCustomerInfo(

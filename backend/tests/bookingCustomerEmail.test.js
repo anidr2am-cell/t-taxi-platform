@@ -144,7 +144,7 @@ test('booking validator strips transitional messenger placeholders from customer
   assert.equal(padded.value.customer.messengerId, undefined);
 });
 
-test('booking validator accepts an omitted messenger pair and rejects incomplete pairs', () => {
+test('booking validator accepts LINE without ID and rejects an ID without a messenger type', () => {
   const withoutMessenger = createBookingSchema.validate(validPayload({
     customer: {
       name: 'Kim',
@@ -163,7 +163,7 @@ test('booking validator accepts an omitted messenger pair and rejects incomplete
       messengerType: 'LINE',
     },
   }));
-  assert.ok(messengerTypeOnly.error);
+  assert.equal(messengerTypeOnly.error, undefined);
 
   const messengerIdOnly = createBookingSchema.validate(validPayload({
     customer: {
@@ -442,4 +442,13 @@ test('booking validation middleware reports flight number field details', () => 
   assert.equal(capturedError.errors[0].type, 'any.invalid');
   assert.equal(capturedError.errors[0].source, 'body');
   assert.match(capturedError.errors[0].message, /TG401, 7C2203/);
+});
+
+test('LINE accepts no ID with valid phone, but still rejects missing phone', () => {
+  const payload = validPayload({customer:{name:'Guest',phone:'+819012345678',messengerType:'LINE'}});
+  const result=createBookingSchema.validate(payload);
+  assert.ifError(result.error);
+  assert.equal(result.value.customer.messengerType,'LINE');
+  assert.equal(result.value.customer.messengerId,undefined);
+  assert(createBookingSchema.validate({...payload,customer:{...payload.customer,phone:null}}).error);
 });

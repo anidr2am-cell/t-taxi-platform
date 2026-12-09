@@ -2076,6 +2076,12 @@ class BookingWizardController extends ChangeNotifier {
     return false;
   }
 
+  Future<void> updateScheduleInputUi({bool? byFlight, bool? manualExpanded}) async {
+    _state = _state.copyWith(scheduleByFlight: byFlight, manualTimeExpanded: manualExpanded);
+    notifyListeners();
+    await _persist();
+  }
+
   Future<void> goBack() async {
     if (_state.step > 0) {
       _state = _state.copyWith(step: _state.step - 1, clearError: true);
@@ -2130,6 +2136,7 @@ class BookingWizardController extends ChangeNotifier {
     if (!BookingContactPreference.values.contains(type)) return false;
     if (![
           BookingContactPreference.kakao,
+          BookingContactPreference.line,
           BookingContactPreference.wechat,
           BookingContactPreference.telegram,
         ].contains(type) &&
