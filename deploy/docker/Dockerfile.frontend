@@ -130,6 +130,10 @@ COPY --from=landing-build /app/landing/dist/sitemap.xml /usr/share/nginx/html/si
 COPY --from=landing-build /app/landing/dist/sitemap-landing.xml /usr/share/nginx/html/sitemap-landing.xml
 COPY --from=landing-build /app/landing/dist/robots.txt /usr/share/nginx/html/robots.txt
 
+# Git checkouts made with a private umask can leave bundled assets at 0600.
+# Nginx workers must be able to read every public asset after any rebuild.
+RUN chmod -R a+rX /usr/share/nginx/html
+
 EXPOSE 80
 
 HEALTHCHECK --interval=15s --timeout=5s --start-period=10s --retries=5 \
