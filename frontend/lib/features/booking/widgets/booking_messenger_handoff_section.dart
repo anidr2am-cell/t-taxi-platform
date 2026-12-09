@@ -41,11 +41,15 @@ class BookingMessengerHandoffSection extends StatefulWidget {
     required this.bookingNumber,
     this.service,
     this.contactChannel,
+    this.clipboardWriter,
+    this.channelLauncher,
   });
 
   final String bookingNumber;
   final String? contactChannel;
   final BookingContactConnectionService? service;
+  final Future<void> Function(String)? clipboardWriter;
+  final Future<bool> Function(Uri)? channelLauncher;
 
   @override
   State<BookingMessengerHandoffSection> createState() =>
@@ -59,6 +63,20 @@ class _BookingMessengerHandoffSectionState
   List<ContactChannel> _channels = const [];
   bool _loading = true;
   bool _opening = false;
+  bool _copyFailed = false;
+
+  Future<bool> _copyMessage() async {
+    try {
+      await (widget.clipboardWriter ?? writeClipboardText)(
+        bookingMessengerHandoffMessage(widget.bookingNumber),
+      );
+      if (mounted) setState(() => _copyFailed = false);
+      return true;
+    } catch (_) {
+      if (mounted) setState(() => _copyFailed = true);
+      return false;
+    }
+  }
 
   @override
   void initState() {
@@ -84,12 +102,13 @@ class _BookingMessengerHandoffSectionState
     if (_opening) return;
     setState(() => _opening = true);
     BookingAnalytics.instance.track('booking_messenger_opened', {
-      'locale': context.l10n.languageCode, 'channel': channel.code,
+      'locale': context.l10n.languageCode,
+      'channel': channel.code,
     });
 
     final message = bookingMessengerHandoffMessage(widget.bookingNumber);
     if (channel.code == 'WECHAT') {
-      await writeClipboardText(message);
+      await _copyMessage();
       if (!mounted) return;
       setState(() => _opening = false);
       await showDialog<void>(
@@ -158,9 +177,16 @@ class _BookingMessengerHandoffSectionState
     }
 
     var launched = false;
+    var copied = false;
     if (uri != null) {
-      await writeClipboardText(message);
-      launched = await launchUrl(uri, mode: LaunchMode.externalApplication);
+      copied = await _copyMessage();
+      try {
+        launched =
+            await (widget.channelLauncher?.call(uri) ??
+                launchUrl(uri, mode: LaunchMode.externalApplication));
+      } catch (_) {
+        launched = false;
+      }
     }
     if (!mounted) return;
     setState(() => _opening = false);
@@ -170,9 +196,11 @@ class _BookingMessengerHandoffSectionState
         SnackBar(
           content: Text(
             context.l10n.t(
-              launched
+              !launched
+                  ? 'contact_connect_launch_failed'
+                  : copied
                   ? 'booking_messenger_handoff_copied'
-                  : 'contact_connect_launch_failed',
+                  : 'ux_booking_copy_failed',
             ),
           ),
         ),
@@ -186,7 +214,6 @@ class _BookingMessengerHandoffSectionState
     final channels = widget.contactChannel == null
         ? ordered
         : ordered.where((c) => c.code == widget.contactChannel).toList();
-    if (!_loading && channels.isEmpty) return const SizedBox.shrink();
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -210,6 +237,32 @@ class _BookingMessengerHandoffSectionState
                 style: const TextStyle(
                   color: AppTokens.textSecondary,
                   height: 1.45,
+                ),
+              ),
+              const SizedBox(height: AppTokens.spaceMd),
+              SelectableText(
+                bookingMessengerHandoffMessage(widget.bookingNumber),
+                key: const Key('booking_handoff_number'),
+              ),
+              TextButton.icon(
+                key: const Key('booking_handoff_copy'),
+                onPressed: () async {
+                  final copied = await _copyMessage();
+                  if (!context.mounted || !copied) return;
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(
+                      content: Text(l10n.t('booking_messenger_handoff_copied')),
+                    ),
+                  );
+                },
+                icon: const Icon(Icons.copy_outlined),
+                label: Text(l10n.t('ux_booking_copy')),
+              ),
+              Text(
+                l10n.t(
+                  _copyFailed
+                      ? 'ux_booking_copy_failed'
+                      : 'ux_booking_send_help',
                 ),
               ),
               const SizedBox(height: AppTokens.spaceMd),

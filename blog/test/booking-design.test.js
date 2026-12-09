@@ -18,3 +18,11 @@ test('booking design keeps a shared service panel, semantic form and safe second
  assert.match(js,/Representative route|representative route/);
  assert.doesNotMatch(js,/gtag\('event',\s*'design_/);
 });
+
+test('landing describes the same five steps as the booking form',()=>{
+ const locales=JSON.parse(read('landing/locales.json'));
+ for(const [lang,copy] of Object.entries(locales)){
+  assert.equal(copy.how.slice(2).length,5,lang);
+  assert.match(copy.how[0],/5/,lang);
+ }
+});

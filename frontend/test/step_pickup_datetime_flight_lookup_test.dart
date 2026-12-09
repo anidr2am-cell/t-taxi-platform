@@ -149,6 +149,121 @@ Future<void> _pump(
 }
 
 void main() {
+  for (final delay in [0, 50]) {
+    testWidgets(
+      'flight choice $delay minutes invokes next step once without another confirmation',
+      (tester) async {
+        final controller = await _controller();
+        var advances = 0;
+        await tester.pumpWidget(
+          ChangeNotifierProvider(
+            create: (_) => LocaleState()..setLanguage('ko'),
+            child: MaterialApp(
+              home: Scaffold(
+                body: SingleChildScrollView(
+                  child: AnimatedBuilder(
+                    animation: controller,
+                    builder: (_, __) => StepPickupDateTime(
+                      embedded: true,
+                      state: controller.state,
+                      controller: controller,
+                      onFlightNumberChanged: (_) {},
+                      flightLookupApi: _api(succeeds: true),
+                      onFlightConfirmed: () {
+                        advances++;
+                        expect(
+                          controller.state.pickupTime,
+                          delay == 50 ? '03:20' : '02:30',
+                        );
+                      },
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        );
+        await tester.tap(find.byKey(const Key('route_flight_lookup_button')));
+        await tester.pumpAndSettle();
+        final button = find.byKey(
+          Key(
+            delay == 50
+                ? 'route_flight_confirm_button_0'
+                : 'route_flight_use_arrival_0',
+          ),
+        );
+        await tester.ensureVisible(button);
+        await tester.tap(button);
+        await tester.pumpAndSettle();
+        expect(advances, 1);
+        expect(controller.state.pickupDate, '2026-10-16');
+        expect(
+          find.byKey(const Key('flight_pickup_conflict_warning')),
+          findsNothing,
+        );
+      },
+    );
+  }
+  testWidgets(
+    'manual input choice and expanded time survive leaving the step',
+    (tester) async {
+      final controller = await _controller();
+      await controller.setPickupDateTime(DateTime(2026, 10, 24, 14, 30));
+      await controller.updateScheduleInputUi(
+        byFlight: false,
+        manualExpanded: true,
+      );
+      Widget page() => ChangeNotifierProvider(
+        create: (_) => LocaleState()..setLanguage('ko'),
+        child: MaterialApp(
+          home: Scaffold(
+            body: SingleChildScrollView(
+              child: StepPickupDateTime(
+                embedded: true,
+                onFlightNumberChanged: (_) {},
+                state: controller.state,
+                controller: controller,
+                flightLookupApi: _api(succeeds: false),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpWidget(page());
+      await tester.pumpAndSettle();
+      expect(
+        tester
+            .widget<RadioListTile<bool>>(
+              find.byKey(const Key('schedule_method_manual')),
+            )
+            .groupValue,
+        false,
+      );
+      await tester.pumpWidget(const SizedBox());
+      await tester.pumpWidget(page());
+      await tester.pumpAndSettle();
+      expect(
+        tester
+            .widget<RadioListTile<bool>>(
+              find.byKey(const Key('schedule_method_manual')),
+            )
+            .groupValue,
+        false,
+      );
+      expect(
+        tester
+            .widget<ExpansionTile>(
+              find.byKey(const Key('manual_time_expander')),
+            )
+            .initiallyExpanded,
+        true,
+      );
+      expect(controller.state.pickupTime, '14:30');
+      final restored = BookingWizardState.fromJson(controller.state.toJson());
+      expect(restored.scheduleByFlight, false);
+      expect(restored.manualTimeExpanded, true);
+    },
+  );
   setUp(() {
     airportCatalogLoader = () async => {'BKK', 'DMK', 'UTP'};
   });

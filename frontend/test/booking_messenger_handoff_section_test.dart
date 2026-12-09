@@ -16,6 +16,62 @@ class _FakeContactService extends BookingContactConnectionService {
 }
 
 void main() {
+  for (final failCopy in [false, true]) {
+    testWidgets(
+      'clipboard failure=$failCopy preserves number and opens channel without sending',
+      (tester) async {
+        var opened = 0;
+        await tester.pumpWidget(
+          MaterialApp(
+            localizationsDelegates: [
+              AppLocalizationsDelegate('ko'),
+              GlobalMaterialLocalizations.delegate,
+              GlobalWidgetsLocalizations.delegate,
+              GlobalCupertinoLocalizations.delegate,
+            ],
+            supportedLocales: const [Locale('ko')],
+            home: Scaffold(
+              body: SingleChildScrollView(
+                child: BookingMessengerHandoffSection(
+                  bookingNumber: 'QA-NUMBER',
+                  contactChannel: 'LINE',
+                  service: _FakeContactService(const [
+                    ContactChannel(
+                      code: 'LINE',
+                      displayName: 'LINE',
+                      addUrl: 'https://lin.ee/55A9phq',
+                    ),
+                  ]),
+                  clipboardWriter: (_) async {
+                    if (failCopy) throw StateError('denied');
+                  },
+                  channelLauncher: (uri) async {
+                    opened++;
+                    expect(uri.toString(), 'https://lin.ee/55A9phq');
+                    return true;
+                  },
+                ),
+              ),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+        final button = find.byKey(const Key('booking_handoff_line'));
+        await tester.ensureVisible(button);
+        await tester.tap(button);
+        await tester.pumpAndSettle();
+        expect(opened, 1);
+        expect(find.byKey(const Key('booking_handoff_number')), findsOneWidget);
+        expect(
+          find.textContaining('복사하지 못했습니다'),
+          failCopy ? findsWidgets : findsNothing,
+        );
+        if (failCopy) expect(find.textContaining('예약번호를 복사했습니다'), findsNothing);
+        expect(tester.takeException(), isNull);
+        expect(tester.widget<FilledButton>(button).onPressed, isNotNull);
+      },
+    );
+  }
   const channels = [
     ContactChannel(
       code: 'LINE',
@@ -67,10 +123,12 @@ void main() {
         ],
         supportedLocales: const [Locale('ko')],
         home: Scaffold(
-          body: SingleChildScrollView(child: BookingMessengerHandoffSection(
-            bookingNumber: 'TX202610020001',
-            service: _FakeContactService(channels),
-          )),
+          body: SingleChildScrollView(
+            child: BookingMessengerHandoffSection(
+              bookingNumber: 'TX202610020001',
+              service: _FakeContactService(channels),
+            ),
+          ),
         ),
       ),
     );

@@ -265,7 +265,7 @@ class _EditDialogState extends State<_EditDialog> {
         enabled: !saving,
         decoration: InputDecoration(
           labelText: key == 'id' && messenger == 'LINE'
-              ? 'LINE ID'
+              ? l.t('ux_line_id_optional')
               : l.t('voucher_edit_$key'),
           alignLabelWithHint: true,
         ),
@@ -372,10 +372,7 @@ class _EditDialogState extends State<_EditDialog> {
                           'id',
                           id,
                           max: 100,
-                          validator: (v) =>
-                              messenger == 'LINE' && v!.trim().isEmpty
-                              ? l.t('voucher_edit_required_id')
-                              : null,
+                          validator: null,
                         ),
                       if (widget.data['flightEditable'] == true) ...[
                         field('flight', flight, max: 20),

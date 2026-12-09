@@ -49,7 +49,7 @@ test('requires a KakaoTalk phone but keeps the Kakao ID optional', () => {
   assert.equal(withId.value.customer.messengerId, 'searchable-id');
 });
 
-test('requires both LINE ID and international fallback phone', () => {
+test('requires LINE fallback phone but permits missing ID', () => {
   const result = createBookingSchema.validate(payload({
     messengerType: 'LINE',
     messengerId: 'searchable-id',
@@ -60,9 +60,7 @@ test('requires both LINE ID and international fallback phone', () => {
   }));
   assert.equal(valid.error, undefined);
   assert.equal(valid.value.customer.phone, '+821012345678');
-  assert.ok(createBookingSchema.validate(payload({
-    messengerType: 'LINE', phone: '+821012345678',
-  })).error);
+  assert.equal(createBookingSchema.validate(payload({messengerType: 'LINE', phone: '+821012345678'})).error, undefined);
 });
 
 test('requires messenger type and id as a pair', () => {

@@ -27,6 +27,7 @@ class StepPickupDateTime extends StatefulWidget {
     this.flightLookupApi,
     this.embedded = false,
     this.focusNode,
+    this.onFlightConfirmed,
   });
 
   final BookingWizardState state;
@@ -35,6 +36,7 @@ class StepPickupDateTime extends StatefulWidget {
   final FlightLookupApiService? flightLookupApi;
   final bool embedded;
   final FocusNode? focusNode;
+  final VoidCallback? onFlightConfirmed;
 
   @override
   State<StepPickupDateTime> createState() => _StepPickupDateTimeState();
@@ -63,6 +65,8 @@ class _StepPickupDateTimeState extends State<StepPickupDateTime> {
   @override
   void initState() {
     super.initState();
+    _flightMethod = widget.state.scheduleByFlight;
+    _manualTimeExpanded = widget.state.manualTimeExpanded;
     _flightController = TextEditingController(text: widget.state.flightNumber);
     _manualTimeController = TextEditingController();
     _flightController.addListener(_onFlightControllerChanged);
@@ -713,6 +717,9 @@ class _StepPickupDateTimeState extends State<StepPickupDateTime> {
                       initiallyExpanded: _manualTimeExpanded,
                       onExpansionChanged: (value) {
                         _manualTimeExpanded = value;
+                        widget.controller.updateScheduleInputUi(
+                          manualExpanded: value,
+                        );
                         if (!value)
                           widget.controller.setPickupTimeInputValid(true);
                       },
@@ -745,6 +752,7 @@ class _StepPickupDateTimeState extends State<StepPickupDateTime> {
                     onChanged: (value) {
                       widget.controller.setPickupTimeInputValid(true);
                       setState(() => _flightMethod = value!);
+                      widget.controller.updateScheduleInputUi(byFlight: value);
                     },
                   ),
                 Visibility(
@@ -754,9 +762,11 @@ class _StepPickupDateTimeState extends State<StepPickupDateTime> {
                     state: widget.state,
                     controller: widget.controller,
                     flightLookupApi: widget.flightLookupApi,
+                    onFlightConfirmed: widget.onFlightConfirmed,
                     onManualFallback: () {
                       widget.controller.setPickupTimeInputValid(true);
                       setState(() => _flightMethod = false);
+                      widget.controller.updateScheduleInputUi(byFlight: false);
                     },
                   ),
                 ),
@@ -777,6 +787,9 @@ class _StepPickupDateTimeState extends State<StepPickupDateTime> {
                     initiallyExpanded: _manualTimeExpanded,
                     onExpansionChanged: (value) {
                       _manualTimeExpanded = value;
+                      widget.controller.updateScheduleInputUi(
+                        manualExpanded: value,
+                      );
                       if (!value)
                         widget.controller.setPickupTimeInputValid(true);
                     },

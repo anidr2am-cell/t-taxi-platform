@@ -79,7 +79,7 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      await tester.tap(find.byIcon(Icons.copy_outlined));
+      await tester.tap(find.widgetWithIcon(IconButton, Icons.copy_outlined));
       await tester.pumpAndSettle();
 
       expect(copiedText, bookingNumber);

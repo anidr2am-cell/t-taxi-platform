@@ -183,7 +183,7 @@ const createBookingSchema = Joi.object({
     if (['KAKAO','LINE','WHATSAPP','WECHAT','TELEGRAM','SMS'].includes(type) && !/^\+[1-9]\d{6,14}$/.test(phone || '')) {
       return helpers.message('Selected messenger requires an international customer phone number');
     }
-    if (!['KAKAO','WECHAT','TELEGRAM'].includes(type) && !id) {
+    if (!['KAKAO','LINE','WECHAT','TELEGRAM'].includes(type) && !id) {
       return helpers.message('messengerId is required for the selected messengerType');
     }
     if (['WHATSAPP', 'SMS'].includes(type) && !/^\+[1-9]\d{6,14}$/.test(id)) {
