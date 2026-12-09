@@ -481,7 +481,7 @@ class _BookingWizardPageState extends State<BookingWizardPage> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             if (state.errorMessage == 'pricing_inquiry_required') ...[
-              const FareInquiryCard(),
+              FareInquiryCard(trip: state),
               const SizedBox(height: AppTokens.spaceMd),
             ],
             StepPassengersLuggage(
