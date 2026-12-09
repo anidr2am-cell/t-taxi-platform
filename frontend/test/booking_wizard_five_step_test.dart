@@ -363,7 +363,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(controller.state.step, BookingWizardSteps.vehicle);
 
-      await tester.tap(find.textContaining('Enter passenger info'));
+      await tester.tap(find.textContaining('Next'));
       await tester.pumpAndSettle();
 
       expect(controller.state.step, BookingWizardSteps.review);

@@ -4,8 +4,9 @@ import 'package:flutter/material.dart';
 abstract final class AppFonts {
   static const primaryFamily = 'NotoSans';
   static const thaiFamily = 'NotoSansThai';
+  static const symbolsFamily = 'NotoSansSymbols';
 
-  static const fallbackFamilies = [thaiFamily, 'sans-serif'];
+  static const fallbackFamilies = [thaiFamily, symbolsFamily, 'sans-serif'];
 
   static Future<void> ensureLoaded() async {}
 
@@ -40,7 +41,7 @@ abstract final class AppFonts {
       color: color,
       fontFamily: family,
       fontFamilyFallback: languageCode == 'th'
-          ? const [primaryFamily, 'sans-serif']
+          ? const [primaryFamily, symbolsFamily, 'sans-serif']
           : fallbackFamilies,
     );
   }

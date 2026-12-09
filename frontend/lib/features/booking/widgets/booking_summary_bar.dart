@@ -30,6 +30,7 @@ class _BookingSummaryBarState extends State<BookingSummaryBar> {
     final l10n = context.l10n;
     final state = widget.state;
     final expanded = _expanded || MediaQuery.sizeOf(context).width >= 1000;
+    final compact = MediaQuery.sizeOf(context).width < 1000;
     final routeLine = _routeLine(l10n, state);
     final scheduleLine = _scheduleLine(l10n, state);
     final vehicleLine = state.selectedVehicle == null
@@ -78,7 +79,7 @@ class _BookingSummaryBarState extends State<BookingSummaryBar> {
                     children: [
                       Expanded(
                         child: Text(
-                          compactText,
+                          compact ? (routeLine ?? priceLine) : compactText,
                           maxLines: expanded ? null : 2,
                           overflow: expanded ? null : TextOverflow.ellipsis,
                           style: Theme.of(context).textTheme.bodyMedium
@@ -100,6 +101,23 @@ class _BookingSummaryBarState extends State<BookingSummaryBar> {
                 ),
               ),
             ),
+            if (compact) ...[
+              if (scheduleLine != null)
+                Text(
+                  scheduleLine,
+                  key: const Key('summary_pickup_datetime'),
+                  style: const TextStyle(fontWeight: FontWeight.w700),
+                ),
+              Wrap(
+                spacing: 12,
+                runSpacing: 4,
+                children: [
+                  if (vehicleLine != null)
+                    Text(vehicleLine, key: const Key('summary_vehicle')),
+                  Text(priceLine, key: const Key('summary_fare')),
+                ],
+              ),
+            ],
             if (widget.controller.routeNeedsReview)
               Padding(
                 padding: const EdgeInsets.only(top: 8),

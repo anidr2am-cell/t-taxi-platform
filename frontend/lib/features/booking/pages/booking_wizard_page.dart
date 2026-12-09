@@ -205,7 +205,11 @@ class _BookingWizardPageState extends State<BookingWizardPage> {
           return l10n.t('wizard_cta_vehicle_unselected');
         }
         return l10n
-            .t('wizard_cta_vehicle_selected')
+            .t('ux_cta_vehicle_price')
+            .replaceAll(
+              '{vehicle}',
+              CustomerBookingFormat.vehicle(l10n, state.selectedVehicle),
+            )
             .replaceAll('{price}', price);
       case BookingWizardSteps.customer:
         return price == null
@@ -485,6 +489,8 @@ class _BookingWizardPageState extends State<BookingWizardPage> {
               FareInquiryCard(trip: state),
               const SizedBox(height: AppTokens.spaceMd),
             ],
+            SelectedVehicleOverview(state: state, controller: _controller),
+            const SizedBox(height: WizardCompact.sectionGap),
             StepPassengersLuggage(
               showOptions: false,
               embedded: true,
@@ -493,15 +499,15 @@ class _BookingWizardPageState extends State<BookingWizardPage> {
               onRetryRecommendation: _controller.loadRecommendation,
             ),
             const SizedBox(height: WizardCompact.sectionGap),
-            StepPassengersLuggage(
-              showPassengerInputs: false,
-              expandOptions: true,
+            StepVehicleSelect(
               embedded: true,
               state: state,
               controller: _controller,
             ),
             const SizedBox(height: WizardCompact.sectionGap),
-            StepVehicleSelect(
+            StepPassengersLuggage(
+              showPassengerInputs: false,
+              expandOptions: true,
               embedded: true,
               state: state,
               controller: _controller,
