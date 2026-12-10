@@ -180,6 +180,7 @@ class _AdminManualBookingCreatePageState
   String _flightNumber = '';
   String? _originAirportIata;
   String? _flightScheduledArrivalAt;
+  FlightSearchResult? _confirmedFlight;
   String? _flightEstimatedArrivalAt;
   String? _golfRegion;
   int? _golfCourseId;
@@ -266,6 +267,14 @@ class _AdminManualBookingCreatePageState
       if (_resolvedTransferAirportIata != null)
         'airportIata': _resolvedTransferAirportIata,
       'flightNumber': normalized.isEmpty ? null : normalized,
+      if (_confirmedFlight?.flightNumber.trim().toUpperCase() == normalized &&
+          _confirmedFlight?.departure.scheduledAt != null &&
+          _confirmedFlight?.departure.scheduledLocal != null)
+        'departure': {
+          'scheduledAt': _confirmedFlight!.departure.scheduledAt,
+          'scheduledLocal': _confirmedFlight!.departure.scheduledLocal,
+          'airportCode': _confirmedFlight!.departure.airportCode,
+        },
       if (_flightScheduledArrivalAt != null && _flightScheduledArrivalAt!.isNotEmpty)
         'flightScheduledArrivalAt': _flightScheduledArrivalAt,
       if (_flightEstimatedArrivalAt != null && _flightEstimatedArrivalAt!.isNotEmpty)
@@ -406,6 +415,7 @@ class _AdminManualBookingCreatePageState
   }
 
   void _applyFlightLookup(FlightSearchResult? result) {
+    _confirmedFlight = result;
     if (result == null) {
       _flightScheduledArrivalAt = null;
       _flightEstimatedArrivalAt = null;
@@ -1383,9 +1393,9 @@ class _AdminManualBookingCreatePageState
                         enabled: !_submitting,
                         onFlightNumberChanged: (value) =>
                             setState(() => _flightNumber = value),
-                        onConfirmedLookup: (result) => setState(
-                          () => _applyFlightLookup(result),
-                        ),
+                        // Lookup metadata is submitted only; the flight section
+                        // renders its own state and can invalidate during build.
+                        onConfirmedLookup: _applyFlightLookup,
                         onPickupAtApply: (value) {
                           setState(() => _pickupAt = value);
                           _onQuoteInputsChanged();

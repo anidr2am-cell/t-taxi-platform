@@ -2,6 +2,7 @@ import 'completed_driver_qa.dart';
 import 'admin_customer_edit_qa.dart';
 import 'pattaya_distance_qa.dart';
 import 'admin_calendar_qa.dart';
+import 'admin_flight_departure_save_qa.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:http/http.dart' as http;
@@ -49,7 +50,9 @@ class AdminManualQaApp extends StatelessWidget {
         GlobalWidgetsLocalizations.delegate,
         GlobalCupertinoLocalizations.delegate,
       ],
-      home: Uri.base.queryParameters['view'] == 'customer-edit'
+      home: Uri.base.queryParameters['view'] == 'flight-save'
+          ? const AdminFlightDepartureSaveQa()
+          : Uri.base.queryParameters['view'] == 'customer-edit'
           ? const AdminCustomerEditQa()
           : Uri.base.queryParameters['view'] == 'completed-driver'
           ? const CompletedDriverQa()

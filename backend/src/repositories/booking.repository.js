@@ -467,7 +467,9 @@ class BookingRepository {
     );
     if (existing[0]?.id) {
       const sets = [
-        'flight_raw_data = IF(flight_number <=> ? AND flight_date <=> ?, flight_raw_data, NULL)',
+        transfer.flightRawData
+          ? 'flight_raw_data = ?'
+          : 'flight_raw_data = IF(flight_number <=> ? AND flight_date <=> ?, flight_raw_data, NULL)',
         'airport_id = ?',
         'airport_code_custom = ?',
         'flight_number = ?',
@@ -478,8 +480,9 @@ class BookingRepository {
         'driver_included = ?',
       ];
       const params = [
-        transfer.flightNumber,
-        transfer.flightDate ?? null,
+        ...(transfer.flightRawData
+          ? [JSON.stringify(transfer.flightRawData)]
+          : [transfer.flightNumber, transfer.flightDate ?? null]),
         transfer.airportId,
         transfer.airportCodeCustom,
         transfer.flightNumber,
@@ -1927,7 +1930,10 @@ class BookingRepository {
       where.push('b.is_archived = 0');
     }
 
-    if (filters.view === 'flight_departure_missing') where.push(missingSql);
+    if (filters.view === 'flight_departure_missing') {
+      where.push(missingSql);
+      where.push("b.status NOT IN ('SETTLEMENT_PENDING', 'COMPLETED', 'CANCELLED', 'NO_SHOW')");
+    }
 
     if (filters.status) {
       where.push('b.status = ?');

@@ -709,6 +709,20 @@ test('updateAdminManualBooking flight-only update preserves golf transfer fields
   }
 });
 
+test('admin selected departure reaches transfer persistence on create and edit', async () => {
+  const departure = { scheduledAt: '2099-12-01T15:40:00Z', scheduledLocal: '2099-12-02T00:40:00+09:00', airportCode: 'ICN' };
+  for (const edit of [false, true]) {
+    const { service, calls, input, restoreContainer } = createHarness();
+    try {
+      const transfer = { flightNumber: '7C2551', departure };
+      if (edit) await service.updateAdminManualBooking('TX202607130001', { transfer }, ADMIN);
+      else await service.createAdminManualBooking({ ...input, transfer }, ADMIN);
+      assert.equal(calls.transferUpsertPayload.flightRawData.departure.scheduledLocal, departure.scheduledLocal);
+      assert.equal(calls.transferUpsertPayload.flightRawData.flightNumber, '7C2551');
+    } finally { restoreContainer(); }
+  }
+});
+
 test('updateAdminManualBooking explicit flight clear wipes flight number on upsert', async () => {
   const { service, calls, restoreContainer } = createHarness({ customerUserId: 55 });
   try {
