@@ -1,4 +1,5 @@
 const Joi = require("joi");
+const { normalizeDeparture } = require('../utils/adminBookingSchedule.util');
 const {
   apiDate,
   paginationQuery,
@@ -205,6 +206,12 @@ const adminManualTransferSchema = Joi.object({
   driverIncluded: Joi.boolean().optional(),
   flightScheduledArrivalAt: Joi.string().isoDate().allow(null).optional(),
   flightEstimatedArrivalAt: Joi.string().isoDate().allow(null).optional(),
+  departure: Joi.object({
+    scheduledAt: Joi.string().isoDate().required(),
+    scheduledLocal: Joi.string().max(40).required(),
+    airportCode: Joi.string().length(3).uppercase().allow(null).optional(),
+  }).custom((value, helpers) => normalizeDeparture('VALIDATE', value)
+    ? value : helpers.error('any.invalid')).optional(),
 }).optional();
 
 const adminManualBookingCreateSchema = Joi.object({

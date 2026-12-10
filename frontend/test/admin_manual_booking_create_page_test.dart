@@ -1,4 +1,5 @@
 import 'package:frontend/features/admin_dispatch/widgets/admin_manual_flight_section.dart';
+import 'package:frontend/features/booking/models/flight_lookup_models.dart';
 import 'dart:async';
 import 'dart:convert';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -206,6 +207,57 @@ Future<void> _reveal(WidgetTester tester, Finder target) async {
 }
 
 void main() {
+  testWidgets('confirmed flight departure is submitted; invalidated lookup is not reused', (tester) async {
+    tester.view.physicalSize = const Size(1000, 2600);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    for (final clear in [false, true]) {
+      final pending = Completer<Map<String, dynamic>>();
+      final api = _FakeDispatchApi(() => pending.future);
+      await tester.pumpWidget(_wrap(AdminManualBookingCreatePage(
+        key: ValueKey(clear),
+        bookingApi: _fakeBookingApi(), vehicleTypeApi: _fakeVehicleTypeApi(),
+        couponApi: const _FakeCouponApi(), dispatchApi: api,
+        initialOrigin: const LocationOption(id: 'bkk', displayName: 'BKK', kind: LocationKind.airport, code: 'BKK'),
+        initialDestination: const LocationOption(id: 'pattaya', displayName: 'Pattaya', kind: LocationKind.city, code: 'PATTAYA'),
+        initialServiceTypeCode: 'AIRPORT_PICKUP',
+        initialPickupAt: DateTime(2099, 12, 2, 5),
+      )));
+      await tester.pumpAndSettle();
+      final section = tester.widget<AdminManualFlightSection>(find.byType(AdminManualFlightSection));
+      section.onFlightNumberChanged('7C2551');
+      await tester.pump();
+      final updated = tester.widget<AdminManualFlightSection>(find.byType(AdminManualFlightSection));
+      updated.onConfirmedLookup!(const FlightSearchResult(
+        flightNumber: '7C2551',
+        departure: FlightEndpointInfo(airportCode: 'ICN', scheduledAt: '2099-12-01T15:40:00Z', scheduledLocal: '2099-12-02T00:40:00+09:00'),
+        arrival: FlightEndpointInfo(scheduledAt: '2099-12-01T22:00:00Z'),
+      ));
+      if (clear) updated.onConfirmedLookup!(null);
+      await tester.pump();
+      for (final item in [('adminManualBookingPayoutAmount', '800'), ('adminManualBookingGuestName', 'QA Guest'), ('adminManualBookingGuestPhone', '0812345678')]) {
+        final field = find.byKey(Key(item.$1));
+        await tester.scrollUntilVisible(field, 400, scrollable: find.byType(Scrollable).first);
+        await tester.enterText(field, item.$2);
+      }
+      final submit = find.byKey(const Key('adminManualBookingSubmit'));
+      await tester.scrollUntilVisible(submit, 400, scrollable: find.byType(Scrollable).first);
+      await tester.tap(submit);
+      await tester.pump();
+      expect(api.submittedTransfer, isNotNull);
+      if (clear) {
+        expect(api.submittedTransfer!.containsKey('departure'), isFalse);
+      } else {
+        expect(api.submittedTransfer!['departure'], {
+          'scheduledAt': '2099-12-01T15:40:00Z', 'scheduledLocal': '2099-12-02T00:40:00+09:00', 'airportCode': 'ICN',
+        });
+      }
+      await tester.pumpWidget(const SizedBox());
+      pending.complete({'bookingNumber': 'TX209912020001'});
+      await tester.pump();
+    }
+  });
   for(final messenger in ['WECHAT','TELEGRAM']) testWidgets('customer edit retains $messenger without dropdown failure',(tester) async {
     tester.view.physicalSize=const Size(1100,12000);tester.view.devicePixelRatio=1;
     addTearDown(tester.view.resetPhysicalSize);addTearDown(tester.view.resetDevicePixelRatio);
