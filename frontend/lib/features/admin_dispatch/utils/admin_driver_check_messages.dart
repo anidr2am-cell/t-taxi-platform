@@ -65,10 +65,6 @@ String _financialMessage(Map<String, dynamic> detail, AppLocalizations l10n) {
       'receipt': amount(summary['driverReceiptAmount']),
       'income': amount(summary['driverOperatingIncomeAmount']),
     }),
-    if (staffManaged)
-      thai
-          ? 'ผู้ดูแลจัดการป้าย คนขับไม่ต้องสำรองจ่ายหรือยื่นคำขอ รวมค่าป้ายแล้ว ห้ามเก็บเพิ่ม'
-          : '관리자가 피켓 직원에게 지시·지급합니다. 기사 선납·신청은 필요 없으며, 피켓비 포함·추가 청구 금지입니다.',
     if (summary['nameSignAdvanceAmount'] is num &&
         summary['nameSignAdvanceAmount'] > 0)
       fill('short_sign', {'advance': amount(summary['nameSignAdvanceAmount'])}),
@@ -176,9 +172,8 @@ List<AdminDriverCheckMessage> buildAdminDriverCheckMessages(
       'flight': flightNumber.isEmpty
           ? ''
           : '${thai ? '✈️ เที่ยวบิน' : '✈️ 항공편'}: $flightNumber',
-      'nameSign': options['nameSign'] == true
-          ? '${thai ? '🪧 ป้ายชื่อ: รวมในรายการจอง' : '🪧 피켓: 예약에 포함'}\n${l10n.t('admin_driver_check_name_sign_text')}: ${_text(options['nameSignText']).isEmpty ? l10n.t('admin_driver_check_name_sign_missing') : _text(options['nameSignText'])}'
-          : '',
+      // Staff instructions and sign names belong only in the picket-staff card.
+      'nameSign': '',
       'driver': value(_text(assignment['driverDisplayName'])),
       'plate': value(_text(vehicle['plateNumber'])),
     };
