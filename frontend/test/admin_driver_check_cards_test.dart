@@ -67,6 +67,7 @@ void main() {
     expect(message.thai, isNot(contains('ผู้ดูแลจัดการป้าย')));
     expect(message.thai, isNot(contains('สำรองจ่ายและรับคืน')));
     expect(message.korean, isNot(contains('관리자가 피켓 직원에게 지시')));
+    expect(message.korean, isNot(contains('피켓 포함')));
     expect(message.korean, contains('฿300'));
   });
   for (final lang in AppLocalizations.supportedLanguages) {

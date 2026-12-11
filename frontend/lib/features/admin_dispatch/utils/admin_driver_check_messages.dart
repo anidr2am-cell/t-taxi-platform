@@ -57,7 +57,7 @@ String _financialMessage(Map<String, dynamic> detail, AppLocalizations l10n) {
     if (staffManaged)
       thai
           ? 'ลูกค้าชำระรวม: ${amount(summary['customerTotalAmount'])} · เก็บจากลูกค้า: ${amount(summary['collectFromCustomerAmount'])}\n${mode == 'DRIVER_COLLECTS' ? 'ยอดโอนให้ผู้ดูแล' : 'ยอดหักโดยผู้ดูแล'}: ${amount(summary['commissionAmount'])} (คอมฯ ${amount(summary['companyCommissionAmount'])} + ค่าป้าย ${amount(summary['nameSignStaffAmount'])})\nคนขับรับสุทธิ / รายได้: ${amount(summary['driverReceiptAmount'])}'
-          : '고객 요금(피켓 포함): ${amount(summary['customerTotalAmount'])} · 고객 수금: ${amount(summary['collectFromCustomerAmount'])}\n${mode == 'DRIVER_COLLECTS' ? '관리자 납부 수수료 합계' : '관리자 공제 합계'}: ${amount(summary['commissionAmount'])} (회사 수수료 ${amount(summary['companyCommissionAmount'])} + 피켓비 ${amount(summary['nameSignStaffAmount'])})\n기사 실수령·운행 수익: ${amount(summary['driverReceiptAmount'])}'
+          : '고객 요금: ${amount(summary['customerTotalAmount'])} · 고객 수금: ${amount(summary['collectFromCustomerAmount'])}\n${mode == 'DRIVER_COLLECTS' ? '관리자 납부 수수료 합계' : '관리자 공제 합계'}: ${amount(summary['commissionAmount'])} (회사 수수료 ${amount(summary['companyCommissionAmount'])} + 피켓비 ${amount(summary['nameSignStaffAmount'])})\n기사 실수령·운행 수익: ${amount(summary['driverReceiptAmount'])}'
     else fill('short_amounts', {
       'total': amount(summary['customerTotalAmount']),
       'collect': amount(summary['collectFromCustomerAmount']),
