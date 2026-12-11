@@ -6,6 +6,7 @@ import '../widgets/admin_receipt_email_card.dart';
 import '../../admin/widgets/admin_copy_button.dart';
 import '../../admin/widgets/admin_selection_area.dart';
 import 'package:flutter/material.dart';
+import '../widgets/admin_picket_staff_card.dart';
 import '../widgets/admin_review_request_card.dart';
 import '../widgets/admin_driver_check_cards.dart';
 import '../widgets/admin_customer_brief_card.dart';
@@ -771,6 +772,7 @@ class _AdminBookingDetailPageState extends State<AdminBookingDetailPage> {
       api: widget.api,
       isReassign: true,
       bookingNumber: widget.bookingNumber,
+      currentDriverId: (_detail?['activeAssignment']?['driverId'] as num?)?.toInt(),
     );
     if (result == null) return;
     setState(() => _submitting = true);
@@ -1080,6 +1082,8 @@ class _AdminBookingDetailPageState extends State<AdminBookingDetailPage> {
                     if (detail['customerChangeRequest'] is Map)
                       AdminCustomerChangeRequestCard(request: Map<String,dynamic>.from(detail['customerChangeRequest'] as Map)),
                     if (detail['serviceType']?['code'] == 'AIRPORT_PICKUP' && detail['flight']?['airportIata'] == 'BKK' && detail['options']?['nameSign'] != true) AdminGateArrivalLink(bookingNumber:widget.bookingNumber),
+                    AdminPicketStaffCard(detail: detail),
+                    const SizedBox(height: AppTokens.spaceMd),
                     AdminCustomerBriefCard(detail: detail, api: widget.api),
                     const SizedBox(height: AppTokens.spaceMd),
                     AdminDriverCheckCards(

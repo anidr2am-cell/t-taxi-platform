@@ -8,9 +8,11 @@ import 'package:frontend/main.dart' as app;
 import 'package:shared_preferences/shared_preferences.dart';
 
 class _FakeAdminSettlementApiService extends AdminSettlementApiService {
-  _FakeAdminSettlementApiService({this.listItems = const []});
+  _FakeAdminSettlementApiService({this.listItems = const [], this.picket = false});
 
   bool approved = false;
+  final bool picket;
+  num? acknowledgedRemittance;
   final List<Map<String, dynamic>> listItems;
 
   @override
@@ -27,7 +29,10 @@ class _FakeAdminSettlementApiService extends AdminSettlementApiService {
   Future<Map<String, dynamic>> getSettlement(String bookingNumber) async {
     return {
       'bookingNumber': bookingNumber,
-      'commissionAmount': 200,
+      'commissionAmount': picket ? 300 : 200,
+      if (picket) 'companyRemittanceAmount': 300,
+      if (picket) 'companyCommissionAmount': 200,
+      if (picket) 'picketStaffDueAmount': 100,
       'currency': 'THB',
       'commissionStatus': approved ? 'APPROVED' : 'RECEIPT_SUBMITTED',
       'receiptStatus': approved ? 'APPROVED' : 'RECEIPT_SUBMITTED',
@@ -44,6 +49,11 @@ class _FakeAdminSettlementApiService extends AdminSettlementApiService {
   Future<Map<String, dynamic>> approve(String bookingNumber) async {
     approved = true;
     return getSettlement(bookingNumber);
+  }
+
+  @override
+  Future<Map<String, dynamic>> approvePicket(String bookingNumber, num amount, {String? note}) async {
+    acknowledgedRemittance = amount;approved = true;return getSettlement(bookingNumber);
   }
 }
 
@@ -64,6 +74,17 @@ Widget _wrap(Widget child) {
 }
 
 void main() {
+  testWidgets('picket approval shows and acknowledges the 300 total rather than 200 base', (tester) async {
+    final api = _FakeAdminSettlementApiService(picket: true);
+    await tester.pumpWidget(_wrap(AdminSettlementDetailPage(bookingNumber: 'TX209912110001', api: api, onChanged: () {})));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.widgetWithText(FilledButton, 'Approve'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(FilledButton, 'Approve'));await tester.pumpAndSettle();
+    expect(find.textContaining('300'), findsWidgets);expect(api.approved, isFalse);
+    await tester.tap(find.widgetWithText(FilledButton, 'Approve').last);await tester.pumpAndSettle();
+    expect(api.acknowledgedRemittance,300);expect(api.approved,isTrue);expect(tester.takeException(),isNull);
+  });
   test('admin settlement E2E route is disabled by default', () {
     expect(app.adminE2ERoutesEnabled(), isFalse);
     expect(

@@ -1462,7 +1462,7 @@ class AppLocalizations {
       'driver_payment_summary_title': 'Payment and income',
       'driver_customer_total_amount': 'Customer total',
       'driver_company_commission': 'Company commission',
-      'driver_name_sign_advance': 'Picket fee paid in advance by driver',
+      'driver_name_sign_advance': 'Picket staff fee (paid by administrator)',
       'driver_expected_income': 'Driver expected income',
       'driver_income_unavailable':
           'Income information is not available. Please contact operations.',
@@ -1519,7 +1519,7 @@ class AppLocalizations {
       'driver_google_maps_failed': 'Could not open Google Maps.',
       'driver_location_unavailable': 'Location information unavailable',
       'driver_name_sign_required':
-          'Name-board service requested. Prepare the placard before meeting the customer.',
+          'The administrator instructs the picket staff directly. The driver does not need to request the service or advance the fee.',
       'driver_settlement_popup_title': 'Settlement required',
       'driver_settlement_popup_message':
           'The trip is ended. Pay the company commission, then upload the transfer slip from settlement detail.',
@@ -8836,7 +8836,7 @@ class AppLocalizations {
     'driver_customer_total_amount': '고객 결제 총액\n(ยอดชำระรวมของลูกค้า)',
     'driver_company_commission':
         '회사에 납부할 수수료\n(ค่าคอมมิชชันที่ต้องชำระให้บริษัท)',
-    'driver_name_sign_advance': '기사가 선지급할 피켓 비용\n(ค่าป้ายรับที่คนขับสำรองจ่าย)',
+    'driver_name_sign_advance': '피켓 직원 비용 (관리자 지급)\n(ค่าป้ายที่ผู้ดูแลจ่ายให้เจ้าหน้าที่)',
     'driver_expected_income': '기사 예상 수입\n(รายได้โดยประมาณของคนขับ)',
     'driver_income_unavailable':
         '수입 정보를 확인할 수 없습니다. 관리자에게 문의해 주세요.\n(ไม่สามารถยืนยันข้อมูลรายได้ได้ กรุณาติดต่อผู้ดูแล)',
@@ -8898,7 +8898,7 @@ class AppLocalizations {
         'Google Maps를 열 수 없습니다.\n(ไม่สามารถเปิด Google Maps ได้)',
     'driver_location_unavailable': '위치 정보 없음\n(ไม่มีข้อมูลตำแหน่ง)',
     'driver_name_sign_required':
-        '네임보드 서비스가 신청되었습니다. 고객 미팅 전 피켓을 준비하세요.\n(ลูกค้าเลือกบริการป้ายชื่อ กรุณาเตรียมป้ายก่อนพบลูกค้า)',
+        '관리자가 피켓 직원에게 직접 지시합니다. 기사 신청·선납은 필요 없습니다.\n(ผู้ดูแลสั่งงานเจ้าหน้าที่ถือป้ายโดยตรง คนขับไม่ต้องยื่นคำขอหรือสำรองจ่าย)',
     'driver_settlement_popup_title': 'ต้องชำระค่าคอมมิชชั่น\n(정산이 필요합니다)',
     'driver_settlement_popup_message':
         'จบการเดินทางแล้ว กรุณาโอนค่าคอมมิชชั่นให้บริษัท แล้วอัปโหลดหลักฐานการโอนในหน้ารายละเอียดการชำระค่าคอมมิชชั่น\n(운행이 종료되었습니다. 회사 수수료를 송금한 뒤 정산 상세에서 송금증을 업로드하세요.)',

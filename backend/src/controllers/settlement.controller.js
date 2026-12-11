@@ -92,6 +92,7 @@ const approveSettlement = asyncHandler(async (req, res) => {
   const data = await getSettlementService().approve(
     req.params.bookingNumber,
     req.user,
+    req.body,
   );
   return success(res, data, 'Settlement approved');
 });
@@ -102,6 +103,7 @@ const manualApproveSettlement = asyncHandler(async (req, res) => {
     req.params.bookingNumber,
     req.body.note,
     actor,
+    req.body,
   );
   return success(res, data, 'Settlement manually approved');
 });

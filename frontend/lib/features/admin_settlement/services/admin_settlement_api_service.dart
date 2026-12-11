@@ -93,6 +93,12 @@ class AdminSettlementApiService {
     return Map<String, dynamic>.from(data as Map);
   }
 
+  Future<Map<String, dynamic>> approvePicket(String bookingNumber, num amount, {String? note}) async {
+    final data = await _request('POST', '/admin/settlements/$bookingNumber/${note == null ? 'approve' : 'manual-approve'}',
+      body: {'expectedRemittanceAmount': amount, if (note != null) 'note': note});
+    return Map<String, dynamic>.from(data as Map);
+  }
+
   Future<Map<String, dynamic>> manualApprove(
     String bookingNumber,
     String note,

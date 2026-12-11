@@ -1,4 +1,5 @@
 const path = require('path');
+const { picketRemittance, snapshotPicketRemittance } = require('../utils/picketRemittance');
 const fs = require('fs');
 const AppError = require('../utils/AppError');
 const HTTP_STATUS = require('../constants/httpStatus');
@@ -285,7 +286,28 @@ class CommissionSettlementService {
     return amount;
   }
 
+  assertPicketRemittanceConfirmed(row, input = {}) {
+    const value = picketRemittance(row);
+    if (value.currentPolicy && value.staffAmount > 0 &&
+        (value.amount == null || this.moneyAmount(row.total_amount) == null || value.amount > Number(row.total_amount))) {
+      throw new AppError('Settlement amounts are inconsistent. Review the fare and picket staff fee.', {
+        statusCode: HTTP_STATUS.CONFLICT, errorCode: ERROR_CODES.VALIDATION_ERROR,
+      });
+    }
+    if (value.currentPolicy && value.staffAmount > 0 &&
+        (typeof input?.expectedRemittanceAmount !== 'number' || input.expectedRemittanceAmount !== value.amount)) {
+      throw new AppError('Refresh the settlement and confirm the total including the picket staff fee.', {
+        statusCode: HTTP_STATUS.CONFLICT, errorCode: ERROR_CODES.VALIDATION_ERROR,
+      });
+    }
+  }
+
   driverExpectedIncome(row) {
+    const remittance = picketRemittance(row);
+    if (remittance.currentPolicy && remittance.staffAmount > 0 && remittance.amount != null) {
+      const total = this.moneyAmount(row.total_amount);
+      return total != null && total >= remittance.amount ? total - remittance.amount : null;
+    }
     const metadata = this.parseMetadata(row.metadata);
     const adminManualPayout = this.moneyAmount(metadata.adminManualPricing?.payoutAmount);
     if ((row.booking_source === 'ADMIN_MANUAL' || Number(row.commission_exempt) === 1)
@@ -308,6 +330,7 @@ class CommissionSettlementService {
   }
 
   mapSettlementListItem(row, apiBasePath, role) {
+    const remittance = picketRemittance(row);
     const metadata = this.parseMetadata(row.metadata);
     const locationNames = this.locationNamesFromMetadata(metadata);
     const now = new Date();
@@ -315,7 +338,7 @@ class CommissionSettlementService {
     const receiptStatus = this.mapReceiptStatus(row, metadata);
     const blocksNewCalls = this.isSettlementBlocking(row, metadata, now);
     const customerPaymentAmount = this.moneyAmount(row.total_amount);
-    const companyCommissionAmount = this.moneyAmount(row.commission_amount);
+    const companyCommissionAmount = remittance.companyCommissionAmount;
     const nameSignAmount = this.normalizedNameSignAmount(row.name_sign_amount);
     const driverExpectedIncomeAmount = this.driverExpectedIncome(row);
     const item = {
@@ -334,7 +357,9 @@ class CommissionSettlementService {
         row.destination_address,
       ),
       completedAt: formatServiceDateTimeIso(row.completed_at),
-      commissionAmount: row.commission_amount != null ? Number(row.commission_amount) : null,
+      commissionAmount: remittance.amount,
+      companyRemittanceAmount: remittance.amount,
+      picketStaffDueAmount: remittance.staffAmount,
       customerPaymentAmount,
       customerPaymentCurrency: customerPaymentAmount == null ? null : row.currency,
       customerTotalAmount: customerPaymentAmount,
@@ -951,7 +976,7 @@ class CommissionSettlementService {
     return this.mapAdminDetail(row, apiBasePath);
   }
 
-  async approve(bookingNumber, user) {
+  async approve(bookingNumber, user, input = {}) {
     const conn = await this.pool.getConnection();
     let bookingTransition = null;
     let transactionCommitted = false;
@@ -989,6 +1014,7 @@ class CommissionSettlementService {
       }
 
       const metadata = this.parseMetadata(row.metadata);
+      this.assertPicketRemittanceConfirmed(row, input);
       const approvedAt = this.formatDateTime(new Date());
       const reviewEntry = {
         action: 'APPROVED',
@@ -1001,6 +1027,7 @@ class CommissionSettlementService {
       metadata.commissionApprovedByUserId = user.id;
       metadata.commissionApprovedAt = approvedAt;
       metadata.commissionReceiptMissingAtApproval = false;
+      snapshotPicketRemittance(row, metadata);
       delete metadata.commissionApprovalNote;
       delete metadata.commissionRejectionReason;
 
@@ -1030,6 +1057,7 @@ class CommissionSettlementService {
           bookingNumber,
           approvalMode: APPROVAL_MODES.RECEIPT_VERIFIED,
           receiptPresent: true,
+          companyRemittanceAmount: picketRemittance(row).amount,
           beforeStatus: row.commission_status,
           afterStatus: COMMISSION_STATUS.PAID,
         },
@@ -1083,7 +1111,7 @@ class CommissionSettlementService {
     }
   }
 
-  async manualApproveWithoutReceipt(bookingNumber, note, user) {
+  async manualApproveWithoutReceipt(bookingNumber, note, user, input = {}) {
     const cleanNote = String(note ?? '').trim();
     if (!cleanNote) {
       throw new AppError('Manual approval note is required', {
@@ -1152,6 +1180,7 @@ class CommissionSettlementService {
         });
       }
 
+      this.assertPicketRemittanceConfirmed(row, input);
       const approvedAt = this.formatDateTime(new Date());
       const reviewEntry = {
         action: 'APPROVED',
@@ -1167,6 +1196,7 @@ class CommissionSettlementService {
       metadata.commissionApprovedByUserId = user.id;
       metadata.commissionApprovedAt = approvedAt;
       metadata.commissionReceiptMissingAtApproval = true;
+      snapshotPicketRemittance(row, metadata);
       delete metadata.commissionRejectionReason;
 
       await this.bookingRepository.updateCommissionFields(conn, row.id, {
@@ -1200,6 +1230,7 @@ class CommissionSettlementService {
           approvedAt,
           receiptPresent: false,
           commissionAmount: Number(row.commission_amount),
+          companyRemittanceAmount: picketRemittance(row).amount,
           beforeStatus: row.commission_status,
           afterStatus: COMMISSION_STATUS.PAID,
         },

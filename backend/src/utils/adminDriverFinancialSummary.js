@@ -27,24 +27,31 @@ function buildAdminDriverFinancialSummary(row, chargeItems = []) {
   const registeredPayout = money(metadata?.adminManualPricing?.payoutAmount);
   const recordedCommission = money(row.commission_amount);
   const finalized = ['SETTLEMENT_PENDING','COMPLETED'].includes(row.status);
-  // A sign is an airport advance reimbursed to the driver, not a company deduction.
-  const expectedReceipt = total != null && total >= COMPANY_COMMISSION_THB ? money(total - COMPANY_COMMISSION_THB) : null;
-  const payoutConflict = manual && (registeredPayout == null || expectedReceipt == null || Math.abs(registeredPayout-expectedReceipt) > 0.009);
+  // Preserve already-settled historical advances; new/unsettled briefings use staff paid by admin.
+  const approvedStaffPolicy = finalized && row.commission_status === 'PAID' && metadata.picketRemittance?.version === 2 &&
+    metadata.picketRemittance.currency === row.currency && Number(metadata.picketRemittance.customerTotalAmount) === total &&
+    metadata.picketRemittance.amount === COMPANY_COMMISSION_THB + sign;
+  const historicalPaid = finalized && row.commission_status === 'PAID' && !approvedStaffPolicy;
+  const deduction = sign == null ? null : COMPANY_COMMISSION_THB + (historicalPaid ? 0 : sign);
+  const expectedReceipt = total != null && deduction != null && total >= deduction ? money(total - deduction) : null;
+  const payoutConflict = manual && !approvedStaffPolicy && (registeredPayout == null || expectedReceipt == null || Math.abs(registeredPayout-expectedReceipt) > 0.009);
   // Never silently replace a different historical commission or waived settlement.
   // ADMIN_MANUAL + commission_exempt means no separate remittance, not zero company commission.
   const commissionConflict = !manual && ((recordedCommission > 0 && recordedCommission !== COMPANY_COMMISSION_THB)
     || [1,true,'1'].includes(row.commission_exempt) || (finalized && !(recordedCommission > 0)));
-  const valid = row.currency === 'THB' && expectedReceipt != null && sign != null && sign <= expectedReceipt
+  const valid = row.currency === 'THB' && expectedReceipt != null && sign != null && (!historicalPaid || sign <= expectedReceipt)
     && !payoutConflict && !commissionConflict;
-  const receipt = valid ? (manual ? registeredPayout : expectedReceipt) : null;
-  const operatingIncome = receipt != null ? money(receipt - sign) : null;
+  const receipt = valid ? (manual && !approvedStaffPolicy ? registeredPayout : expectedReceipt) : null;
+  const operatingIncome = receipt != null ? money(receipt - (historicalPaid ? sign : 0)) : null;
   return {
     collectionDecisionRequired, requiresCollectionDecision, collectionDecision: decisionValid ? decision : null,
     collectionMode, paymentMethod: method || null, paymentStatus: row.payment_status ?? null,
     currency: row.currency ?? null, customerTotalAmount: total,
-    commissionAmount: row.currency === 'THB' ? COMPANY_COMMISSION_THB : null, recordedCommissionAmount: recordedCommission,
-    nameSignAmount: sign, nameSignAdvanceAmount: sign, nameSignReimbursementAmount: sign,
-    companyDeductionAmount: valid ? COMPANY_COMMISSION_THB : null,
+    commissionAmount: row.currency === 'THB' ? deduction : null, recordedCommissionAmount: recordedCommission,
+    companyCommissionAmount: row.currency === 'THB' ? COMPANY_COMMISSION_THB : null,
+    nameSignAmount: sign, nameSignAdvanceAmount: historicalPaid ? sign : 0, nameSignReimbursementAmount: historicalPaid ? sign : 0,
+    nameSignManagedByAdmin: !historicalPaid, nameSignStaffAmount: historicalPaid ? 0 : sign,
+    companyDeductionAmount: valid ? deduction : null,
     // Retain the former admin-only field as a receipt alias; new clients use explicit names.
     driverNetAmount: receipt, driverReceiptAmount: receipt, driverOperatingIncomeAmount: operatingIncome,
     registeredPayoutAmount: manual ? registeredPayout : null,

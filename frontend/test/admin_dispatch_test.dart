@@ -1317,7 +1317,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField).last, 'Closer to pickup');
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Confirm Booking'));
+    await tester.tap(find.text('Reassign driver').last);
     await tester.pumpAndSettle();
     expect(api.reassignCalls, 1);
   });
@@ -1587,7 +1587,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField).last, 'Closer to pickup');
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Confirm Booking'));
+    await tester.tap(find.text('Reassign driver').last);
     await tester.pumpAndSettle();
     expect(find.text('Driver A'), findsOneWidget);
     expect(find.text('Old Driver'), findsNothing);
