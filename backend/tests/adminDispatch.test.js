@@ -1021,7 +1021,8 @@ test("booking detail returns latest active assignment and ignores old inactive a
   assert.equal(detail.activeAssignment.vehicle.plateNumber, "LOCAL-SUV-D2");
   assert.equal(detail.assignmentHistory[1].isActive, false);
   assert.ok(!("driverEmail" in detail.activeAssignment));
-  assert.ok(!("driverPhone" in detail.activeAssignment));
+  // Admin-only staff briefing needs the assigned driver's contact; never auth/email.
+  assert.equal(detail.activeAssignment.driverPhone, '+6601');
   assert.ok(!("driverPhone" in detail.assignmentHistory[0]));
 });
 

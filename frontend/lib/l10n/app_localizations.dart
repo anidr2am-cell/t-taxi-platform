@@ -366,7 +366,7 @@ class AppLocalizations {
       'admin_manual_booking_vehicle_type': 'Vehicle class',
       'admin_manual_booking_passengers': 'Passengers',
       'admin_manual_booking_name_sign_hint':
-          'Adds 100 THB to the customer total. The driver pays that 100 THB to airport picket staff.',
+          'Adds 100 THB to the customer total. The administrator instructs and pays airport picket staff; the driver does not advance this fee.',
       'admin_manual_booking_payout_amount': 'Driver payout amount (THB)',
       'admin_manual_booking_customer_charge_amount':
           'Customer payment amount (THB)',
@@ -1462,7 +1462,7 @@ class AppLocalizations {
       'driver_payment_summary_title': 'Payment and income',
       'driver_customer_total_amount': 'Customer total',
       'driver_company_commission': 'Company commission',
-      'driver_name_sign_advance': 'Picket fee paid in advance by driver',
+      'driver_name_sign_advance': 'Picket staff fee (paid by administrator)',
       'driver_expected_income': 'Driver expected income',
       'driver_income_unavailable':
           'Income information is not available. Please contact operations.',
@@ -1519,7 +1519,7 @@ class AppLocalizations {
       'driver_google_maps_failed': 'Could not open Google Maps.',
       'driver_location_unavailable': 'Location information unavailable',
       'driver_name_sign_required':
-          'Name-board service requested. Prepare the placard before meeting the customer.',
+          'The administrator instructs the picket staff directly. The driver does not need to request the service or advance the fee.',
       'driver_settlement_popup_title': 'Settlement required',
       'driver_settlement_popup_message':
           'The trip is ended. Pay the company commission, then upload the transfer slip from settlement detail.',
@@ -2672,7 +2672,7 @@ class AppLocalizations {
       'admin_manual_booking_vehicle_type': '차량 등급',
       'admin_manual_booking_passengers': '탑승 인원',
       'admin_manual_booking_name_sign_hint':
-          '고객 결제액에 100바트가 추가되며, 기사가 공항 피켓 직원에게 100바트를 선지급합니다.',
+          '고객 결제액에 100바트가 추가됩니다. 관리자가 피켓 직원에게 직접 지시·지급하며 기사 선납은 없습니다.',
       'admin_manual_booking_payout_amount': '기사 지급 금액 (THB)',
       'admin_manual_booking_customer_charge_amount': '고객 결제 금액 (THB)',
       'admin_manual_booking_customer_charge_hint':
@@ -4303,7 +4303,7 @@ class AppLocalizations {
       'admin_dispatch_driver_pickup_conflict': '接客时间与该司机其他已分配订单冲突',
       'admin_manual_booking_vehicle_type': '车型等级',
       'admin_manual_booking_passengers': '乘客人数',
-      'admin_manual_booking_name_sign_hint': '客户总额增加100泰铢，司机需向机场举牌人员先支付100泰铢。',
+      'admin_manual_booking_name_sign_hint': '客户总额增加100泰铢。管理员直接安排并支付举牌人员，司机无需垫付。',
       'admin_manual_booking_payout_amount': '司机支付金额 (THB)',
       'admin_manual_booking_customer_charge_amount': '客户支付金额 (THB)',
       'admin_manual_booking_customer_charge_hint':
@@ -5473,7 +5473,7 @@ class AppLocalizations {
       'admin_manual_booking_vehicle_type': '車両クラス',
       'admin_manual_booking_passengers': '乗客人数',
       'admin_manual_booking_name_sign_hint':
-          '顧客支払額に100バーツを加算し、ドライバーが空港の係員へ100バーツを立替払いします。',
+          '顧客支払額に100バーツを加算します。管理者が係員に直接指示・支払いを行い、ドライバーの立替払いは不要です。',
       'admin_manual_booking_payout_amount': 'ドライバー支払額 (THB)',
       'admin_manual_booking_customer_charge_amount': '顧客支払額 (THB)',
       'admin_manual_booking_customer_charge_hint':
@@ -6724,7 +6724,7 @@ class AppLocalizations {
       'admin_manual_booking_vehicle_type': 'ประเภทรถ',
       'admin_manual_booking_passengers': 'จำนวนผู้โดยสาร',
       'admin_manual_booking_name_sign_hint':
-          'เพิ่มยอดลูกค้า 100 บาท และคนขับสำรองจ่าย 100 บาทให้เจ้าหน้าที่ป้ายที่สนามบิน',
+          'เพิ่มยอดลูกค้า 100 บาท ผู้ดูแลสั่งงานและจ่ายให้เจ้าหน้าที่ถือป้ายโดยตรง คนขับไม่ต้องสำรองจ่าย',
       'admin_manual_booking_payout_amount': 'ยอดจ่ายคนขับ (THB)',
       'admin_manual_booking_customer_charge_amount': 'ยอดที่ลูกค้าจ่าย (THB)',
       'admin_manual_booking_customer_charge_hint':
@@ -8836,7 +8836,7 @@ class AppLocalizations {
     'driver_customer_total_amount': '고객 결제 총액\n(ยอดชำระรวมของลูกค้า)',
     'driver_company_commission':
         '회사에 납부할 수수료\n(ค่าคอมมิชชันที่ต้องชำระให้บริษัท)',
-    'driver_name_sign_advance': '기사가 선지급할 피켓 비용\n(ค่าป้ายรับที่คนขับสำรองจ่าย)',
+    'driver_name_sign_advance': '피켓 직원 비용 (관리자 지급)\n(ค่าป้ายที่ผู้ดูแลจ่ายให้เจ้าหน้าที่)',
     'driver_expected_income': '기사 예상 수입\n(รายได้โดยประมาณของคนขับ)',
     'driver_income_unavailable':
         '수입 정보를 확인할 수 없습니다. 관리자에게 문의해 주세요.\n(ไม่สามารถยืนยันข้อมูลรายได้ได้ กรุณาติดต่อผู้ดูแล)',
@@ -8898,7 +8898,7 @@ class AppLocalizations {
         'Google Maps를 열 수 없습니다.\n(ไม่สามารถเปิด Google Maps ได้)',
     'driver_location_unavailable': '위치 정보 없음\n(ไม่มีข้อมูลตำแหน่ง)',
     'driver_name_sign_required':
-        '네임보드 서비스가 신청되었습니다. 고객 미팅 전 피켓을 준비하세요.\n(ลูกค้าเลือกบริการป้ายชื่อ กรุณาเตรียมป้ายก่อนพบลูกค้า)',
+        '관리자가 피켓 직원에게 직접 지시합니다. 기사 신청·선납은 필요 없습니다.\n(ผู้ดูแลสั่งงานเจ้าหน้าที่ถือป้ายโดยตรง คนขับไม่ต้องยื่นคำขอหรือสำรองจ่าย)',
     'driver_settlement_popup_title': 'ต้องชำระค่าคอมมิชชั่น\n(정산이 필요합니다)',
     'driver_settlement_popup_message':
         'จบการเดินทางแล้ว กรุณาโอนค่าคอมมิชชั่นให้บริษัท แล้วอัปโหลดหลักฐานการโอนในหน้ารายละเอียดการชำระค่าคอมมิชชั่น\n(운행이 종료되었습니다. 회사 수수료를 송금한 뒤 정산 상세에서 송금증을 업로드하세요.)',

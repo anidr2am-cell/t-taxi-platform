@@ -1,5 +1,6 @@
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
+import '../../settlement/widgets/picket_remittance_breakdown.dart';
 
 import '../../../l10n/app_localizations.dart';
 import '../../../theme/app_tokens.dart';
@@ -218,6 +219,7 @@ class _DriverSettlementListPageState extends State<DriverSettlementListPage> {
                                 ),
                                 emphasize: true,
                               ),
+                              PicketRemittanceBreakdown(item: Map<String, dynamic>.from(item as Map), driver: true),
                               if (item['dueAt'] != null)
                                 Text(
                                   l10n
@@ -594,6 +596,7 @@ class _DriverSettlementDetailPageState
                         ),
                         emphasize: true,
                       ),
+                      PicketRemittanceBreakdown(item: _detail!, driver: true),
                       if (_detail?['dueAt'] != null) ...[
                         const SizedBox(height: AppTokens.spaceSm),
                         AppUi.summaryRow(

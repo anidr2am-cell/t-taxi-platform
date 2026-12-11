@@ -718,6 +718,7 @@ class AdminDispatchService {
             assignmentId: activeAssignment.id,
             driverId: activeAssignment.driver_id,
             driverDisplayName: activeAssignment.driver_name,
+            driverPhone: activeAssignment.driver_phone ?? null,
             driverStatus: activeAssignment.driver_status ?? null,
             vehicle: this.mapAssignmentVehicle(activeAssignment),
             status: activeAssignment.status,

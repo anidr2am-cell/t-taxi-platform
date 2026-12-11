@@ -478,9 +478,9 @@ void main() {
 
       expect(find.byKey(const Key('driverRouteMap')), findsOneWidget);
       expect(find.text('THB 1,300'), findsWidgets);
-      expect(find.textContaining('네임보드 서비스'), findsOneWidget);
+      expect(find.textContaining('관리자가 피켓 직원에게 직접 지시'), findsOneWidget);
       expect(find.textContaining('회사에 납부할 수수료'), findsOneWidget);
-      expect(find.textContaining('기사가 선지급할 피켓 비용'), findsOneWidget);
+      expect(find.textContaining('피켓 직원 비용 (관리자 지급)'), findsOneWidget);
       expect(find.text('THB 100'), findsOneWidget);
       expect(find.textContaining('기사 예상 수입'), findsOneWidget);
     },

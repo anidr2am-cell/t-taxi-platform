@@ -24,6 +24,7 @@ const settlementRejectSchema = Joi.object({
 
 const settlementManualApproveSchema = Joi.object({
   note: unicodeText({ max: 500 }),
+  expectedRemittanceAmount: Joi.number().min(0).precision(2).optional(),
 });
 
 module.exports = {

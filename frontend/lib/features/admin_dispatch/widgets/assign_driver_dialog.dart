@@ -5,6 +5,7 @@ import '../../../theme/app_tokens.dart';
 import '../../../widgets/app_ui.dart';
 import '../../../utils/user_facing_error.dart';
 import '../services/admin_dispatch_api_service.dart';
+import '../utils/admin_picket_staff_message.dart';
 
 class AssignDriverDialogResult {
   final int driverId;
@@ -18,6 +19,7 @@ Future<AssignDriverDialogResult?> showAssignDriverDialog({
   required AdminDispatchApiService api,
   required bool isReassign,
   String? bookingNumber,
+  int? currentDriverId,
 }) {
   return showDialog<AssignDriverDialogResult>(
     context: context,
@@ -25,6 +27,7 @@ Future<AssignDriverDialogResult?> showAssignDriverDialog({
       api: api,
       isReassign: isReassign,
       bookingNumber: bookingNumber,
+      currentDriverId: currentDriverId,
     ),
   );
 }
@@ -33,12 +36,14 @@ class AssignDriverDialog extends StatefulWidget {
   final AdminDispatchApiService api;
   final bool isReassign;
   final String? bookingNumber;
+  final int? currentDriverId;
 
   const AssignDriverDialog({
     super.key,
     required this.api,
     required this.isReassign,
     this.bookingNumber,
+    this.currentDriverId,
   });
 
   @override
@@ -138,9 +143,22 @@ class _AssignDriverDialogState extends State<AssignDriverDialog> {
                         child: Column(
                           mainAxisSize: MainAxisSize.min,
                           children: [
+                            if (widget.isReassign) ...[
+                              TextField(
+                                key: const Key('adminReassignReason'),
+                                controller: _reasonController,
+                                decoration: InputDecoration(
+                                  labelText: '${l10n.t('admin_dispatch_reassign_reason')} *',
+                                  helperText: picketStaffLabel(l10n, 'reason'),
+                                  helperMaxLines: 3,
+                                ),
+                              ),
+                              const SizedBox(height: AppTokens.spaceSm),
+                            ],
                             ..._drivers.map((raw) {
                               final driver = Map<String, dynamic>.from(raw as Map);
-                              final eligible = driver['assignmentEligible'] == true;
+                              final current = driver['driverId'] == widget.currentDriverId;
+                              final eligible = driver['assignmentEligible'] == true && !current;
                               final pickupConflict =
                                   driver['pickupTimeConflict'] == true;
                               final id = driver['driverId'] as int;
@@ -174,7 +192,7 @@ class _AssignDriverDialogState extends State<AssignDriverDialog> {
                                             ),
                                             const SizedBox(height: 4),
                                             Text(
-                                              pickupConflict
+                                              current ? picketStaffLabel(l10n, 'current') : pickupConflict
                                                   ? l10n.t(
                                                       'admin_dispatch_driver_pickup_conflict',
                                                     )
@@ -194,15 +212,6 @@ class _AssignDriverDialogState extends State<AssignDriverDialog> {
                                 ),
                               );
                             }),
-                            if (widget.isReassign) ...[
-                              const SizedBox(height: AppTokens.spaceSm),
-                              TextField(
-                                controller: _reasonController,
-                                decoration: InputDecoration(
-                                  labelText: l10n.t('admin_dispatch_reassign_reason'),
-                                ),
-                              ),
-                            ],
                           ],
                         ),
                       ),
@@ -210,7 +219,7 @@ class _AssignDriverDialogState extends State<AssignDriverDialog> {
       actions: [
         TextButton(onPressed: () => Navigator.pop(context), child: Text(l10n.t('back'))),
         AppUi.primaryButton(
-          label: l10n.t('confirm'),
+          label: widget.isReassign ? l10n.t('admin_dispatch_reassign_driver') : l10n.t('confirm'),
           icon: Icons.check,
           onPressed: _submitting || !_canConfirm ? null : _confirm,
         ),

@@ -53,6 +53,21 @@ Widget host({String language = 'ko', Future<void> Function(String)? copy}) =>
     );
 
 void main() {
+  test('new staff policy shows inclusive customer collection, 300 remittance and no driver advance', () {
+    final detail = sample()..['driverFinancialSummary'] = {
+      'collectionMode': 'DRIVER_COLLECTS', 'paymentStatus': 'UNPAID', 'currency': 'THB',
+      'customerTotalAmount': 1100, 'collectFromCustomerAmount': 1100,
+      'commissionAmount': 300, 'companyCommissionAmount': 200,
+      'nameSignStaffAmount': 100, 'nameSignManagedByAdmin': true,
+      'driverReceiptAmount': 800, 'driverOperatingIncomeAmount': 800,
+      'nameSignAdvanceAmount': 0, 'needsConfirmation': false,
+    };
+    final message = buildAdminDriverCheckMessages(detail).single;
+    for (final amount in ['฿1,100', '฿300', '฿200', '฿100', '฿800']) { expect(message.thai, contains(amount)); }
+    expect(message.thai, contains('คนขับไม่ต้องสำรองจ่ายหรือยื่นคำขอ'));
+    expect(message.thai, isNot(contains('สำรองจ่ายและรับคืน')));
+    expect(message.korean, contains('기사 선납·신청은 필요 없으며'));
+  });
   for (final lang in AppLocalizations.supportedLanguages) {
     testWidgets('collection selector fits 375px in $lang', (tester) async {
       tester.view.physicalSize = const Size(375, 1000);

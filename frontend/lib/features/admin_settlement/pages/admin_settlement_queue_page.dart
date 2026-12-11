@@ -1,5 +1,6 @@
 import '../../admin/widgets/admin_selection_area.dart';
 import 'package:flutter/material.dart';
+import '../../settlement/widgets/picket_remittance_breakdown.dart';
 
 import '../../../l10n/app_localizations.dart';
 import '../../../theme/app_tokens.dart';
@@ -281,9 +282,10 @@ class _AdminSettlementDetailPageState extends State<AdminSettlementDetailPage> {
       context: context,
       builder: (context) => AlertDialog(
         title: Text(context.l10n.t('admin_ui_approve_settlement')),
-        content: Text(
-          'Approve settlement for ${widget.bookingNumber} and complete this booking?',
-        ),
+        content: Column(mainAxisSize: MainAxisSize.min, children: [
+          Text('Approve settlement for ${widget.bookingNumber} and complete this booking?'),
+          if (_detail != null) PicketRemittanceBreakdown(item: _detail!),
+        ]),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
@@ -299,7 +301,11 @@ class _AdminSettlementDetailPageState extends State<AdminSettlementDetailPage> {
     if (confirmed != true || !mounted) return;
     setState(() => _submitting = true);
     try {
-      await widget.api.approve(widget.bookingNumber);
+      if ((_detail?['picketStaffDueAmount'] as num? ?? 0) > 0) {
+        await widget.api.approvePicket(widget.bookingNumber, _detail!['commissionAmount'] as num);
+      } else {
+        await widget.api.approve(widget.bookingNumber);
+      }
       widget.onChanged();
       await _load();
     } catch (err) {
@@ -361,6 +367,7 @@ class _AdminSettlementDetailPageState extends State<AdminSettlementDetailPage> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(_settlementText(context, 'manual_body')),
+              if (_detail != null) PicketRemittanceBreakdown(item: _detail!),
               const SizedBox(height: AppTokens.spaceSm),
               Text(
                 _settlementText(context, 'manual_warning'),
@@ -409,10 +416,11 @@ class _AdminSettlementDetailPageState extends State<AdminSettlementDetailPage> {
 
     setState(() => _submitting = true);
     try {
-      await widget.api.manualApprove(
-        widget.bookingNumber,
-        _manualNoteController.text.trim(),
-      );
+      if ((_detail?['picketStaffDueAmount'] as num? ?? 0) > 0) {
+        await widget.api.approvePicket(widget.bookingNumber, _detail!['commissionAmount'] as num, note: _manualNoteController.text.trim());
+      } else {
+        await widget.api.manualApprove(widget.bookingNumber, _manualNoteController.text.trim());
+      }
       widget.onChanged();
       await _load();
     } catch (err) {
@@ -531,6 +539,7 @@ class _AdminSettlementDetailPageState extends State<AdminSettlementDetailPage> {
                         ],
                       ),
                       const SizedBox(height: AppTokens.spaceSm),
+                      if (_detail != null) PicketRemittanceBreakdown(item: _detail!),
                       Text(
                         'Status: $status',
                         style: const TextStyle(fontSize: 18),
