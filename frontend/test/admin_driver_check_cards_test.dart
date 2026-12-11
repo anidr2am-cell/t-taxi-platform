@@ -64,9 +64,11 @@ void main() {
     };
     final message = buildAdminDriverCheckMessages(detail).single;
     for (final amount in ['฿1,100', '฿300', '฿200', '฿100', '฿800']) { expect(message.thai, contains(amount)); }
-    expect(message.thai, contains('คนขับไม่ต้องสำรองจ่ายหรือยื่นคำขอ'));
+    expect(message.thai, isNot(contains('ผู้ดูแลจัดการป้าย')));
     expect(message.thai, isNot(contains('สำรองจ่ายและรับคืน')));
-    expect(message.korean, contains('기사 선납·신청은 필요 없으며'));
+    expect(message.korean, isNot(contains('관리자가 피켓 직원에게 지시')));
+    expect(message.korean, isNot(contains('피켓 포함')));
+    expect(message.korean, contains('฿300'));
   });
   for (final lang in AppLocalizations.supportedLanguages) {
     testWidgets('collection selector fits 375px in $lang', (tester) async {
@@ -184,21 +186,19 @@ void main() {
     },
   );
   test(
-    'sign copy preserves explicit name and handles missing or disabled signs',
+    'driver copy omits sign usage and sign name for every sign state',
     () {
       final detail = sample();
       for (final name in ['홍길동 สมชาย Jane {booking}', null, '  ']) {
         detail['options'] = {'nameSign': true, 'nameSignText': name};
         final message = buildAdminDriverCheckMessages(detail).single;
+        expect(message.thai, isNot(contains('ป้ายชื่อ:')));
+        expect(message.thai, isNot(contains('ชื่อที่ต้องเขียนบนป้าย:')));
+        expect(message.korean, isNot(contains('피켓: 예약에 포함')));
+        expect(message.korean, isNot(contains('피켓에 적을 이름:')));
         if (name != null && name.trim().isNotEmpty) {
-          expect(message.thai, contains('ชื่อที่ต้องเขียนบนป้าย: $name'));
-          expect(message.korean, contains('피켓에 적을 이름: $name'));
-        } else {
-          expect(
-            message.thai,
-            contains('ยังไม่ได้ระบุชื่อ กรุณาสอบถามผู้ดูแล'),
-          );
-          expect(message.korean, contains('이름 미등록 — 관리자 확인 필요'));
+          expect(message.thai, isNot(contains(name)));
+          expect(message.korean, isNot(contains(name)));
         }
       }
       detail['options'] = {'nameSign': false, 'nameSignText': 'STALE NAME'};
@@ -247,7 +247,6 @@ void main() {
         'ผู้ใหญ่ 2 / เด็ก 1 / ทารก 0',
         'QA Somchai',
         'QA 1234',
-        'ป้ายชื่อ',
       ]) {
         expect(text, contains(part));
       }

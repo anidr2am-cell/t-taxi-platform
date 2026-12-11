@@ -57,7 +57,7 @@ String _financialMessage(Map<String, dynamic> detail, AppLocalizations l10n) {
     if (staffManaged)
       thai
           ? 'ลูกค้าชำระรวม: ${amount(summary['customerTotalAmount'])} · เก็บจากลูกค้า: ${amount(summary['collectFromCustomerAmount'])}\n${mode == 'DRIVER_COLLECTS' ? 'ยอดโอนให้ผู้ดูแล' : 'ยอดหักโดยผู้ดูแล'}: ${amount(summary['commissionAmount'])} (คอมฯ ${amount(summary['companyCommissionAmount'])} + ค่าป้าย ${amount(summary['nameSignStaffAmount'])})\nคนขับรับสุทธิ / รายได้: ${amount(summary['driverReceiptAmount'])}'
-          : '고객 요금(피켓 포함): ${amount(summary['customerTotalAmount'])} · 고객 수금: ${amount(summary['collectFromCustomerAmount'])}\n${mode == 'DRIVER_COLLECTS' ? '관리자 납부 수수료 합계' : '관리자 공제 합계'}: ${amount(summary['commissionAmount'])} (회사 수수료 ${amount(summary['companyCommissionAmount'])} + 피켓비 ${amount(summary['nameSignStaffAmount'])})\n기사 실수령·운행 수익: ${amount(summary['driverReceiptAmount'])}'
+          : '고객 요금: ${amount(summary['customerTotalAmount'])} · 고객 수금: ${amount(summary['collectFromCustomerAmount'])}\n${mode == 'DRIVER_COLLECTS' ? '관리자 납부 수수료 합계' : '관리자 공제 합계'}: ${amount(summary['commissionAmount'])} (회사 수수료 ${amount(summary['companyCommissionAmount'])} + 피켓비 ${amount(summary['nameSignStaffAmount'])})\n기사 실수령·운행 수익: ${amount(summary['driverReceiptAmount'])}'
     else fill('short_amounts', {
       'total': amount(summary['customerTotalAmount']),
       'collect': amount(summary['collectFromCustomerAmount']),
@@ -65,10 +65,6 @@ String _financialMessage(Map<String, dynamic> detail, AppLocalizations l10n) {
       'receipt': amount(summary['driverReceiptAmount']),
       'income': amount(summary['driverOperatingIncomeAmount']),
     }),
-    if (staffManaged)
-      thai
-          ? 'ผู้ดูแลจัดการป้าย คนขับไม่ต้องสำรองจ่ายหรือยื่นคำขอ รวมค่าป้ายแล้ว ห้ามเก็บเพิ่ม'
-          : '관리자가 피켓 직원에게 지시·지급합니다. 기사 선납·신청은 필요 없으며, 피켓비 포함·추가 청구 금지입니다.',
     if (summary['nameSignAdvanceAmount'] is num &&
         summary['nameSignAdvanceAmount'] > 0)
       fill('short_sign', {'advance': amount(summary['nameSignAdvanceAmount'])}),
@@ -176,9 +172,8 @@ List<AdminDriverCheckMessage> buildAdminDriverCheckMessages(
       'flight': flightNumber.isEmpty
           ? ''
           : '${thai ? '✈️ เที่ยวบิน' : '✈️ 항공편'}: $flightNumber',
-      'nameSign': options['nameSign'] == true
-          ? '${thai ? '🪧 ป้ายชื่อ: รวมในรายการจอง' : '🪧 피켓: 예약에 포함'}\n${l10n.t('admin_driver_check_name_sign_text')}: ${_text(options['nameSignText']).isEmpty ? l10n.t('admin_driver_check_name_sign_missing') : _text(options['nameSignText'])}'
-          : '',
+      // Staff instructions and sign names belong only in the picket-staff card.
+      'nameSign': '',
       'driver': value(_text(assignment['driverDisplayName'])),
       'plate': value(_text(vehicle['plateNumber'])),
     };
