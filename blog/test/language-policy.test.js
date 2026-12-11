@@ -96,10 +96,17 @@ test('airport and localized golf guides preset the correct service without chang
   const service=post.category==='golf'?'GOLF_TRANSFER':'AIRPORT_DROPOFF',lang=post.lang, bookingLang=lang;
   assert.equal(post.bookingService,service,post.slug);
   const page=read(blog,post.slug),expectedTopic='/booking?service='+service+'&amp;lang='+bookingLang;
-  assert.ok(page.includes('class="book-button" href="'+expectedTopic+'"'),post.slug);
-  assert.ok(page.includes('class="cta-primary" href="'+expectedTopic+'"'),post.slug);
+  const isJoinGuide=post.lang==='ko'&&post.slug==='pattaya-solo-golf-join';
+  if(isJoinGuide){
+   for(const button of ['book-button','cta-primary']) assert.ok(page.includes('class="'+button+'" href="https://open.kakao.com/o/s1NCCSWi">골프 조인·라운드 상담</a>'),post.slug);
+   assert.ok(page.includes('class="cta-secondary" href="'+expectedTopic+'" rel="noopener noreferrer">골프장 차량만 예약</a>'),post.slug);
+   assert.ok(page.includes('차량 양식 제출만으로 골프 티타임이 확정되는 것은 아니므로'),post.slug);
+  }else{
+   assert.ok(page.includes('class="book-button" href="'+expectedTopic+'"'),post.slug);
+   assert.ok(page.includes('class="cta-primary" href="'+expectedTopic+'"'),post.slug);
+  }
   const title=page.match(/<aside class="cta"><strong>([^<]+)<\/strong>/)?.[1];
-  assert.match(title,(post.category==='golf'?golfLabels:dropoffLabels)[post.lang],post.slug);
+  assert.match(title,isJoinGuide?/버디골프.*조인·라운드/: (post.category==='golf'?golfLabels:dropoffLabels)[post.lang],post.slug);
   if(post.category==='golf')assert.doesNotMatch(title,/공항|airport|空港|机场|аэропорт/i,post.slug);
   const bookingLinks=[...page.matchAll(/href="(\/booking[^\"]*)"/g)].map(m=>new URL(m[1].replaceAll('&amp;','&'),'https://trider.taxi'));
   assert.ok(bookingLinks.length>=2,post.slug);
