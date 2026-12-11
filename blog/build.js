@@ -134,7 +134,7 @@ function readPosts() {
     .sort((a, b) => b.date.localeCompare(a.date));
 }
 
-function page({ title, description, canonical, lang = 'ko', body, image, jsonLd = [], alternates = '', bookingHref = `/booking?lang=${bookingLanguage(lang)}` }) {
+function page({ title, description, canonical, lang = 'ko', body, image, jsonLd = [], alternates = '', bookingHref = `/booking?lang=${bookingLanguage(lang)}`, primaryCta }) {
   const ogImage = image ? new URL(image, BLOG_ORIGIN).href : DEFAULT_OG_IMAGE;
   return `<!doctype html>
 <html lang="${escapeHtml(lang)}">
@@ -161,7 +161,7 @@ function page({ title, description, canonical, lang = 'ko', body, image, jsonLd 
   ${jsonLd.map((item) => `<script type="application/ld+json">${escapeJson(item)}</script>`).join('\n  ')}
 </head>
 <body>
-  <header class="site-header"><div class="header-inner"><a class="brand" href="${listPath(lang)}">TRider</a><a class="book-button" href="${escapeHtml(bookingHref)}">${UI[lang].book}</a></div></header>
+  <header class="site-header"><div class="header-inner"><a class="brand" href="${listPath(lang)}">TRider</a><a class="book-button" href="${escapeHtml(primaryCta?.href || bookingHref)}">${escapeHtml(primaryCta?.label || UI[lang].book)}</a></div></header>
   ${lang === 'ru' ? '<p class="booking-language-note" lang="ru">Форма бронирования доступна на русском. Язык общения с поддержкой уточняйте при обращении.</p>' : ''}
   ${body}
   <footer>© TRider · Thailand transfer guide</footer>
@@ -269,11 +269,15 @@ function build() {
       : '';
     const bookingHref = post.bookingService ? `/booking?service=${post.bookingService}&lang=${bookingLanguage(post.lang)}` : `/booking?lang=${bookingLanguage(post.lang)}`;
     const supportUrl = post.lang === 'ko' && ['pattaya-one-day-golf', 'pattaya-solo-golf-join'].includes(post.translationKey) ? 'https://open.kakao.com/o/s1NCCSWi' : ui.supportUrl;
-    const ctaTitle = SERVICE_CTA[post.bookingService]?.[post.lang] || ui.cta;
-    const body = `<main><article class="article"><nav><a href="${listPath(post.lang)}">${ui.blog}</a> / <a href="${categoryPath(post.lang, post.category)}">${CATEGORY_LABELS[post.lang][post.category]}</a></nav>${languageSwitcher(translations, post.lang)}<h1>${escapeHtml(post.title)}</h1><p class="updated">${ui.updated}: <time datetime="${post.updated}">${post.updated}</time></p>${cover}<div class="content">${localizeBookingLinks(marked.parse(post.content), post.lang)}</div>${relatedBlock(post, posts)}<aside class="cta"><strong>${escapeHtml(ctaTitle)}</strong><div><a class="cta-primary" href="${escapeHtml(bookingHref)}">${ui.book}</a><a class="cta-secondary" href="${supportUrl}" rel="noopener noreferrer">${ui.support}</a></div></aside></article></main>`;
+    // This Korean join guide leads with golf planning; the vehicle form stays available below.
+    const isGolfConsultGuide = post.lang === 'ko' && post.slug === 'pattaya-solo-golf-join';
+    const primaryCta = isGolfConsultGuide ? { href: supportUrl, label: '골프 조인·라운드 상담' } : undefined;
+    const secondaryCta = isGolfConsultGuide ? { href: bookingHref, label: '골프장 차량만 예약' } : { href: supportUrl, label: ui.support };
+    const ctaTitle = isGolfConsultGuide ? '⛳ 버디골프 · 조인·라운드와 이동을 함께 상담' : SERVICE_CTA[post.bookingService]?.[post.lang] || ui.cta;
+    const body = `<main><article class="article"><nav><a href="${listPath(post.lang)}">${ui.blog}</a> / <a href="${categoryPath(post.lang, post.category)}">${CATEGORY_LABELS[post.lang][post.category]}</a></nav>${languageSwitcher(translations, post.lang)}<h1>${escapeHtml(post.title)}</h1><p class="updated">${ui.updated}: <time datetime="${post.updated}">${post.updated}</time></p>${cover}<div class="content">${localizeBookingLinks(marked.parse(post.content), post.lang)}</div>${relatedBlock(post, posts)}<aside class="cta"><strong>${escapeHtml(ctaTitle)}</strong><div><a class="cta-primary" href="${escapeHtml(primaryCta?.href || bookingHref)}">${escapeHtml(primaryCta?.label || ui.book)}</a><a class="cta-secondary" href="${escapeHtml(secondaryCta.href)}" rel="noopener noreferrer">${escapeHtml(secondaryCta.label)}</a></div></aside></article></main>`;
     write(path.join(post.slug, 'index.html'), page({
       title: `${post.title} | TRider`, description: post.description,
-      canonical, lang: post.lang, body, image: post.cover, jsonLd, bookingHref,
+      canonical, lang: post.lang, body, image: post.cover, jsonLd, bookingHref, primaryCta,
       alternates: alternateLinks(translations),
     }));
   }

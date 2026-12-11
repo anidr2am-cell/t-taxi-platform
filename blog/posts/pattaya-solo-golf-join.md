@@ -6,7 +6,7 @@ lang: ko
 category: golf
 bookingService: GOLF_TRANSFER
 date: 2026-10-01
-updated: 2026-12-03
+updated: 2026-12-11
 translationKey: pattaya-solo-golf-join
 ---
 
