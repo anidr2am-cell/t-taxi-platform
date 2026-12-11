@@ -261,6 +261,9 @@ class PricingService {
     serviceTypeCode,
     scheduledPickupAt,
     customerFacing,
+    vehicleTypeCode,
+    vehicleCount = 1,
+    currency = 'THB',
   }) {
     let subtotal = baseAmount;
     const policies = await this.chargePolicyRepository.findActivePolicies();
@@ -299,6 +302,8 @@ class PricingService {
       subtotal = roundMoney(subtotal + policyAmount);
     }
 
+    const special = await this.specialPeriodSurchargeService?.charge(scheduledPickupAt,vehicleTypeCode,vehicleCount,currency);
+    if (special) { chargeItems.push(special); subtotal = roundMoney(subtotal + special.amount); }
     const discount = 0;
     return {
       chargeItems,
@@ -338,6 +343,8 @@ class PricingService {
       serviceTypeCode: serviceType.code,
       scheduledPickupAt: input.scheduledPickupAt,
       customerFacing: true,
+      vehicleTypeCode: vehicleType.code, vehicleCount,
+      currency: distanceResult.currency,
     });
 
     return this.formatCalculateResponse({
@@ -591,6 +598,8 @@ class PricingService {
       serviceTypeCode: serviceType.code,
       scheduledPickupAt,
       customerFacing,
+      vehicleTypeCode: vehicleType.code, vehicleCount,
+      currency: vehiclePrice.currency,
     });
 
     return {
@@ -709,6 +718,8 @@ class PricingService {
           referenceType: 'REGION_FARE', referenceId: regionalFare.id }],
         baseAmount, options: input.options ?? {}, serviceTypeCode: serviceType.code,
         scheduledPickupAt: input.scheduledPickupAt, customerFacing: true,
+        vehicleTypeCode: vehicleType.code, vehicleCount: quantity,
+        currency: regionalFare.currency,
       });
       const quote = { ...this.formatCalculateResponse({ ...priced, currency: regionalFare.currency }),
         pricingMode: 'REGION_FIXED', originRegion: origin.code, destinationRegion: destination.code };

@@ -22,6 +22,12 @@ const {
 
 const router = express.Router();
 const adminOnly = [authMiddleware, roleMiddleware([ROLES.ADMIN, ROLES.SUPER_ADMIN])];
+router.get('/pricing/special-periods',adminOnly,require('../utils/asyncHandler')(async (_req,res)=>{
+  return require('../utils/apiResponse').success(res,await require('../helpers/container').get('specialPeriodSurchargeService').get());
+}));
+router.put('/pricing/special-periods',adminOnly,require('../utils/asyncHandler')(async (req,res)=>{
+  return require('../utils/apiResponse').success(res,await require('../helpers/container').get('specialPeriodSurchargeService').save(req.body,req.user.id));
+}));
 const RegionRepository = require('../repositories/pricingRegion.repository');
 const asyncHandler = require('../utils/asyncHandler');
 const { success } = require('../utils/apiResponse');

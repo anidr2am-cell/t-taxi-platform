@@ -1085,6 +1085,7 @@ class BookingService {
 
       const pricingInput = this.buildPricingInput(input);
       const pricing = await this.pricingService.calculate(pricingInput);
+      require('./specialPeriodSurcharge.service').assertSurchargeAcknowledged(pricing,input.expectedSpecialPeriodSurcharge);
 
       if (input.couponId != null) {
         if (this.couponService) {

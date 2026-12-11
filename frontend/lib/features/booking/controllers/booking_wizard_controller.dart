@@ -1114,6 +1114,7 @@ class BookingWizardController extends ChangeNotifier {
 
     return {
       'bookingMode': bookingMode,
+      'expectedSpecialPeriodSurcharge': _state.pricing?.chargeItems.where((i)=>i.chargeType=='SEASON_SURCHARGE').fold<num>(0,(s,i)=>s+i.amount) ?? 0,
       if (_state.serviceType == BookingServiceType.golfTransfer &&
           _state.golf != null)
         'golf': _state.golf,
@@ -1448,6 +1449,13 @@ class BookingWizardController extends ChangeNotifier {
       }
       return null;
     } catch (e) {
+      if(e is BookingApiException && e.errorCode=='SPECIAL_PERIOD_PRICE_CHANGED') {
+        _invalidateSubmitIdempotencyKey();
+        _pricingGeneration++;
+        _state=_state.copyWith(step:BookingWizardSteps.vehicle,clearPricing:true,errorMessage:'special_period_changed');
+        notifyListeners();
+        return null;
+      }
       final fieldError = _bookingValidationError(e);
       _analytics.trackBookingFailed(
         stepName: BookingAnalytics.stepNameFor(

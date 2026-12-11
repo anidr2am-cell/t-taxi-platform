@@ -97,6 +97,7 @@ const placeSchema = Joi.object({
 });
 
 const createBookingSchema = Joi.object({
+  expectedSpecialPeriodSurcharge: Joi.number().min(0).max(5000000).precision(2).optional(),
   golf: require('./golf.validator').optional(),
   locale: Joi.string().valid('ko', 'en', 'zh', 'ja', 'th', 'ru', 'zh-TW').optional(),
   bookingMode: Joi.string().valid('STANDARD', 'URGENT').default('STANDARD'),

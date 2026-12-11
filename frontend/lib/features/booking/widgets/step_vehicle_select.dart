@@ -1,3 +1,4 @@
+import 'special_period_note.dart';
 import 'pattaya_distance_note.dart';
 import 'package:flutter/material.dart';
 import '../../../l10n/app_localizations.dart';
@@ -386,6 +387,7 @@ class _PricingBreakdown extends StatelessWidget {
               value: CustomerBookingFormat.money(item.amount, pricing.currency),
             ),
           PattayaDistanceNote(pricing: pricing, l10n: l10n),
+              SpecialPeriodNote(pricing: pricing),
           Divider(height: compact ? 16 : 24),
           AppUi.summaryRow(
             label: l10n.t('total'),
