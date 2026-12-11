@@ -26,11 +26,17 @@ test('blog build emits crawlable pages and SEO metadata', () => {
   assert.match(html, /href="https:\/\/open\.kakao\.com\/o\/suG4krMi"/);
   assert.match(html, /property="og:image" content="https:\/\/trider\.taxi\/blog\/assets\/og-default\.png"/);
   assert.doesNotMatch(html, /flutter_bootstrap|serviceWorker/);
-  for (const slug of ['pattaya-one-day-golf', 'pattaya-solo-golf-join']) {
+  const koreanGolfSlugs = fs.readdirSync(path.join(root, 'blog', 'posts'))
+    .filter(file => file.endsWith('.md'))
+    .map(file => fs.readFileSync(path.join(root, 'blog', 'posts', file), 'utf8'))
+    .filter(post => /^lang: ko$/m.test(post) && /^category: golf$/m.test(post))
+    .map(post => post.match(/^slug:\s*(\S+)/m)[1]);
+  for (const slug of koreanGolfSlugs) {
     const golfHtml = fs.readFileSync(path.join(dist, slug, 'index.html'), 'utf8');
     const footer = golfHtml.match(/<aside class="cta">[\s\S]*?<\/aside>/)[0];
     assert.match(footer, /href="https:\/\/open\.kakao\.com\/o\/s1NCCSWi"/);
     assert.doesNotMatch(footer, /suG4krMi/);
+    assert.doesNotMatch(golfHtml, /band\.us|밴드|https:\/\/open\.kakao\.com\/o\/suG4krMi/);
   }
   const defaultOg = fs.readFileSync(path.join(root, 'blog', 'assets', 'og-default.png'));
   assert.equal(defaultOg.readUInt32BE(16), 1200);

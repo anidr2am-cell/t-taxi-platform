@@ -268,7 +268,7 @@ function build() {
       ? `<img class="cover" src="${escapeHtml(post.cover)}" alt="" loading="lazy" decoding="async" width="${Number(post.coverWidth)}" height="${Number(post.coverHeight)}">`
       : '';
     const bookingHref = post.bookingService ? `/booking?service=${post.bookingService}&lang=${bookingLanguage(post.lang)}` : `/booking?lang=${bookingLanguage(post.lang)}`;
-    const supportUrl = post.lang === 'ko' && ['pattaya-one-day-golf', 'pattaya-solo-golf-join'].includes(post.translationKey) ? 'https://open.kakao.com/o/s1NCCSWi' : ui.supportUrl;
+    const supportUrl = post.lang === 'ko' && post.category === 'golf' ? 'https://open.kakao.com/o/s1NCCSWi' : ui.supportUrl;
     // This Korean join guide leads with golf planning; the vehicle form stays available below.
     const isGolfConsultGuide = post.lang === 'ko' && post.slug === 'pattaya-solo-golf-join';
     const primaryCta = isGolfConsultGuide ? { href: supportUrl, label: '골프 조인·라운드 상담' } : undefined;

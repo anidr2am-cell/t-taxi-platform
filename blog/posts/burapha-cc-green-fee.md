@@ -7,7 +7,7 @@ category: golf
 bookingService: GOLF_TRANSFER
 translationKey: burapha-cc-green-fee
 date: 2026-10-06
-updated: 2026-10-30
+updated: 2026-12-11
 related:
   - pattaya-golf-price-match-guarantee
   - pattaya-golf-transfer-price
@@ -42,8 +42,8 @@ related:
 
 ## 골프 일정·조인·차량 이동을 한 번에 상담하세요
 
-버디골프(Buddy Golf)는 기존 TRounding의 새 이름이며 한국인 중심 파타야 골프 여행을 준비합니다. [WhatsApp 상담](https://wa.me/66815693445)으로 희망 날짜와 골프장, 인원, 숙소를 보내 주세요. 골프 일정·조인·차량 이동을 한 번에 상담해 드리며, 티타임과 동반자 가능 여부를 확인한 뒤 라운딩과 이동 일정을 함께 안내합니다.
+버디골프(Buddy Golf)는 기존 TRounding의 새 이름이며 한국인 중심 파타야 골프 여행을 준비합니다. [골프 카카오톡 상담](https://open.kakao.com/o/s1NCCSWi) 또는 [WhatsApp 상담](https://wa.me/66815693445)으로 희망 날짜와 골프장, 인원, 숙소를 보내 주세요. 골프 일정·조인·차량 이동을 한 번에 상담해 드리며, 티타임과 동반자 가능 여부를 확인한 뒤 라운딩과 이동 일정을 함께 안내합니다.
 
 ## 예약 전 마지막 확인
 
-날짜와 티타임, 포함 항목, 별도 비용, 숙소 픽업 위치를 확인하세요. [파타야 골프장 이동 안내](/blog/pattaya-golf-transfer-price)와 [골프 비용 비교 가이드](/blog/pattaya-golf-price-match-guarantee)를 함께 보면 준비할 내용을 정리하기 쉽습니다. [WhatsApp](https://wa.me/66815693445)으로 라운딩과 이동을 함께 상담하고, 이동 차량은 [TRider 예약 페이지](/booking?service=GOLF_TRANSFER&lang=ko)에서 24시간 예약할 수 있습니다.
+날짜와 티타임, 포함 항목, 별도 비용, 숙소 픽업 위치를 확인하세요. [파타야 골프장 이동 안내](/blog/pattaya-golf-transfer-price)와 [골프 비용 비교 가이드](/blog/pattaya-golf-price-match-guarantee)를 함께 보면 준비할 내용을 정리하기 쉽습니다. [골프 카카오톡](https://open.kakao.com/o/s1NCCSWi)이나 [WhatsApp](https://wa.me/66815693445)으로 라운딩과 이동을 함께 상담하고, 이동 차량은 [TRider 예약 페이지](/booking?service=GOLF_TRANSFER&lang=ko)에서 24시간 예약할 수 있습니다.
