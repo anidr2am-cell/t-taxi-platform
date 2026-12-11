@@ -6,7 +6,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../../config/app_config.dart';
 
 class AdminPricingApiException implements Exception {
-  const AdminPricingApiException(this.message, {this.fieldErrors});
+  const AdminPricingApiException(this.message, {this.fieldErrors, this.statusCode});
+  final int? statusCode;
 
   final String message;
   final Map<String, String>? fieldErrors;
@@ -46,6 +47,9 @@ class AdminPricingApiService {
 
     late http.Response response;
     switch (method) {
+      case 'PUT':
+        response = await http.put(uri, headers: headers, body: jsonEncode(body ?? {}));
+        break;
       case 'GET':
         response = await http.get(uri, headers: headers);
         break;
@@ -78,7 +82,7 @@ class AdminPricingApiService {
       final message = decoded is Map
           ? decoded['message'] as String? ?? 'Request failed'
           : 'Request failed';
-      throw AdminPricingApiException(message, fieldErrors: fieldErrors);
+      throw AdminPricingApiException(message, fieldErrors: fieldErrors, statusCode: response.statusCode);
     }
 
     if (decoded is Map && decoded.containsKey('data')) {
@@ -91,6 +95,7 @@ class AdminPricingApiService {
     final data = await _request('GET', '/admin/pricing/summary');
     return Map<String, dynamic>.from(data as Map);
   }
+
 
   Future<List<String>> listActiveVehicleTypeCodes() async {
     final data = await _request('GET', '/vehicles/types');
@@ -245,4 +250,10 @@ class AdminGolfPricingApiService extends AdminPricingApiService {
   Future<void> updateGolfPrice(int id, int price) async {
     await _request('PATCH', '/admin/golf/prices/$id', body: {'price': price});
   }
+}
+
+class AdminSpecialPeriodApiService extends AdminPricingApiService {
+ const AdminSpecialPeriodApiService();
+ Future<Map<String,dynamic>> getSpecialPeriods() async => Map<String,dynamic>.from(await _request('GET','/admin/pricing/special-periods') as Map);
+ Future<Map<String,dynamic>> saveSpecialPeriods(Map<String,dynamic> body) async => Map<String,dynamic>.from(await _request('PUT','/admin/pricing/special-periods',body:body) as Map);
 }

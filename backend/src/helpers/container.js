@@ -224,6 +224,8 @@ container.register(
     c.get("cityTransferDistanceBandRepository"),
   ),
 );
+container.register('specialPeriodSurchargeService',c=>new (require('../services/specialPeriodSurcharge.service').SpecialPeriodSurchargeService)(
+  new (require('../repositories/specialPeriodSurcharge.repository'))(),c.get('vehicleRepository')));
 container.register(
   "pricingService",
   (c) => {
@@ -247,6 +249,7 @@ container.register(
     }
     pricing.golfPricingService = new (require('../services/golfPricing.service'))(
       new (require('../repositories/golfPricing.repository'))(), new PricingRegionRepository(), pricing);
+    pricing.specialPeriodSurchargeService = c.get('specialPeriodSurchargeService');
     return pricing;
   },
 );

@@ -22,6 +22,26 @@ import 'package:http/testing.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
+  test('booking payload acknowledges the displayed surcharge',()async{
+    final api=_CapturingBookingApi()..pricingOverride=const PricingResult(currency:'THB',chargeItems:[ChargeLineItem(chargeType:'SEASON_SURCHARGE',description:'Special period',quantity:1,unitPrice:200,amount:200)],totalAmount:1200);
+    final controller=BookingWizardController(apiService:api,storage:_MemoryBookingStateStorage(),recentLocationsStorage:RecentLocationsStorage(guestRepository:_MemoryRecentLocationsRepository()));
+    await _fillSubmittableCityTransfer(controller);await controller.loadPricing();
+    expect(controller.buildCreatePayload()['expectedSpecialPeriodSurcharge'],200);controller.dispose();
+  });
+  test('changed special-period charge requires a new fare review without losing customer input', () async {
+    final controller=BookingWizardController(apiService:_FailingCreateBookingApi(BookingApiException('changed','SPECIAL_PERIOD_PRICE_CHANGED')),
+      storage:_MemoryBookingStateStorage(),recentLocationsStorage:RecentLocationsStorage(guestRepository:_MemoryRecentLocationsRepository()));
+    await _fillSubmittableCityTransfer(controller);
+    final before=controller.state;
+    expect(controller.buildCreatePayload()['expectedSpecialPeriodSurcharge'],0);
+    expect(await controller.submitBooking(),isNull);
+    expect(controller.state.step,BookingWizardSteps.vehicle);
+    expect(controller.state.pricing,isNull);
+    expect(controller.state.errorMessage,'special_period_changed');
+    expect(controller.state.origin,before.origin);expect(controller.state.destination,before.destination);
+    expect(controller.state.customerName,before.customerName);expect(controller.state.customerPhone,before.customerPhone);
+    controller.dispose();
+  });
   for (final route in [
     ('BKK', 'DMK', 'Don Mueang International Airport (DMK)'),
     ('DMK', 'BKK', 'Suvarnabhumi Airport (BKK)'),
@@ -1742,6 +1762,7 @@ Future<void> _fillSubmittableCityTransfer(
 }
 
 class _CapturingBookingApi implements BookingApiService {
+  PricingResult? pricingOverride;
   Map<String, dynamic>? lastPricingRequest;
 
   @override
@@ -1823,7 +1844,7 @@ class _CapturingBookingApi implements BookingApiService {
     if (destinationLat != null) request['destinationLat'] = destinationLat;
     if (destinationLng != null) request['destinationLng'] = destinationLng;
     lastPricingRequest = request;
-    return const PricingResult(
+    return pricingOverride ?? const PricingResult(
       currency: 'THB',
       chargeItems: [],
       totalAmount: 0,

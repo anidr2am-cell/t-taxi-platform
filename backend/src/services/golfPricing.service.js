@@ -36,6 +36,7 @@ class GolfPricingService {
     const result=await this.pricing.appendPolicyChargeItems({
       chargeItems:[{chargeType:'VEHICLE_BASE',description:`GOLF ${course.code} ${golf.tripType} ${holes}`,quantity,unitPrice,amount:baseAmount,referenceType:'GOLF_GROUP_PRICE',referenceId:price.id}],
       baseAmount,options:input.options??{},serviceTypeCode:'GOLF_TRANSFER',scheduledPickupAt:input.scheduledPickupAt,customerFacing:true,
+      vehicleTypeCode:vehicle.code,vehicleCount:quantity,
     });
     return {...this.pricing.formatCalculateResponse({...result,currency:'THB'}),pricingMode:'GOLF_FIXED',
       golf:{courseId:course.id,courseName:course.name,tripType:golf.tripType,holes:golf.tripType==='ROUND_TRIP'?holes:null,roundTripIncludesWaiting:golf.tripType==='ROUND_TRIP'}};

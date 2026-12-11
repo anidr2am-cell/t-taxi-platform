@@ -3,6 +3,7 @@ import 'admin_customer_edit_qa.dart';
 import 'pattaya_distance_qa.dart';
 import 'admin_calendar_qa.dart';
 import 'picket_staff_qa.dart';
+import 'special_period_qa.dart';
 import 'admin_flight_departure_save_qa.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -51,7 +52,9 @@ class AdminManualQaApp extends StatelessWidget {
         GlobalWidgetsLocalizations.delegate,
         GlobalCupertinoLocalizations.delegate,
       ],
-      home: Uri.base.queryParameters['view'] == 'picket'
+      home: Uri.base.queryParameters['view'] == 'surcharge'
+          ? const SpecialPeriodQa()
+          : Uri.base.queryParameters['view'] == 'picket'
           ? const PicketStaffQa()
           : Uri.base.queryParameters['view'] == 'flight-save'
           ? const AdminFlightDepartureSaveQa()

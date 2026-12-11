@@ -16,6 +16,7 @@ import '../../features/admin_driver_application/pages/admin_driver_application_l
 import '../../features/admin_driver_vehicle/pages/admin_driver_vehicle_list_page.dart';
 import '../../features/driver_location/pages/admin_driver_monitor_page.dart';
 import '../../features/admin_pricing/pages/admin_pricing_manager_page.dart';
+import '../../features/admin_pricing/pages/admin_special_period_page.dart';
 import '../../features/admin_coupon/pages/admin_coupon_issue_page.dart';
 import '../../features/admin_home_banner/pages/admin_home_banner_page.dart';
 import '../../features/admin_dispatch/pages/admin_manual_booking_create_page.dart';
@@ -56,12 +57,13 @@ class _AdminScreenState extends State<AdminScreen> {
     15,
     16,
     17,
+    18,
   };
 
   @override
   void initState() {
     super.initState();
-    _selectedIndex = widget.initialTab.clamp(0, 17);
+    _selectedIndex = widget.initialTab.clamp(0, 18);
   }
 
   @override
@@ -104,6 +106,7 @@ class _AdminScreenState extends State<AdminScreen> {
       l10n.t('admin_home_banner_menu'),
       l10n.t('admin_manual_booking_menu'),
       l10n.t('admin_statistics'),
+      l10n.t('special_period_menu'),
     ];
 
     final icons = [
@@ -125,6 +128,7 @@ class _AdminScreenState extends State<AdminScreen> {
       Icons.view_carousel_outlined,
       Icons.call_outlined,
       Icons.bar_chart_outlined,
+      Icons.date_range_outlined,
     ];
 
     final selectedIcons = [
@@ -146,6 +150,7 @@ class _AdminScreenState extends State<AdminScreen> {
       Icons.view_carousel,
       Icons.call,
       Icons.bar_chart,
+      Icons.date_range,
     ];
 
     void selectIndex(int index) {
@@ -333,6 +338,8 @@ class _AdminScreenState extends State<AdminScreen> {
         return const AdminAuthGate(child: AdminManualBookingCreatePage());
       case 17:
         return const AdminAuthGate(child: AdminStatisticsPage());
+      case 18:
+        return const AdminAuthGate(child: AdminSpecialPeriodPage());
       default:
         return const SizedBox.shrink();
     }
