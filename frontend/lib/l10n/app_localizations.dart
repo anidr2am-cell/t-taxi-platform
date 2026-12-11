@@ -366,7 +366,7 @@ class AppLocalizations {
       'admin_manual_booking_vehicle_type': 'Vehicle class',
       'admin_manual_booking_passengers': 'Passengers',
       'admin_manual_booking_name_sign_hint':
-          'Adds 100 THB to the customer total. The driver pays that 100 THB to airport picket staff.',
+          'Adds 100 THB to the customer total. The administrator instructs and pays airport picket staff; the driver does not advance this fee.',
       'admin_manual_booking_payout_amount': 'Driver payout amount (THB)',
       'admin_manual_booking_customer_charge_amount':
           'Customer payment amount (THB)',
@@ -2672,7 +2672,7 @@ class AppLocalizations {
       'admin_manual_booking_vehicle_type': '차량 등급',
       'admin_manual_booking_passengers': '탑승 인원',
       'admin_manual_booking_name_sign_hint':
-          '고객 결제액에 100바트가 추가되며, 기사가 공항 피켓 직원에게 100바트를 선지급합니다.',
+          '고객 결제액에 100바트가 추가됩니다. 관리자가 피켓 직원에게 직접 지시·지급하며 기사 선납은 없습니다.',
       'admin_manual_booking_payout_amount': '기사 지급 금액 (THB)',
       'admin_manual_booking_customer_charge_amount': '고객 결제 금액 (THB)',
       'admin_manual_booking_customer_charge_hint':
@@ -4303,7 +4303,7 @@ class AppLocalizations {
       'admin_dispatch_driver_pickup_conflict': '接客时间与该司机其他已分配订单冲突',
       'admin_manual_booking_vehicle_type': '车型等级',
       'admin_manual_booking_passengers': '乘客人数',
-      'admin_manual_booking_name_sign_hint': '客户总额增加100泰铢，司机需向机场举牌人员先支付100泰铢。',
+      'admin_manual_booking_name_sign_hint': '客户总额增加100泰铢。管理员直接安排并支付举牌人员，司机无需垫付。',
       'admin_manual_booking_payout_amount': '司机支付金额 (THB)',
       'admin_manual_booking_customer_charge_amount': '客户支付金额 (THB)',
       'admin_manual_booking_customer_charge_hint':
@@ -5473,7 +5473,7 @@ class AppLocalizations {
       'admin_manual_booking_vehicle_type': '車両クラス',
       'admin_manual_booking_passengers': '乗客人数',
       'admin_manual_booking_name_sign_hint':
-          '顧客支払額に100バーツを加算し、ドライバーが空港の係員へ100バーツを立替払いします。',
+          '顧客支払額に100バーツを加算します。管理者が係員に直接指示・支払いを行い、ドライバーの立替払いは不要です。',
       'admin_manual_booking_payout_amount': 'ドライバー支払額 (THB)',
       'admin_manual_booking_customer_charge_amount': '顧客支払額 (THB)',
       'admin_manual_booking_customer_charge_hint':
@@ -6724,7 +6724,7 @@ class AppLocalizations {
       'admin_manual_booking_vehicle_type': 'ประเภทรถ',
       'admin_manual_booking_passengers': 'จำนวนผู้โดยสาร',
       'admin_manual_booking_name_sign_hint':
-          'เพิ่มยอดลูกค้า 100 บาท และคนขับสำรองจ่าย 100 บาทให้เจ้าหน้าที่ป้ายที่สนามบิน',
+          'เพิ่มยอดลูกค้า 100 บาท ผู้ดูแลสั่งงานและจ่ายให้เจ้าหน้าที่ถือป้ายโดยตรง คนขับไม่ต้องสำรองจ่าย',
       'admin_manual_booking_payout_amount': 'ยอดจ่ายคนขับ (THB)',
       'admin_manual_booking_customer_charge_amount': 'ยอดที่ลูกค้าจ่าย (THB)',
       'admin_manual_booking_customer_charge_hint':
