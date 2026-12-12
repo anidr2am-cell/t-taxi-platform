@@ -43,6 +43,7 @@ test('open call exposes existing remittance without changing or double-charging 
   for (const [overrides, expected] of [
     [{ commission_amount: 100, name_sign_amount: 0 }, 100],
     [{ commission_amount: 200, name_sign_amount: 100 }, 300],
+    [{ commission_amount: 200, name_sign_amount: 100, payment_method: 'CARD', payment_status: 'UNPAID', metadata: { driverCollectionDecision: { choice: 'CUSTOMER_DIRECT', amount: 2500, currency: 'THB' } } }, 300],
     [{ booking_source: 'ADMIN_MANUAL', commission_amount: 300, name_sign_amount: 100 }, 300],
     [{ commission_amount: 0, commission_exempt: 1, name_sign_amount: 100 }, 0],
     [{ commission_amount: null }, null],
