@@ -58,6 +58,43 @@ test('open call exposes existing remittance without changing or double-charging 
   }
 });
 
+test('missing customer open-call fee uses trip policy for display only', () => {
+  const { service, calls } = createHarness();
+  for (const [overrides, expected] of [
+    [{}, 200],
+    [{ commission_amount: undefined }, 200],
+    [{ commission_amount: ' ' }, 200],
+    [{ name_sign_amount: 100 }, 300],
+    [{ commission_exempt: 1, name_sign_amount: 100 }, 0],
+    [{ commission_amount: 100 }, 100],
+    [{ commission_amount: 0, name_sign_amount: 100 }, 0],
+    [{ commission_amount: 200, name_sign_amount: 100 }, 300],
+    [{ payment_method: 'CARD', name_sign_amount: 100, payment_status: 'UNPAID', metadata: { driverCollectionDecision: { choice: 'CUSTOMER_DIRECT', amount: 2500, currency: 'THB' } } }, 300],
+    [{ booking_source: 'ADMIN_MANUAL' }, null],
+    [{ booking_source: null }, null],
+    [{ status: BOOKING_STATUS.COMPLETED }, null],
+    [{ commission_status: 'PAID' }, null],
+    [{ commission_status: 'WAIVED' }, null],
+    [{ currency: 'USD' }, null],
+    [{ commission_amount: -1 }, null],
+    [{ commission_amount: 'invalid' }, null],
+  ]) {
+    const row = Object.freeze(openCallRow({ booking_source: 'CUSTOMER', commission_amount: null,
+      commission_status: 'NOT_DUE_YET', name_sign_amount: 0, ...overrides }));
+    const before = JSON.stringify(row), result = service.mapOpenCall(row);
+    assert.equal(result.administratorRemittanceAmount, expected, JSON.stringify(overrides));
+    assert.equal(JSON.stringify(row), before);
+    assert.equal(result.companyCommissionAmount, new DriverJobService(null).paymentSummary(row).companyCommissionAmount);
+    assert.equal(result.amount, 2500);
+    assert.equal(result.customerPhone, undefined);
+    assert.equal(result.customerEmail, undefined);
+  }
+  assert.equal(calls.assignments.length, 0);
+  assert.equal(calls.statusUpdates.length, 0);
+  assert.equal(calls.activityLogs.length, 0);
+  assert.equal(calls.notifications.length, 0);
+});
+
 function openCallRow(overrides = {}) {
   return {
     booking_number: 'TX202607130001',
