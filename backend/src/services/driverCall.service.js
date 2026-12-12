@@ -20,6 +20,7 @@ const {
 } = require("../policies/driverAssignmentRelease.policy");
 const { isVehicleCompatibleWithBooking } = require("../utils/vehicleMatchTier");
 const { picketRemittance } = require("../utils/picketRemittance");
+const { commissionAmountAtTripEnd } = require("../policies/tripCommission.policy");
 const {
   assertBookingDispatchEligible,
 } = require("../policies/bookingDispatchEligibility.policy");
@@ -92,6 +93,19 @@ class DriverCallService {
       }));
   }
 
+  openCallRemittanceAmount(row) {
+    const missing = row.commission_amount == null
+      || (typeof row.commission_amount === 'string' && row.commission_amount.trim() === '');
+    if (!missing || row.booking_source !== 'CUSTOMER' || row.status !== BOOKING_STATUS.OPEN
+      || row.currency !== 'THB' || ['PAID', 'WAIVED'].includes(row.commission_status)) {
+      return picketRemittance(row).amount;
+    }
+    // Display only: share the existing trip-end rule on a detached row. Never
+    // initialize commission fields or reconcile settlements while listing calls.
+    const commission = commissionAmountAtTripEnd(row, Number(row.commission_exempt) === 1);
+    return picketRemittance({ ...row, commission_amount: commission }).amount;
+  }
+
   mapOpenCall(row, driverVehicles = []) {
     const paymentSummary = this.driverJobService.paymentSummary
       ? this.driverJobService.paymentSummary(row)
@@ -154,7 +168,7 @@ class DriverCallService {
       currency: row.currency,
       ...paymentSummary,
       // Display the existing settlement projection; never recalculate in UI.
-      administratorRemittanceAmount: picketRemittance(row).amount,
+      administratorRemittanceAmount: this.openCallRemittanceAmount(row),
       luggage: {
         carriers20Inch: Number(row.carriers_20_inch || 0),
         carriers24InchPlus: Number(row.carriers_24_inch_plus || 0),
