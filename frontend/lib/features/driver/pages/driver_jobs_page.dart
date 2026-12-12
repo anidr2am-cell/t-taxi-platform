@@ -14,8 +14,8 @@ import '../models/driver_status.dart';
 import '../services/driver_api_service.dart';
 import '../services/driver_call_socket_bridge.dart';
 import '../services/driver_urgent_negotiation_controller.dart';
-import '../utils/driver_money_format.dart';
 import '../widgets/driver_trip_confirm_dialog.dart';
+import '../widgets/driver_open_call_summary.dart';
 import '../widgets/driver_urgent_eta_dialog.dart';
 import '../widgets/driver_urgent_negotiation_banner.dart';
 import '../widgets/driver_workflow_widgets.dart';
@@ -59,8 +59,7 @@ class _DriverJobsPageState extends State<DriverJobsPage>
         _handleUrgentSocketEvent) {
       DriverCallSocketBridge.instance.onUrgentEvent = null;
     }
-    if (DriverCallSocketBridge.instance.onCallEvent ==
-        _handleCallSocketEvent) {
+    if (DriverCallSocketBridge.instance.onCallEvent == _handleCallSocketEvent) {
       DriverCallSocketBridge.instance.onCallEvent = null;
     }
     _tabController.dispose();
@@ -119,18 +118,12 @@ class _DriverJobsPageState extends State<DriverJobsPage>
         .toList(growable: false);
   }
 
-  void _handleCallSocketEvent(
-    String event,
-    Map<String, dynamic> payload,
-  ) {
+  void _handleCallSocketEvent(String event, Map<String, dynamic> payload) {
     if (!mounted) return;
     _refresh();
   }
 
-  void _handleUrgentSocketEvent(
-    String event,
-    Map<String, dynamic> payload,
-  ) {
+  void _handleUrgentSocketEvent(String event, Map<String, dynamic> payload) {
     final bookingNumber = payload['bookingNumber']?.toString();
     if (bookingNumber == null || bookingNumber.isEmpty) return;
 
@@ -209,8 +202,7 @@ class _DriverJobsPageState extends State<DriverJobsPage>
     } catch (err) {
       if (!mounted) return;
       final alreadyLocked =
-          err is DriverApiException &&
-          err.errorCode == 'URGENT_ALREADY_LOCKED';
+          err is DriverApiException && err.errorCode == 'URGENT_ALREADY_LOCKED';
       if (alreadyLocked) {
         setState(() => _hiddenUrgentCalls.add(call.bookingNumber));
       } else {
@@ -261,9 +253,7 @@ class _DriverJobsPageState extends State<DriverJobsPage>
   void _openTripHistory() {
     Navigator.push(
       context,
-      MaterialPageRoute(
-        builder: (_) => DriverTripHistoryPage(api: _api),
-      ),
+      MaterialPageRoute(builder: (_) => DriverTripHistoryPage(api: _api)),
     );
   }
 
@@ -350,9 +340,9 @@ class _DriverJobsPageState extends State<DriverJobsPage>
         driverVehicleId: driverVehicleId,
       );
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(l10n.t('driver_claim_success'))),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(l10n.t('driver_claim_success'))));
       _openDetail(booking);
     } catch (err) {
       if (!mounted) return;
@@ -421,10 +411,9 @@ class _DriverJobsPageState extends State<DriverJobsPage>
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   Padding(
-                    padding: AppUi.pagePadding(context).copyWith(
-                      top: AppTokens.spaceSm,
-                      bottom: 0,
-                    ),
+                    padding: AppUi.pagePadding(
+                      context,
+                    ).copyWith(top: AppTokens.spaceSm, bottom: 0),
                     child: FutureBuilder<DriverStatus>(
                       future: _statusFuture,
                       builder: (context, statusSnapshot) {
@@ -432,7 +421,10 @@ class _DriverJobsPageState extends State<DriverJobsPage>
                             driverIsAuthError(statusSnapshot.error!)) {
                           WidgetsBinding.instance.addPostFrameCallback((_) {
                             if (context.mounted) {
-                              driverHandleApiError(context, statusSnapshot.error!);
+                              driverHandleApiError(
+                                context,
+                                statusSnapshot.error!,
+                              );
                             }
                           });
                         }
@@ -522,9 +514,8 @@ class _JobsPageData {
   List<DriverOpenCall> get urgentCalls =>
       openCalls.where((call) => call.isUrgentRequest).toList(growable: false);
 
-  List<DriverOpenCall> get regularCalls => openCalls
-      .where((call) => !call.isUrgentRequest)
-      .toList(growable: false);
+  List<DriverOpenCall> get regularCalls =>
+      openCalls.where((call) => !call.isUrgentRequest).toList(growable: false);
 }
 
 class _UrgentCallMeta {
@@ -563,16 +554,14 @@ class _OpenCallsTab extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final settlementBlocked =
-        data.openCallBlockedReason == 'UNPAID_SETTLEMENT';
+    final settlementBlocked = data.openCallBlockedReason == 'UNPAID_SETTLEMENT';
 
     return RefreshIndicator(
       onRefresh: () async => onRefresh(),
       child: ListView(
-        padding: AppUi.pagePadding(context).copyWith(
-          top: AppTokens.spaceMd,
-          bottom: AppTokens.spaceLg,
-        ),
+        padding: AppUi.pagePadding(
+          context,
+        ).copyWith(top: AppTokens.spaceMd, bottom: AppTokens.spaceLg),
         children: [
           if (settlementBlocked) ...[
             DriverSettlementBlockBanner(
@@ -586,10 +575,12 @@ class _OpenCallsTab extends StatelessWidget {
             builder: (context, statusSnapshot) {
               final online = statusSnapshot.data?.online ?? false;
               final hasActiveJob = statusSnapshot.data?.hasActiveJob ?? false;
-              final urgentCalls =
-                  settlementBlocked ? const <DriverOpenCall>[] : data.urgentCalls;
-              final regularCalls =
-                  settlementBlocked ? const <DriverOpenCall>[] : data.regularCalls;
+              final urgentCalls = settlementBlocked
+                  ? const <DriverOpenCall>[]
+                  : data.urgentCalls;
+              final regularCalls = settlementBlocked
+                  ? const <DriverOpenCall>[]
+                  : data.regularCalls;
               return Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
@@ -610,12 +601,11 @@ class _OpenCallsTab extends StatelessWidget {
                     onClaim: onClaim,
                     showOnlineRequired: !online,
                     showEmptyState:
-                        online &&
-                        urgentCalls.isEmpty &&
-                        regularCalls.isEmpty,
+                        online && urgentCalls.isEmpty && regularCalls.isEmpty,
                     emptyMessage: l10n.t('driver_open_calls_empty'),
-                    onlineRequiredMessage:
-                        l10n.t('driver_open_calls_online_required'),
+                    onlineRequiredMessage: l10n.t(
+                      'driver_open_calls_online_required',
+                    ),
                   ),
                 ],
               );
@@ -639,20 +629,6 @@ class _UrgentCallsSection extends StatelessWidget {
   final bool online;
   final Set<String> lockingCalls;
   final ValueChanged<DriverOpenCall> onLock;
-
-  String _luggageSummary(DriverOpenCall call) {
-    final luggage = call.luggage ?? {};
-    final parts = <String>[];
-    final c20 = luggage['carriers20Inch'] as num? ?? 0;
-    final c24 = luggage['carriers24InchPlus'] as num? ?? 0;
-    final golf = luggage['golfBags'] as num? ?? 0;
-    final special = luggage['specialItems']?.toString().trim();
-    if (c20 > 0) parts.add('20": ${c20.toInt()}');
-    if (c24 > 0) parts.add('24"+: ${c24.toInt()}');
-    if (golf > 0) parts.add('Golf: ${golf.toInt()}');
-    if (special != null && special.isNotEmpty) parts.add(special);
-    return parts.join(' · ');
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -683,15 +659,6 @@ class _UrgentCallsSection extends StatelessWidget {
           ),
           ...calls.map((call) {
             final locking = lockingCalls.contains(call.bookingNumber);
-            final customerTotal = call.customerPaymentAmount != null
-                ? DriverMoneyFormat.money(
-                    call.customerPaymentAmount!,
-                    call.customerPaymentCurrency ?? call.currency,
-                  )
-                : call.amount > 0
-                ? DriverMoneyFormat.money(call.amount, call.currency)
-                : null;
-            final luggage = _luggageSummary(call);
             final minEta = call.minRequiredEtaMinutes;
             return Padding(
               padding: const EdgeInsets.only(top: AppTokens.spaceSm),
@@ -707,62 +674,25 @@ class _UrgentCallsSection extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Row(
-                      children: [
-                        Expanded(
-                          child: Text(
-                            '${call.pickupDate} ${call.pickupTime}',
-                            style: const TextStyle(fontWeight: FontWeight.w800),
-                          ),
-                        ),
-                        AppUi.statusBadge(
-                          l10n.t('driver_urgent_badge'),
-                          tone: AppStatusTone.warning,
-                        ),
-                      ],
+                    AppUi.statusBadge(
+                      l10n.t('driver_urgent_badge'),
+                      tone: AppStatusTone.warning,
                     ),
-                    if (call.isAdminManualCall) ...[
-                      const SizedBox(height: AppTokens.spaceSm),
+                    const SizedBox(height: 12),
+                    DriverOpenCallSummary(call: call),
+                    if (call.isAdminManualCall)
                       DriverAdminManualCallNotice(
-                        isAdminManualCall: call.isAdminManualCall,
+                        isAdminManualCall: true,
                         requiresBankAccountConfirmation:
                             call.requiresBankAccountConfirmation,
                       ),
-                    ],
-                    const SizedBox(height: 6),
-                    _driverJobsRouteLocations(
-                      l10n,
-                      call.pickupLocation ??
-                          DriverBookingLocation(address: call.origin),
-                      call.destinationLocation ??
-                          DriverBookingLocation(address: call.destination),
-                    ),
-                    const SizedBox(height: 6),
-                    Text(
-                      '${call.serviceTypeName} · ${call.vehicleTypeName} · '
-                      '${call.passengerCount} ${l10n.t('driver_passengers')}',
-                      style: const TextStyle(color: AppTokens.textSecondary),
-                    ),
-                    if (minEta != null) ...[
-                      const SizedBox(height: 6),
+                    if (minEta != null)
                       Text(
                         l10n
                             .t('driver_urgent_min_eta_hint')
                             .replaceAll('{minutes}', '$minEta'),
                         style: const TextStyle(color: AppTokens.warning),
                       ),
-                    ],
-                    if (customerTotal != null) ...[
-                      const SizedBox(height: 8),
-                      ..._openCallPaymentSummaryRows(l10n, call, customerTotal),
-                    ],
-                    if (luggage.isNotEmpty) ...[
-                      const SizedBox(height: 4),
-                      Text(
-                        luggage,
-                        style: const TextStyle(color: AppTokens.textMuted),
-                      ),
-                    ],
                     const SizedBox(height: AppTokens.spaceMd),
                     SizedBox(
                       width: double.infinity,
@@ -820,20 +750,6 @@ class _OpenCallsSection extends StatelessWidget {
   final String emptyMessage;
   final String onlineRequiredMessage;
 
-  String _luggageSummary(DriverOpenCall call) {
-    final luggage = call.luggage ?? {};
-    final parts = <String>[];
-    final c20 = luggage['carriers20Inch'] as num? ?? 0;
-    final c24 = luggage['carriers24InchPlus'] as num? ?? 0;
-    final golf = luggage['golfBags'] as num? ?? 0;
-    final special = luggage['specialItems']?.toString().trim();
-    if (c20 > 0) parts.add('20": ${c20.toInt()}');
-    if (c24 > 0) parts.add('24"+: ${c24.toInt()}');
-    if (golf > 0) parts.add('Golf: ${golf.toInt()}');
-    if (special != null && special.isNotEmpty) parts.add(special);
-    return parts.join(' · ');
-  }
-
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
@@ -871,15 +787,6 @@ class _OpenCallsSection extends StatelessWidget {
           else
             ...calls.map((call) {
               final claiming = claimingCalls.contains(call.bookingNumber);
-              final customerTotal = call.customerPaymentAmount != null
-                  ? DriverMoneyFormat.money(
-                      call.customerPaymentAmount!,
-                      call.customerPaymentCurrency ?? call.currency,
-                    )
-                  : call.amount > 0
-                  ? DriverMoneyFormat.money(call.amount, call.currency)
-                  : null;
-              final luggage = _luggageSummary(call);
               return Padding(
                 padding: const EdgeInsets.only(top: AppTokens.spaceSm),
                 child: Container(
@@ -894,43 +801,13 @@ class _OpenCallsSection extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
-                        '${call.pickupDate} ${call.pickupTime}',
-                        style: const TextStyle(fontWeight: FontWeight.w800),
-                      ),
-                      if (call.isAdminManualCall) ...[
-                        const SizedBox(height: AppTokens.spaceSm),
+                      DriverOpenCallSummary(call: call),
+                      if (call.isAdminManualCall)
                         DriverAdminManualCallNotice(
-                          isAdminManualCall: call.isAdminManualCall,
+                          isAdminManualCall: true,
                           requiresBankAccountConfirmation:
                               call.requiresBankAccountConfirmation,
                         ),
-                      ],
-                      const SizedBox(height: 6),
-                      _driverJobsRouteLocations(
-                        l10n,
-                        call.pickupLocation ??
-                            DriverBookingLocation(address: call.origin),
-                        call.destinationLocation ??
-                            DriverBookingLocation(address: call.destination),
-                      ),
-                      const SizedBox(height: 6),
-                      Text(
-                        '${call.serviceTypeName} · ${call.vehicleTypeName} · '
-                        '${call.passengerCount} ${l10n.t('driver_passengers')}',
-                        style: const TextStyle(color: AppTokens.textSecondary),
-                      ),
-                      if (customerTotal != null) ...[
-                        const SizedBox(height: 8),
-                        ..._openCallPaymentSummaryRows(l10n, call, customerTotal),
-                      ],
-                      if (luggage.isNotEmpty) ...[
-                        const SizedBox(height: 4),
-                        Text(
-                          luggage,
-                          style: const TextStyle(color: AppTokens.textMuted),
-                        ),
-                      ],
                       const SizedBox(height: AppTokens.spaceMd),
                       SizedBox(
                         width: double.infinity,
@@ -1005,16 +882,13 @@ class _MyJobsTab extends StatelessWidget {
     return RefreshIndicator(
       onRefresh: () async => onRefresh(),
       child: ListView(
-        padding: AppUi.pagePadding(context).copyWith(
-          top: AppTokens.spaceMd,
-          bottom: AppTokens.spaceLg,
-        ),
+        padding: AppUi.pagePadding(
+          context,
+        ).copyWith(top: AppTokens.spaceMd, bottom: AppTokens.spaceLg),
         children: [
           AppUi.sectionHeader(
             context,
-            title: l10n
-                .t('driver_jobs_today_date')
-                .replaceAll('{date}', date),
+            title: l10n.t('driver_jobs_today_date').replaceAll('{date}', date),
           ),
           ..._buildGroup(
             context,
@@ -1079,10 +953,9 @@ class _PastJobsTab extends StatelessWidget {
     return RefreshIndicator(
       onRefresh: () async => onRefresh(),
       child: ListView(
-        padding: AppUi.pagePadding(context).copyWith(
-          top: AppTokens.spaceMd,
-          bottom: AppTokens.spaceLg,
-        ),
+        padding: AppUi.pagePadding(
+          context,
+        ).copyWith(top: AppTokens.spaceMd, bottom: AppTokens.spaceLg),
         children: [
           SizedBox(
             width: double.infinity,
@@ -1321,101 +1194,6 @@ String? _driverLocationAddressOnly(DriverBookingLocation location) {
   final address = location.address?.trim();
   if (address != null && address.isNotEmpty) return address;
   return null;
-}
-
-/// Fixed platform commission for the current pricing tier.
-/// Replace with an API field when pricing tiers diversify.
-const _openCallCommissionAmount = 200.0;
-
-/// Fixed picket (name sign) surcharge when requested.
-const _openCallPicketAmount = 100.0;
-
-double? _openCallCustomerPaymentAmount(DriverOpenCall call) {
-  if (call.customerPaymentAmount != null) {
-    return call.customerPaymentAmount;
-  }
-  if (call.amount > 0) {
-    return call.amount;
-  }
-  return null;
-}
-
-double _openCallPicketCost(DriverOpenCall call) {
-  return call.nameSignRequested ? _openCallPicketAmount : 0;
-}
-
-double _openCallCommissionForCall(DriverOpenCall call) {
-  if (call.isAdminManualCall) {
-    return call.companyCommissionAmount ?? 0;
-  }
-  return _openCallCommissionAmount;
-}
-
-double _openCallDriverIncome(
-  DriverOpenCall call,
-  double customerTotal,
-  double picketCost,
-) {
-  return call.driverExpectedIncomeAmount ??
-      (customerTotal - _openCallCommissionForCall(call) - picketCost);
-}
-
-List<Widget> _openCallPaymentSummaryRows(
-  AppLocalizations l10n,
-  DriverOpenCall call,
-  String customerTotalFormatted,
-) {
-  final customerTotal = _openCallCustomerPaymentAmount(call);
-  if (customerTotal == null) {
-    return const [];
-  }
-
-  final currency = call.customerPaymentCurrency ?? call.currency;
-  final picketCost = _openCallPicketCost(call);
-  final driverIncome = _openCallDriverIncome(
-    call,
-    customerTotal,
-    picketCost,
-  );
-
-  return [
-    AppUi.summaryRow(
-      label: l10n.t('driver_customer_total_amount'),
-      value: customerTotalFormatted,
-      emphasize: true,
-    ),
-    AppUi.summaryRow(
-      label: l10n.t('driver_company_commission'),
-      value: DriverMoneyFormat.money(
-        _openCallCommissionForCall(call),
-        currency,
-      ),
-    ),
-    AppUi.summaryRow(
-      label: l10n.t('driver_name_sign_advance'),
-      value: DriverMoneyFormat.money(picketCost, currency),
-    ),
-    AppUi.summaryRow(
-      label: l10n.t('driver_expected_income'),
-      value: DriverMoneyFormat.money(driverIncome, currency),
-      emphasize: true,
-    ),
-  ];
-}
-
-Widget _driverJobsRouteLocations(
-  AppLocalizations l10n,
-  DriverBookingLocation origin,
-  DriverBookingLocation destination,
-) {
-  return Column(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    children: [
-      _driverJobsLocationLine(l10n.t('origin'), origin),
-      const SizedBox(height: 4),
-      _driverJobsLocationLine(l10n.t('destination'), destination),
-    ],
-  );
 }
 
 Widget _driverJobsLocationBlock(
