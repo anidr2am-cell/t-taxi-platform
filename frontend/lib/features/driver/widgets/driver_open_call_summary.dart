@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../theme/app_tokens.dart';
 import '../driver_today_trip_formatters.dart';
+import '../driver_trip_contact.dart';
 import '../models/driver_booking.dart';
 import '../utils/driver_money_format.dart';
 
@@ -30,10 +31,7 @@ class DriverOpenCallSummary extends StatelessWidget {
         _field(
           Icons.trip_origin,
           'จุดรับ / 출발 장소',
-          formatDriverRoutePlaceLabel(
-            call.pickupLocation,
-            fallbackAddress: call.origin,
-          ),
+          _place(call.pickupLocation, fallbackAddress: call.origin),
         ),
         _field(
           Icons.people_outline,
@@ -48,10 +46,7 @@ class DriverOpenCallSummary extends StatelessWidget {
         _field(
           Icons.location_on_outlined,
           'จุดส่ง / 도착 장소',
-          formatDriverRoutePlaceLabel(
-            call.destinationLocation,
-            fallbackAddress: call.destination,
-          ),
+          _place(call.destinationLocation, fallbackAddress: call.destination),
         ),
         const Divider(height: 24),
         _field(
@@ -88,6 +83,19 @@ class DriverOpenCallSummary extends StatelessWidget {
       if (small + large > 0) '20″ $small · 24″+ $large',
       if (special != null && special.isNotEmpty) special,
     ].join('\n');
+  }
+
+  String _place(
+    DriverBookingLocation? location, {
+    required String fallbackAddress,
+  }) {
+    final value = location ?? DriverBookingLocation(address: fallbackAddress);
+    if ((value.nameTh?.trim().isEmpty ?? true) &&
+        (value.name?.trim().isEmpty ?? true)) {
+      final airport = DriverTripContact.resolveKnownAirport(value);
+      if (airport != null) return airport.displayName;
+    }
+    return formatDriverRoutePlaceLabel(value, fallbackAddress: fallbackAddress);
   }
 
   Widget _field(
