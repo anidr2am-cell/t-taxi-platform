@@ -385,6 +385,7 @@ class DriverOpenCall {
     this.customerPaymentMethod,
     this.companyCommissionAmount,
     this.companyCommissionCurrency,
+    this.administratorRemittanceAmount,
     this.nameSignAmount,
     this.driverExpectedIncomeAmount,
     this.driverExpectedIncomeCurrency,
@@ -416,6 +417,7 @@ class DriverOpenCall {
   final String? customerPaymentMethod;
   final double? companyCommissionAmount;
   final String? companyCommissionCurrency;
+  final double? administratorRemittanceAmount;
   final double? nameSignAmount;
   final double? driverExpectedIncomeAmount;
   final String? driverExpectedIncomeCurrency;
@@ -455,6 +457,7 @@ class DriverOpenCall {
       customerPaymentMethod: customerPaymentMethod,
       companyCommissionAmount: companyCommissionAmount,
       companyCommissionCurrency: companyCommissionCurrency,
+      administratorRemittanceAmount: administratorRemittanceAmount,
       nameSignAmount: nameSignAmount,
       driverExpectedIncomeAmount: driverExpectedIncomeAmount,
       driverExpectedIncomeCurrency: driverExpectedIncomeCurrency,
@@ -510,6 +513,8 @@ class DriverOpenCall {
       companyCommissionAmount: (json['companyCommissionAmount'] as num?)
           ?.toDouble(),
       companyCommissionCurrency: json['companyCommissionCurrency'] as String?,
+      administratorRemittanceAmount:
+          (json['administratorRemittanceAmount'] as num?)?.toDouble(),
       nameSignAmount: (json['nameSignAmount'] as num?)?.toDouble(),
       driverExpectedIncomeAmount: (json['driverExpectedIncomeAmount'] as num?)
           ?.toDouble(),

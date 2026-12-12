@@ -346,7 +346,7 @@ void main() {
   });
 
   group('PR72 jobs QA', () {
-    testWidgets('open call card shows commission and driver income breakdown', (
+    testWidgets('open call card shows six essentials and server fee total', (
       tester,
     ) async {
       await DriverUxQaHarness.configureViewport(
@@ -370,6 +370,7 @@ void main() {
             'passengerCount': 2,
             'customerPaymentAmount': 2500,
             'customerPaymentCurrency': 'THB',
+            'administratorRemittanceAmount': 300,
             'driverExpectedIncomeAmount': 2200,
             'driverExpectedIncomeCurrency': 'THB',
             'nameSignRequested': true,
@@ -394,14 +395,14 @@ void main() {
       expect(find.textContaining('10:30'), findsWidgets);
       expect(find.textContaining('BKK — Suvarnabhumi Airport'), findsWidgets);
       expect(find.textContaining('Pattaya Hotel'), findsWidgets);
-      expect(find.textContaining('고객 결제 총액'), findsWidgets);
+      expect(find.textContaining('총요금'), findsWidgets);
       expect(find.textContaining('수수료'), findsWidgets);
-      expect(find.textContaining('THB 200'), findsWidgets);
-      expect(find.textContaining('피켓 직원 비용 (관리자 지급)'), findsWidgets);
+      expect(find.textContaining('THB 300'), findsWidgets);
+      expect(find.textContaining('피켓 직원 비용 (관리자 지급)'), findsNothing);
       expect(find.textContaining('기사가 선지급할 피켓 비용'), findsNothing);
-      expect(find.textContaining('THB 100'), findsWidgets);
-      expect(find.textContaining('기사 예상 수입'), findsWidgets);
-      expect(find.textContaining('THB 2,200'), findsWidgets);
+      expect(find.textContaining('기사 예상 수입'), findsNothing);
+      expect(find.textContaining('캐리어 3'), findsWidgets);
+      expect(find.textContaining('골프백 1'), findsWidgets);
       expect(find.textContaining('รับงานนี้'), findsWidgets);
       DriverUxQaHarness.expectNoOverflow(tester);
     });

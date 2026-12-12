@@ -19,6 +19,7 @@ const {
   RELEASE_BLOCKED_REASON,
 } = require("../policies/driverAssignmentRelease.policy");
 const { isVehicleCompatibleWithBooking } = require("../utils/vehicleMatchTier");
+const { picketRemittance } = require("../utils/picketRemittance");
 const {
   assertBookingDispatchEligible,
 } = require("../policies/bookingDispatchEligibility.policy");
@@ -152,6 +153,8 @@ class DriverCallService {
       amount: Number(row.total_amount || 0),
       currency: row.currency,
       ...paymentSummary,
+      // Display the existing settlement projection; never recalculate in UI.
+      administratorRemittanceAmount: picketRemittance(row).amount,
       luggage: {
         carriers20Inch: Number(row.carriers_20_inch || 0),
         carriers24InchPlus: Number(row.carriers_24_inch_plus || 0),

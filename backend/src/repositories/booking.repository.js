@@ -1475,9 +1475,11 @@ class BookingRepository {
         b.total_amount,
         b.currency,
         b.commission_amount,
+        b.commission_status,
         b.commission_exempt,
         b.booking_source,
         b.payment_method,
+        b.payment_status,
         EXISTS (
           SELECT 1
           FROM booking_charge_items bci
