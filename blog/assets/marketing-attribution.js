@@ -54,8 +54,9 @@
     return url.href;
   }
   function campaignParams() {
-    if (read(consentKey) !== 'granted') return {};
-    const touch = stored(keys[1]) || stored(keys[0]) || {};
+    if (read(consentKey) !== 'granted' || !customerPath(location.pathname)) return {};
+    // Saved touches belong to bookings. Only this URL can override GA4 acquisition.
+    const touch = incoming();
     const names = {source:'campaign_source', medium:'campaign_medium', campaign:'campaign_name', content:'campaign_content', term:'campaign_term'};
     return Object.fromEntries(fields.filter(f => valid(touch[f])).map(f => [names[f], touch[f]]));
   }

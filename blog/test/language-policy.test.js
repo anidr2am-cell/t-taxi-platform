@@ -120,3 +120,12 @@ test('airport and localized golf guides preset the correct service without chang
   assert.ok(page.includes('class="cta-primary" href="'+bookingHref+'"'),post.slug);
  }
 });
+
+test('BKK to Pattaya keeps pickup and language on every article booking link',()=>{
+ for(const lang of ['ko','ja','ru','en','zh']){
+  const html=read(blog,'suvarnabhumi-to-pattaya'+(lang==='ko'?'':'-'+lang));
+  const links=[...html.matchAll(/href="(?:https:\/\/trider\.taxi)?(\/booking\?[^"]+)"/g)];
+  assert.ok(links.length>=2,lang);
+  for(const [,href] of links)assert.equal(href,'/booking?service=AIRPORT_PICKUP&amp;lang='+lang);
+ }
+});

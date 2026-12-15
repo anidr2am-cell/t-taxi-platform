@@ -44,9 +44,17 @@ test('consent stores first and last content and survives reload and internal art
   assert.equal(storage.get(last), lastTouch);
   assert.equal(JSON.parse(lastTouch).referrer_host, 'l.facebook.com');
   const c = page('https://trider.taxi/en/', {storage});
-  assert.equal(c.api.campaignParams().campaign_content, 'story_20261101');
+  assert.equal(Object.keys(c.api.campaignParams()).length, 0);
+  assert.equal(storage.get(last), lastTouch);
+  const tagged = page('https://trider.taxi/' + campaign, {storage});
+  assert.equal(tagged.api.campaignParams().campaign_content, 'story_20261101');
+  for (const path of ['/', '/ja/', '/?utm_source=invalid%40example.org', '/admin' + campaign, '/driver' + campaign]) {
+    assert.equal(Object.keys(page('https://trider.taxi' + path, {storage}).api.campaignParams()).length, 0);
+  }
   assert.equal(JSON.stringify(c.api.campaignParams()).includes('private'), false);
-  page('https://trider.taxi/?utm_source=naver&utm_content=another_post', {storage});
+  const next = page('https://trider.taxi/?utm_source=naver&utm_content=another_post', {storage});
+  assert.equal(next.api.campaignParams().campaign_source, 'naver');
+  assert.equal(next.api.campaignParams().campaign_name, undefined);
   assert.equal(storage.get(first), firstTouch);
   assert.equal(JSON.parse(storage.get(last)).content, 'another_post');
 });
@@ -89,4 +97,22 @@ test('each deliberate booking click starts a fresh draft without changing langua
   a.listeners.click({target:{closest:()=>link}});
   assert.equal(new URL(link.href).searchParams.get('entry'),'qa-entry-2');
   assert.equal(new URL(link.href).searchParams.has('phone'),false);
+});
+
+test('GA4 skips staff entry, events and in-app routes while keeping booking views', () => {
+  const html = fs.readFileSync(new URL('../../frontend/web/index.html', import.meta.url), 'utf8');
+  const code = html.match(/<script>([\s\S]*?)<\/script>/)[1];
+  for (const pathname of ['/admin', '/admin/home', '/driver', '/driver/home', '/booking']) {
+    const w = {location:{pathname},document:{createElement:()=>({}),head:{appendChild:()=>{}}}};
+    w.window = w;
+    vm.runInNewContext(code,w);
+    w.trideGa4Init('test');
+    assert.equal(Boolean(w.trideGa4MeasurementId),pathname === '/booking');
+    w.trideGa4PageView('/admin');
+    w.trideGa4PageView('/driver/home');
+    w.trideGa4PageView('/booking');
+    w.location.pathname='/admin';
+    w.trideGa4Event('staff');
+    assert.equal(w.dataLayer.filter(e=>e[0]==='event').length,pathname === '/booking'?1:0);
+  }
 });
