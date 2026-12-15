@@ -3,10 +3,11 @@ title: 수완나품 공항에서 파타야 가는 법 총정리 (택시·버스�
 description: 수완나품 공항에서 파타야까지 택시, 버스, 정찰제 픽업의 특징과 차량별 요금, 미팅 장소를 한눈에 비교합니다.
 slug: suvarnabhumi-to-pattaya
 lang: ko
+bookingService: AIRPORT_PICKUP
 category: airport
 translationKey: suvarnabhumi-to-pattaya
 date: 2026-10-01
-updated: 2026-10-28
+updated: 2026-12-15
 ---
 
 수완나품 공항에서 파타야로 이동할 때는 공항 택시, 버스, 사전 예약 픽업을 이용할 수 있습니다. 짐의 양과 인원, 도착 시간에 맞춰 이동 방법을 고르면 됩니다.

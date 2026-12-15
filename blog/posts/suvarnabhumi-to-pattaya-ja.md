@@ -3,6 +3,7 @@ title: スワンナプーム空港からパタヤへの行き方（タクシー�
 description: スワンナプーム国際空港からパタヤまでのタクシー、バス、定額送迎を比較し、車種別料金や待ち合わせ場所をご案内します。
 slug: suvarnabhumi-to-pattaya-ja
 lang: ja
+bookingService: AIRPORT_PICKUP
 category: airport
 translationKey: suvarnabhumi-to-pattaya
 related:
@@ -10,7 +11,7 @@ related:
   - pattaya-to-airport-transfer-ja
   - thailand-airport-taxi-booking-guide-ja
 date: 2026-10-01
-updated: 2026-10-28
+updated: 2026-12-15
 ---
 
 スワンナプーム国際空港からパタヤへは、空港タクシー、バス、事前予約の送迎を利用できます。人数や荷物、到着時間に合わせて選びましょう。
@@ -56,4 +57,4 @@ updated: 2026-10-28
 
 [ドンムアン空港からパタヤ](/blog/don-mueang-to-pattaya-ja)、[パタヤから空港への送迎](/blog/pattaya-to-airport-transfer-ja)、[タイの空港送迎予約チェックリスト](/blog/thailand-airport-taxi-booking-guide-ja)もご確認ください。
 
-空港送迎は[TRiderの日本語予約画面](https://trider.taxi/booking?lang=ja)から24時間予約できます。人数、荷物、ホテル住所を入力して最終料金をご確認ください。
+空港送迎は[TRiderの日本語予約画面](/booking?service=AIRPORT_PICKUP&lang=ja)から24時間予約できます。人数、荷物、ホテル住所を入力して最終料金をご確認ください。

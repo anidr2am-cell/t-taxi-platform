@@ -26,8 +26,11 @@
       ad_personalization: 'denied',
       wait_for_update: 500
     });
+    function isOperationsPath(path) {
+      return /^\/(admin|driver)(?:[/?#]|$)/i.test(path);
+    }
     window.trideGa4Init = function (measurementId) {
-      if (!measurementId || window.trideGa4MeasurementId) return;
+      if (isOperationsPath(window.location.pathname) || !measurementId || window.trideGa4MeasurementId) return;
       window.trideGa4MeasurementId = measurementId;
       var script = document.createElement('script');
       script.async = true;
@@ -45,11 +48,12 @@
       });
     };
     window.trideGa4Event = function (name, params) {
-      if (!window.trideGa4MeasurementId) return;
+      if (!window.trideGa4MeasurementId || isOperationsPath(window.location.pathname)) return;
       gtag('event', name, params || {});
     };
     window.trideGa4PageView = function (path, title) {
-      if (!window.trideGa4MeasurementId) return;
+      if (!window.trideGa4MeasurementId || isOperationsPath(window.location.pathname)) return;
+      if (isOperationsPath(path)) return;
       gtag('event', 'page_view', {
         page_path: path,
         page_title: title || document.title
