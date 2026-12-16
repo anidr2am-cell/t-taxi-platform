@@ -1,19 +1,23 @@
 ---
-title: 'Buddy Golf Pattaya: Private Golf Trip Planning for 2 or More'
-description: "Plan a private Buddy Golf trip in Pattaya for at least two golfers. Confirm course availability, itemised golf quotes and TRider transfers on WhatsApp."
+title: "Pattaya golf pickup checklist: hotel, tee time and return"
+description: "Confirm where to meet your driver, when to leave the hotel and where to go after your round with Buddy Golf in Pattaya."
 slug: trounding-golf-join-bar-benefits-en
 lang: en
 category: golf
 bookingService: GOLF_TRANSFER
 translationKey: trounding-golf-join-bar-benefits
 date: 2026-10-07
-updated: 2026-11-10
+updated: 2026-12-16
 related:
   - pattaya-golf-price-match-guarantee-en
   - burapha-cc-green-fee-en
 ---
 
 Buddy Golf arranges private golf in Pattaya for international visitors travelling with their own group of **at least two players**. Use [WhatsApp](https://wa.me/66815693445) to discuss the golf schedule and TRider vehicle transfers together. Use this checklist to confirm the details before booking.
+
+## Is the tee time also the pickup time?
+
+Your tee time is when play starts. Save the hotel meeting point and pickup time as a separate calendar entry. If you’re checking out that morning, ask where your luggage can stay during the round and confirm the final drop-off before you leave.
 
 ## Confirm your group size and preferred dates
 

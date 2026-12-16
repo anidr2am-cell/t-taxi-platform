@@ -1,13 +1,13 @@
 ---
-title: "Pattaya Golf Transfers: Round-Trip Prices for 18, 27 and 36 Holes"
-description: "Check Pattaya golf transfer base fares by course group, vehicle and holes. Round-trip transport includes driver waiting during your round."
+title: "Pattaya golf transfers: return fares for 18, 27 or 36 holes"
+description: "Look up a hotel pickup and return fare by course group, vehicle and holes played. Check driver waiting and space for clubs before booking."
 slug: pattaya-golf-transfer-price-en
 translationKey: pattaya-golf-transfer-price
 lang: en
 category: golf
 bookingService: GOLF_TRANSFER
 date: 2026-10-29
-updated: 2026-11-10
+updated: 2026-12-16
 related:
   - pattaya-solo-golf-join-en
   - burapha-cc-green-fee-en
@@ -15,6 +15,10 @@ related:
 ---
 
 Pattaya golf transfer prices depend on the course group, number of holes and vehicle type. The base fares below are **per vehicle**, including **round-trip travel between Pattaya and the golf course, plus driver waiting during the round**. These transfer fares do not vary by season or day of the week.
+
+## Which column applies at a 27-hole course?
+
+Use the number of holes you plan to play. For an 18-hole round at [Burapha CC](/blog/burapha-cc-green-fee-en) with an SUV, find row B and the SUV 18H column. That figure covers the vehicle for the return trip, so you only count it once for your group.
 
 ## Pattaya golf transfer price table
 

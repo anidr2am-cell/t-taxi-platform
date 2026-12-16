@@ -1,13 +1,13 @@
 ---
-title: 부라파CC 그린피 확인 가이드｜라운딩 비용과 파타야 왕복 이동
-description: 부라파CC 예약 전 그린피·캐디피·카트비·팁을 구분하고 날짜별 견적을 확인하는 방법과 파타야 왕복 차량 이동 요금을 안내합니다.
+title: "부라파CC 그린피와 파타야 왕복 차량비 계산법"
+description: "부라파CC 18홀을 두 명이 칠 때 그린피와 차량비는 어떻게 나눌까요? 캐디피·카트비·현장 팁을 중복 없이 계산하는 방법을 정리했습니다."
 slug: burapha-cc-green-fee
 lang: ko
 category: golf
 bookingService: GOLF_TRANSFER
 translationKey: burapha-cc-green-fee
 date: 2026-10-06
-updated: 2026-12-11
+updated: 2026-12-16
 related:
   - pattaya-golf-price-match-guarantee
   - pattaya-golf-transfer-price
@@ -15,6 +15,10 @@ related:
 ---
 
 부라파CC 골프 여행을 준비한다면 라운딩 상품과 차량 이동을 따로 확인하세요. 그린피는 이용 날짜와 티타임, 포함 항목에 따라 확인해야 하므로 이전 시즌의 표를 현재 확정 요금으로 사용하지 않는 것이 좋습니다.
+
+## 부라파CC에서 두 명이 18홀을 친다면?
+
+두 사람이 차량 한 대를 반씩 부담하면 내 몫은 왕복 차량비의 절반입니다. 여기에 각자의 라운드 요금과 현장에서 따로 내는 금액을 더하세요. 견적에 카트비가 들어 있다면 다시 더할 필요가 없습니다.
 
 ## 부라파CC 그린피는 날짜별로 확인하세요
 

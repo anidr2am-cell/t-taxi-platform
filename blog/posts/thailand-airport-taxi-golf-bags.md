@@ -1,12 +1,12 @@
 ---
-title: "태국 공항택시 골프백·캐리어 가이드｜짐이 많을 때 차량 예약하는 법"
-description: "방콕·파타야 공항 픽업에 골프백과 캐리어를 함께 싣나요? 탑승 인원과 짐의 크기를 기준으로 차량을 고르고 TRider에서 견적을 확인하세요."
+title: "태국 공항택시 골프백 2개와 캐리어, 어떤 차가 맞을까?"
+description: "수완나품·돈므앙 공항에서 골프백과 대형 캐리어를 실을 때 필요한 치수와 짐 목록, 차종 확인 방법을 안내합니다."
 slug: thailand-airport-taxi-golf-bags
 lang: ko
 category: airport
 bookingService: AIRPORT_PICKUP
 date: 2026-11-13
-updated: 2026-11-13
+updated: 2026-12-16
 translationKey: thailand-airport-taxi-golf-bags
 cover: /blog/assets/photos/airport-transfer-luggage-space.jpg
 coverWidth: 1108
@@ -17,6 +17,10 @@ related:
 ---
 
 두 사람이 방콕 공항에 도착하는데 골프백 두 개와 큰 캐리어 두 개를 가져온다면, 탑승 인원만으로 차량을 고르기 어렵습니다. 골프백이 하드케이스에 들어 있거나 큰 캐리어가 여러 개라면 짐의 개수와 크기를 같이 적어 주세요. [TRider 공항 픽업 예약에서 차량과 요금 확인하기](/booking?service=AIRPORT_PICKUP&lang=ko).
+
+## 골프백 두 개를 싣는다면 무엇을 재야 할까요?
+
+항공 커버를 씌운 상태에서 가장 긴 변을 재고, 바퀴와 손잡이까지 포함한 길이를 적어 두세요. ‘2명, 골프백 2개 중 하드케이스 1개, 큰 캐리어 2개’처럼 보내면 좌석과 적재 공간을 함께 확인하기 쉽습니다.
 
 ## 같은 두 명이라도 짐 구성은 다릅니다
 

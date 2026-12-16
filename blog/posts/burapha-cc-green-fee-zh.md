@@ -1,13 +1,13 @@
 ---
-title: "Burapha布拉帕高尔夫费用怎么预算？球费与往返接送分开看"
-description: "准备Burapha球局时，先确认日期、开球时间和果岭费包含项目，再核对芭提雅往返接送、球包和实际交通分摊，不把车辆费当成球费。"
+title: "芭提雅布拉帕高尔夫球场费用怎么算？Burapha CC 双人预算"
+description: "两人从芭提雅往返布拉帕球场打18洞，如何区分每人球费和整车接送费？核对球童费、球车费及现场自付项目。"
 slug: burapha-cc-green-fee-zh
 lang: zh
 category: golf
 bookingService: GOLF_TRANSFER
 translationKey: burapha-cc-green-fee
 date: 2026-10-07
-updated: 2026-11-10
+updated: 2026-12-16
 related:
   - pattaya-golf-transfer-price-zh
   - pattaya-golf-price-match-guarantee-zh
@@ -15,6 +15,10 @@ related:
 ---
 
 计划去Burapha（布拉帕）打球，建议把球场费用与芭提雅往返交通分别确认。果岭费可能受日期、开球时间和套餐内容影响，旧帖中的价格不能当成当前可订报价。先了解哪些按人收费、哪些按车收费，更容易做出清楚的预算。
+
+## 两人打一场18洞，车费怎么分？
+
+如果两位球员平摊一辆车，每人的预算就是个人打球报价，加上整车往返费用的一半和需要现场另付的费用。套餐已含球车费时，不要再把球车费算一次。
 
 ## 先核对球场当天报价
 

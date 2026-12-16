@@ -1,13 +1,13 @@
 ---
-title: パタヤのプライベートゴルフ手配｜Buddy Golfの料金・送迎確認ガイド
-description: パタヤでプレーヤー2名以上のプライベートゴルフを計画。Buddy GolfにLINEで日程と送迎を相談する手順、料金内訳、集合場所、荷物の確認事項を紹介します。
+title: "パタヤのゴルフ送迎｜ホテルの集合時間と帰りの確認事項"
+description: "ゴルフ当日に迷わないためのチェックリスト。スタート時刻、ホテルの乗車場所、チェックアウト後の荷物と帰りの行き先を確認します。"
 slug: trounding-golf-join-bar-benefits-ja
 lang: ja
 category: golf
 bookingService: GOLF_TRANSFER
 translationKey: trounding-golf-join-bar-benefits
 date: 2026-10-06
-updated: 2026-11-10
+updated: 2026-12-16
 related:
   - pattaya-golf-price-match-guarantee-ja
   - pattaya-solo-golf-join-ja
@@ -15,6 +15,10 @@ related:
 ---
 
 Buddy Golf（버디골프）では、海外からのお客様に、実際にプレーする方が2名以上でご自身のグループだけで回るプライベートラウンドをご案内します。[LINE](https://lin.ee/55A9phq)でゴルフ日程とTRiderの空港・ゴルフ場送迎をまとめてご相談いただけます。
+
+## スタート時刻とホテル出発時刻は同じですか？
+
+スタート時刻は最初のホールでプレーを始める時間です。送迎の時刻と集合場所は別にメモしましょう。朝にチェックアウトする場合は、プレー中の荷物の預け先と終了後の行き先も前日までに確認しておくと安心です。
 
 ## 希望日とプレー人数を伝える
 

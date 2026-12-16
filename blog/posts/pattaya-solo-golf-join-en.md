@@ -1,13 +1,13 @@
 ---
-title: "Private Golf in Pattaya: Book for Your Group of 2 or More"
-description: "Plan a private Pattaya golf round with Buddy Golf for at least two players in your own group. Check tee times, golf fees and optional TRider transfers."
+title: "Pattaya golf for two: how to request a private tee time"
+description: "Ask Buddy Golf about a two-player round in Pattaya, what to send before choosing a course and how to confirm who will play and who needs a ride."
 slug: pattaya-solo-golf-join-en
 translationKey: pattaya-solo-golf-join
 lang: en
 category: golf
 bookingService: GOLF_TRANSFER
 date: 2026-10-29
-updated: 2026-11-10
+updated: 2026-12-16
 related:
   - pattaya-golf-transfer-price-en
   - pattaya-golf-price-match-guarantee-en
@@ -15,6 +15,10 @@ related:
 ---
 
 Planning a private golf round in Pattaya? International visitors can enquire with Buddy Golf for a round with their own group of **at least two golfers**. Share your dates, preferred course and hotel through [WhatsApp](https://wa.me/66815693445). You can discuss golf and TRider airport or course transfers in the same conversation.
+
+## Can a non-playing companion count as the second golfer?
+
+A private round for international visitors needs at least two people who will play. If two golfers and a friend need a ride, list two players and three passengers. Ask the course about spectator access separately. A transfer on its own has no two-player minimum.
 
 ## Bring your own group of at least two golfers
 

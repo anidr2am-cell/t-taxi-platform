@@ -1,13 +1,13 @@
 ---
-title: "芭提雅Buddy Golf私人球局指南：2人起的询价与接送清单"
-description: "Buddy Golf为至少2位实际下场球员的同行小组安排私人球局。使用行程清单核对可订球场、开球时间、个人球费与TRider机场及球场接送。"
+title: "芭提雅高尔夫接送清单｜酒店集合时间和打球后去哪儿"
+description: "和 Buddy Golf 确认开球时间、酒店上车地点以及退房后的行李寄存和回程安排，避免把接车时间和开球时间混淆。"
 slug: trounding-golf-join-bar-benefits-zh
 lang: zh
 category: golf
 bookingService: GOLF_TRANSFER
 translationKey: trounding-golf-join-bar-benefits
 date: 2026-10-07
-updated: 2026-11-10
+updated: 2026-12-16
 related:
   - pattaya-solo-golf-join-zh
   - pattaya-golf-price-match-guarantee-zh
@@ -15,6 +15,10 @@ related:
 ---
 
 在芭提雅安排高尔夫旅行时，可以一次询问球局和交通。**Buddy Golf为国际旅客安排同行小组的私人球局，同行者中至少有2位球员实际下场。** 可同时咨询TRider机场及球场接送，再核对可订球场、开球时间和费用。
+
+## 知道开球时间，还需要确认什么？
+
+开球时间指的是在第一洞开始打球的时间。请把酒店上车时间、具体入口和地图位置另外记下来。如果早上退房，提前问好行李在打球期间存放在哪里，以及结束后车辆送到哪个地点。
 
 ## 先提供日期、下场人数和球场
 

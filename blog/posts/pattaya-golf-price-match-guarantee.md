@@ -1,13 +1,13 @@
 ---
-title: 파타야 골프 비용 비교｜그린피 포함 항목과 차량 이동비 확인
-description: '파타야 골프 견적의 그린피·캐디피·카트비와 별도 비용을 구분하고 티타임, 취소 조건, 왕복 차량 이동을 확인하는 체크리스트입니다.'
+title: "파타야 골프 비용 비교｜그린피만 적힌 견적 읽는 법"
+description: "파타야 골프 견적 두 개를 같은 조건으로 비교하세요. 캐디피와 카트비가 빠진 경우, 현장 팁과 이동비까지 1인 총액에 반영하는 방법입니다."
 slug: pattaya-golf-price-match-guarantee
 lang: ko
 category: golf
 bookingService: GOLF_TRANSFER
 translationKey: pattaya-golf-price-match-guarantee
 date: 2026-10-06
-updated: 2026-12-11
+updated: 2026-12-16
 related:
   - burapha-cc-green-fee
   - trounding-golf-join-bar-benefits
@@ -15,6 +15,10 @@ related:
 ---
 
 파타야 골프 비용은 표시 금액만 비교하기보다 이용 날짜와 포함 항목을 함께 확인해야 합니다. 버디골프(Buddy Golf, 기존 TRounding)의 골프 일정·조인과 TRider 차량 이동을 한 번에 상담해 드리므로 여행 계획을 함께 정리할 수 있습니다.
+
+## 그린피가 낮은 쪽이 하루 총액도 저렴할까요?
+
+같은 날짜와 홀 수로 받은 두 견적을 펼쳐 보세요. 한쪽은 그린피만, 다른 쪽은 캐디피와 카트비까지 포함했다면 첫 번째 견적에 빠진 비용을 더한 뒤 비교해야 합니다. 금액을 모르는 항목은 비워 두고 문의하세요.
 
 ## 같은 조건의 견적끼리 비교하세요
 

@@ -1,12 +1,12 @@
 ---
-title: "泰国机场接送带球包和行李箱｜如何选择车型"
-description: "从曼谷机场前往酒店或芭堤雅时，按乘客人数、球包硬壳和行李尺寸选择车型，再确认TRider整车报价。"
+title: "曼谷机场接机带两个高尔夫球包，怎么选车？"
+description: "从素万那普或廊曼机场出发，球包和行李箱能否一起放下？了解硬壳航空箱的测量方法和接机行李清单。"
 slug: thailand-airport-taxi-golf-bags-zh
 lang: zh
 category: airport
 bookingService: AIRPORT_PICKUP
 date: 2026-11-13
-updated: 2026-11-13
+updated: 2026-12-16
 translationKey: thailand-airport-taxi-golf-bags
 cover: /blog/assets/photos/airport-transfer-luggage-space.jpg
 coverWidth: 1108
@@ -17,6 +17,10 @@ related:
 ---
 
 同样是两位乘客，只带登机箱与同时携带高尔夫硬壳箱和大行李箱，所需的行李空间不同。从机场到酒店前，请先把人数和行李分开统计，再在[TRider中文接机预约表](/booking?service=AIRPORT_PICKUP&lang=zh)查看车型和报价。
+
+## 两个球包要报哪些尺寸？
+
+套好航空保护套后，量出最长一边，记得把轮子和提手算进去。可以写“两位乘客，两个球包，其中一个是硬壳箱，另有两个大行李箱”，再附上尺寸，方便核对座位和行李空间。
 
 ## 按类别数行李，注明最长件尺寸
 

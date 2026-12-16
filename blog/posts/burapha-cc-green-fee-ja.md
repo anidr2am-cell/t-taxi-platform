@@ -1,13 +1,13 @@
 ---
-title: ブラパーCCのゴルフ費用｜プレー料金の確認と往復送迎の準備
-description: ブラパーCC（Burapha）のプレー料金を調べる際に必要な日付・コース・含有費用の確認を整理。TRiderのBグループ往復送迎料金、人数とゴルフバッグの確認方法も掲載します。
+title: "ブラパーCCの料金計算｜パタヤからの往復送迎とグリーンフィー"
+description: "ブラパーCCで2人で18ホール回る場合の予算の立て方。カート代やキャディーフィーの内訳と、車1台分の送迎料金の分け方を紹介します。"
 slug: burapha-cc-green-fee-ja
 lang: ja
 category: golf
 bookingService: GOLF_TRANSFER
 translationKey: burapha-cc-green-fee
 date: 2026-10-06
-updated: 2026-11-10
+updated: 2026-12-16
 related:
   - pattaya-golf-price-match-guarantee-ja
   - pattaya-golf-transfer-price-ja
@@ -15,6 +15,10 @@ related:
 ---
 
 ブラパーCC（Burapha）のゴルフ費用は、プレー料金と車両送迎を分けて確認すると分かりやすくなります。グリーンフィーは日付や商品、プレー条件によって変わるため、古い料金表を現在の確定料金として使わず、予約時点の見積もりをご確認ください。
+
+## 2人で18ホール回ると1人分はいくら？
+
+2人で車1台を利用して折半する場合、1人分のプレー料金に往復送迎料金の半額を足します。カート代がすでに含まれていれば、別に加算する必要はありません。現地払いの項目も予約前に確認しましょう。
 
 ## ブラパーCCのプレー料金を確認する順番
 

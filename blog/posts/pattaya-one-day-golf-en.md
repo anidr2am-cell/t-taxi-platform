@@ -1,12 +1,12 @@
 ---
-title: "One Golf Day in Pattaya | Private Round for Two or More Players"
-description: "Fit a private round for at least two golfers into a Pattaya holiday. Send Buddy Golf two possible dates and ask about hotel transport in the same enquiry."
+title: "One day of golf in Pattaya: tee times and hotel pickup"
+description: "Fit a private round for two or more golfers into a short Pattaya stay. Work back from your evening plans and allow time for the return drive."
 slug: pattaya-one-day-golf-en
 lang: en
 category: golf
 bookingService: GOLF_TRANSFER
 date: 2026-11-13
-updated: 2026-11-13
+updated: 2026-12-16
 translationKey: pattaya-one-day-golf
 cover: /blog/assets/photos/chee-chan-course.jpg
 coverWidth: 1200
@@ -17,6 +17,10 @@ related:
 ---
 
 If your group wants one round during a Pattaya holiday, choose a day between hotel check-in and the trip back to the airport. Buddy Golf takes enquiries from international visitors for private rounds with at least two people actually playing.
+
+## Can we fit in a round before dinner?
+
+If you need to be back at the hotel by 5 pm, include that deadline in your request for a morning tee time. Allow for check-in, the round, a shower and the drive back. Keep a second date open in case the available start is too late.
 
 ## Leave two mornings available
 

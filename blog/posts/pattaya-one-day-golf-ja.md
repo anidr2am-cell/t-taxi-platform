@@ -1,12 +1,12 @@
 ---
-title: "パタヤのゴルフ2人予約・送迎相談｜Buddy Golf"
-description: "パタヤで2人からのゴルフ予約とホテル・ゴルフ場の送迎をLINEで相談。コース未定でも滞在時期と実際のプレー人数からお問い合わせいただけます。料金の内訳と2人プレーの可否は確認後にご案内します。"
+title: "パタヤで1日だけゴルフ｜2人の予約とホテル送迎"
+description: "パタヤ旅行中に2人でゴルフを楽しむ日の選び方。ホテルに戻りたい時間から逆算し、希望日と予備日をLINEで相談できます。"
 slug: pattaya-one-day-golf-ja
 lang: ja
 category: golf
 bookingService: GOLF_TRANSFER
 date: 2026-11-13
-updated: 2026-11-28
+updated: 2026-12-16
 translationKey: pattaya-one-day-golf
 cover: /blog/assets/photos/chee-chan-course.jpg
 coverWidth: 1200
@@ -21,6 +21,10 @@ related:
 [LINEでパタヤのゴルフ予約・送迎を相談する](https://lin.ee/55A9phq)
 
 最初は「パタヤ滞在予定：○月／プレー2名／コース未定」だけでも大丈夫です。ホテルとゴルフ場の往復送迎も一緒にご相談いただけます。
+
+## 夕方に予定がある日は何時までに戻りたい？
+
+たとえば「午前スタート希望、17時までにホテルに戻りたい」と伝えると、候補を絞りやすくなります。ラウンドの進行は日によって変わるため、シャワーや帰りの移動にも余裕を持たせましょう。
 
 ## ゴルフ料金と送迎料金で確認すること
 
