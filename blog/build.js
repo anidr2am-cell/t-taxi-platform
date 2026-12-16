@@ -158,7 +158,7 @@ function page({ title, description, canonical, lang = 'ko', body, image, jsonLd 
   <meta name="twitter:image" content="${escapeHtml(ogImage)}">
   <link rel="icon" href="/favicon.png">
   <link rel="stylesheet" href="/blog/assets/blog.css">
-  ${body.includes('id="golf-budget"') ? '<link rel="stylesheet" href="/blog/assets/golf-budget-v1.css"><script type="module" src="/blog/assets/golf-budget-v1.js"></script>' : ''}
+  ${body.includes('data-golf-feed') ? '<link rel="stylesheet" href="/blog/assets/golf-budget-v1.css"><script type="module" src="/blog/assets/golf-budget-v2.js"></script>' : ''}
   <script defer src="/blog/assets/${attributionAsset}"></script>
   ${jsonLd.map((item) => `<script type="application/ld+json">${escapeJson(item)}</script>`).join('\n  ')}
 </head>
