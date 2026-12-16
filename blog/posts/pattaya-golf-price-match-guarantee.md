@@ -1,5 +1,5 @@
 ---
-title: "파타야 골프 비용 비교｜그린피만 적힌 견적 읽는 법"
+title: "파타야 골프 여행 비용 계산기｜24곳 18홀 요금과 왕복 차량비"
 description: "파타야 골프 견적 두 개를 같은 조건으로 비교하세요. 캐디피와 카트비가 빠진 경우, 현장 팁과 이동비까지 1인 총액에 반영하는 방법입니다."
 slug: pattaya-golf-price-match-guarantee
 lang: ko

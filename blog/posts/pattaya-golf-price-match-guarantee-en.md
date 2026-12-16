@@ -1,5 +1,5 @@
 ---
-title: "Pattaya golf prices explained: green fee vs full round"
+title: "Pattaya golf cost calculator | 24 courses and hotel transfers"
 description: "Compare two Pattaya golf quotes for the same date and tee time. See where caddie fees, carts, tips and hotel transport change the total."
 slug: pattaya-golf-price-match-guarantee-en
 lang: en
