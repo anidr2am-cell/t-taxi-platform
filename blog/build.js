@@ -1,3 +1,4 @@
+import { golfWidget } from './golf-budget.js';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -157,6 +158,7 @@ function page({ title, description, canonical, lang = 'ko', body, image, jsonLd 
   <meta name="twitter:image" content="${escapeHtml(ogImage)}">
   <link rel="icon" href="/favicon.png">
   <link rel="stylesheet" href="/blog/assets/blog.css">
+  ${body.includes('id="golf-budget"') ? '<link rel="stylesheet" href="/blog/assets/golf-budget-v1.css"><script type="module" src="/blog/assets/golf-budget-v1.js"></script>' : ''}
   <script defer src="/blog/assets/${attributionAsset}"></script>
   ${jsonLd.map((item) => `<script type="application/ld+json">${escapeJson(item)}</script>`).join('\n  ')}
 </head>
@@ -274,7 +276,7 @@ function build() {
     const primaryCta = isGolfConsultGuide ? { href: supportUrl, label: '골프 조인·라운드 상담' } : undefined;
     const secondaryCta = isGolfConsultGuide ? { href: bookingHref, label: '골프장 차량만 예약' } : { href: supportUrl, label: ui.support };
     const ctaTitle = isGolfConsultGuide ? '⛳ 버디골프 · 조인·라운드와 이동을 함께 상담' : SERVICE_CTA[post.bookingService]?.[post.lang] || ui.cta;
-    const body = `<main><article class="article"><nav><a href="${listPath(post.lang)}">${ui.blog}</a> / <a href="${categoryPath(post.lang, post.category)}">${CATEGORY_LABELS[post.lang][post.category]}</a></nav>${languageSwitcher(translations, post.lang)}<h1>${escapeHtml(post.title)}</h1><p class="updated">${ui.updated}: <time datetime="${post.updated}">${post.updated}</time></p>${cover}<div class="content">${localizeBookingLinks(marked.parse(post.content), post.lang)}</div>${relatedBlock(post, posts)}<aside class="cta"><strong>${escapeHtml(ctaTitle)}</strong><div><a class="cta-primary" href="${escapeHtml(primaryCta?.href || bookingHref)}">${escapeHtml(primaryCta?.label || ui.book)}</a><a class="cta-secondary" href="${escapeHtml(secondaryCta.href)}" rel="noopener noreferrer">${escapeHtml(secondaryCta.label)}</a></div></aside></article></main>`;
+    const body = `<main><article class="article"><nav><a href="${listPath(post.lang)}">${ui.blog}</a> / <a href="${categoryPath(post.lang, post.category)}">${CATEGORY_LABELS[post.lang][post.category]}</a></nav>${languageSwitcher(translations, post.lang)}<h1>${escapeHtml(post.title)}</h1><p class="updated">${ui.updated}: <time datetime="${post.updated}">${post.updated}</time></p>${golfWidget(post,posts)}${cover}<div class="content">${localizeBookingLinks(marked.parse(post.content), post.lang)}</div>${relatedBlock(post, posts)}<aside class="cta"><strong>${escapeHtml(ctaTitle)}</strong><div><a class="cta-primary" href="${escapeHtml(primaryCta?.href || bookingHref)}">${escapeHtml(primaryCta?.label || ui.book)}</a><a class="cta-secondary" href="${escapeHtml(secondaryCta.href)}" rel="noopener noreferrer">${escapeHtml(secondaryCta.label)}</a></div></aside></article></main>`;
     write(path.join(post.slug, 'index.html'), page({
       title: `${post.title} | TRider`, description: post.description,
       canonical, lang: post.lang, body, image: post.cover, jsonLd, bookingHref, primaryCta,

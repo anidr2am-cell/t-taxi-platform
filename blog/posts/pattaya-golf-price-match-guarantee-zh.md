@@ -1,5 +1,5 @@
 ---
-title: "芭提雅高尔夫报价怎么看？果岭费与套餐价对比"
+title: "芭提雅高尔夫费用计算器｜24家球场18洞价格与接送"
 description: "按同一日期、洞数和开球时段比较芭提雅球场报价，逐项核对球童、球车、小费及酒店接送费用。"
 slug: pattaya-golf-price-match-guarantee-zh
 lang: zh

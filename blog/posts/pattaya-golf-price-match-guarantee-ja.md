@@ -1,5 +1,5 @@
 ---
-title: "パタヤのゴルフ費用比較｜グリーンフィーに何が含まれる？"
+title: "パタヤゴルフ旅行費用計算｜24コースの18ホール料金と送迎"
 description: "キャディーフィーやカート代を含むプランとプレー代のみの見積もりを、同じ日程とホール数で比べる方法です。"
 slug: pattaya-golf-price-match-guarantee-ja
 lang: ja

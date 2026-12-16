@@ -13,6 +13,8 @@ related:
   - trounding-golf-join-bar-benefits-en
 ---
 
+Buddy Golf high-season rates at Burapha for 18 holes are THB 3,050 per player on weekdays and THB 3,450 on weekends. Green, caddie and cart fees are included. Tips and transfers are extra. Confirm holiday and season dates.
+
 Planning a round at Burapha CC? International visitors can ask Buddy Golf about private golf for their own group of at least two golfers and discuss vehicle transfers at the same time. Green fees depend on the date, tee time and package inclusions. A rate published for a previous season is not a confirmed quote for a new booking.
 
 ## What does each golfer pay for 18 holes?
