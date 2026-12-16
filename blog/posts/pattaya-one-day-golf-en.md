@@ -22,6 +22,18 @@ If your group wants one round during a Pattaya holiday, choose a day between hot
 
 If you need to be back at the hotel by 5 pm, include that deadline in your request for a morning tee time. Allow for check-in, the round, a shower and the drive back. Keep a second date open in case the available start is too late.
 
+## A day on the course or a day in transit?
+
+Choose the row that matches your hotel plans before asking for a tee time.
+
+| Day | What to settle before booking |
+| --- | --- |
+| Staying put | Return deadline and lobby entrance |
+| Checking out | Bag storage and onward destination |
+| Flying home | Departure airport and latest safe arrival time |
+
+For a couple, ask for a [private tee time for two](/blog/pattaya-solo-golf-join-en) and give a second date if the club can’t confirm it.
+
 ## Leave two mornings available
 
 On a three-night stay, you could set aside the second morning as your first choice and the third as a backup. Wait for the course and tee time to be confirmed before attaching a sightseeing or dinner reservation to that day. If you have a preferred course, tell us whether the course or the time matters more to your group.
