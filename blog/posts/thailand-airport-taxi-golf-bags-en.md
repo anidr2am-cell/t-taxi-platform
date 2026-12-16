@@ -1,12 +1,12 @@
 ---
-title: "Thailand Airport Taxi with Golf Bags and Suitcases | Choose Your Vehicle"
-description: "Taking golf clubs and suitcases to Bangkok or Pattaya? List passengers and luggage, confirm vehicle fit and check your TRider airport transfer quote."
+title: "Thailand airport taxi with golf clubs: will two bags fit?"
+description: "Planning a pickup at Bangkok Suvarnabhumi or Don Mueang? Measure your golf travel cases and list suitcases before choosing a car."
 slug: thailand-airport-taxi-golf-bags-en
 lang: en
 category: airport
 bookingService: AIRPORT_PICKUP
 date: 2026-11-13
-updated: 2026-11-13
+updated: 2026-12-16
 translationKey: thailand-airport-taxi-golf-bags
 cover: /blog/assets/photos/airport-transfer-luggage-space.jpg
 coverWidth: 1108
@@ -17,6 +17,10 @@ related:
 ---
 
 Two passengers with two golf travel cases and two large suitcases need a different luggage check from two passengers with cabin bags. For a Bangkok or Pattaya hotel transfer, list everything the vehicle must carry before choosing a vehicle. [Check your TRider airport pickup options](/booking?service=AIRPORT_PICKUP&lang=en).
+
+## What should two golfers tell the driver?
+
+Measure the longest bag with its travel cover on, including wheels and handles. A useful request reads “Two passengers, two golf bags including one rigid case, two large suitcases.” Add the measurements so the team can check the boot space with the seats in use.
 
 ## Give the size of the longest bag
 

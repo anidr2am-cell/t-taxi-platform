@@ -1,13 +1,13 @@
 ---
-title: パタヤのゴルフ場送迎料金｜車種別・18／27／36ホールの往復移動
-description: パタヤのゴルフ場への往復送迎とラウンド中のドライバー待機を含む基本料金を掲載。車種・ホール数・ゴルフ場グループ別の料金と、人数やゴルフバッグに合う車選びをご案内します。
+title: "パタヤのゴルフ場送迎料金表｜18・27・36ホール別の往復料金"
+description: "ホテルからゴルフ場までの往復料金をコースの区分、車種、プレーするホール数で検索。ラウンド中の待機とバッグの積載も確認できます。"
 slug: pattaya-golf-transfer-price-ja
 lang: ja
 category: golf
 bookingService: GOLF_TRANSFER
 translationKey: pattaya-golf-transfer-price
 date: 2026-10-28
-updated: 2026-11-10
+updated: 2026-12-16
 related:
   - burapha-cc-green-fee-ja
   - pattaya-solo-golf-join-ja
@@ -15,6 +15,10 @@ related:
 ---
 
 パタヤのゴルフ場送迎は、行き先のコース、ラウンドするホール数、車種によって料金が変わります。以下は車両1台あたりの基本料金で、パタヤとゴルフ場の往復移動と、ラウンド中のドライバー待機を含みます。曜日やシーズンによる送迎料金の違いはありません。
+
+## 27ホールのゴルフ場で18ホールだけ回る場合は？
+
+実際に回るホール数の欄を見ます。たとえば[ブラパーCC](/blog/burapha-cc-green-fee-ja)で18ホールを回り、SUVを使うなら、Bグループの行とSUVの18ホールの列が交わる金額が車1台分の往復料金です。
 
 ## ゴルフ場送迎の基本料金表
 

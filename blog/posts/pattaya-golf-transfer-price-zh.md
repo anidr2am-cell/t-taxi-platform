@@ -1,13 +1,13 @@
 ---
-title: "芭提雅高尔夫球场接送费用：车型、球场分组与往返安排"
-description: "查看芭提雅高尔夫球场往返接送的A、B、C分组与车型费用，区分车辆费和每人球费，按开球时间、球包和实际人数安排车辆。"
+title: "芭提雅高尔夫球场接送价格表｜18洞、27洞和36洞往返车费"
+description: "按球场分组、车型和实际打球洞数查询酒店往返车费，了解司机等候及球包空间的确认方法。"
 slug: pattaya-golf-transfer-price-zh
 lang: zh
 category: golf
 bookingService: GOLF_TRANSFER
 translationKey: pattaya-golf-transfer-price
 date: 2026-10-28
-updated: 2026-11-10
+updated: 2026-12-16
 related:
   - burapha-cc-green-fee-zh
   - pattaya-solo-golf-join-zh
@@ -15,6 +15,10 @@ related:
 ---
 
 芭提雅高尔夫球场接送的费用，按球场分组、车型和打球洞数确认。TRider提供芭提雅与球场之间的往返交通及打球期间司机等待；**车辆费按一台车计算**，与按人收取的果岭费、球童费和球车费应分开预算。
+
+## 27洞球场只打18洞，查哪一栏？
+
+按实际预订的洞数查询。例如在[布拉帕球场](/blog/burapha-cc-green-fee-zh)打18洞并选择SUV，找到B组与SUV 18洞的交叉格，就是一辆车的往返费用。同行人共用一辆车时，整笔车费只计算一次。
 
 ## 球场接送参考费用
 

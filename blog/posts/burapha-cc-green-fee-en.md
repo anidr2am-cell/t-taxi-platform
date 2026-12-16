@@ -1,21 +1,23 @@
 ---
-title: 'Burapha CC green fees: check inclusions and plan your Pattaya transfer'
-description: >-
-  Check Burapha CC green fees for your date, separate caddie and cart costs from
-  transport, and compare verified Pattaya round-trip vehicle fares.
+title: "Burapha CC green fees and transfers from Pattaya"
+description: "Budget for 18 holes at Burapha Country Club. Check the caddie and cart charges, then split the return fare from Pattaya among the riders."
 slug: burapha-cc-green-fee-en
 lang: en
 category: golf
 bookingService: GOLF_TRANSFER
 translationKey: burapha-cc-green-fee
 date: 2026-10-07
-updated: 2026-11-10
+updated: 2026-12-16
 related:
   - pattaya-golf-price-match-guarantee-en
   - trounding-golf-join-bar-benefits-en
 ---
 
 Planning a round at Burapha CC? International visitors can ask Buddy Golf about private golf for their own group of at least two golfers and discuss vehicle transfers at the same time. Green fees depend on the date, tee time and package inclusions. A rate published for a previous season is not a confirmed quote for a new booking.
+
+## What does each golfer pay for 18 holes?
+
+For two golfers sharing one car equally, start with each player’s quoted rate and add half the return fare. If the quote already covers the cart, leave it out of your extras. Ask which charges you’ll pay at the clubhouse.
 
 ## Confirm your date and tee time
 

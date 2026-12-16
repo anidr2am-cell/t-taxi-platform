@@ -1,12 +1,12 @@
 ---
-title: "芭達雅高爾夫預訂與球場接送｜兩人起諮詢 Buddy Golf"
-description: "芭達雅（芭堤雅）高爾夫訂場與飯店、球場接送諮詢。至少兩位實際下場球員同行，球場未定也可先提供停留時間與人數。開球時間、兩人一組的安排及費用包含項目以確認回覆為準。"
+title: "芭達雅一日高爾夫｜兩人訂場與飯店接送怎麼排？"
+description: "芭達雅自由行想安排一天打球，從回飯店的時間往前推，確認兩人開球時段、接送地點與備選日期。"
 slug: pattaya-one-day-golf-zh-tw
 lang: zh-TW
 category: golf
 bookingService: GOLF_TRANSFER
 date: 2026-11-16
-updated: 2026-11-28
+updated: 2026-12-16
 translationKey: pattaya-one-day-golf
 cover: /blog/assets/photos/chee-chan-course.jpg
 coverWidth: 1200
@@ -17,7 +17,11 @@ coverHeight: 863
 
 [查看官方聯絡方式，詢問芭達雅高爾夫預訂與接送](/zh-TW/#support) · [透過 WhatsApp 詢問](https://wa.me/66815693445)
 
-第一次可以先寫「芭達雅停留：○月／實際下場2人／球場未定」。搜尋「芭堤雅高爾夫」的旅客也可參考本頁；兩者是 Pattaya 的不同中文譯名。
+第一次可以先寫「芭達雅停留：○月／實際下場2人／球場未定」。
+
+## 晚上有聚餐，早上開球來得及嗎？
+
+訂場時可以寫「兩位下場，希望上午開球，下午五點前要回到飯店」。除了打球，還要預留報到、盥洗和回程時間。如果當天只剩下午的時段，就把另一個能打球的日期一起送出詢問。
 
 ## 訂場前先看清楚費用包含什麼
 

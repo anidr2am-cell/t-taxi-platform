@@ -1,13 +1,13 @@
 ---
-title: "芭提雅高尔夫私人预订：2位球员起，球场与接送怎么安排"
-description: "芭提雅私人高尔夫行程至少需要2位实际下场的球员。按清单提供日期、球场、酒店及行李，可同时向Buddy Golf和TRider咨询球局与接送。开球时间与费用以确认结果为准。"
+title: "芭提雅两人高尔夫怎么订？同行小组开球时间确认"
+description: "想和同伴单独打球，如何向球场确认两人开球时段？区分实际下场人数和接送人数，准备好订场所需信息。"
 slug: pattaya-solo-golf-join-zh
 lang: zh
 category: golf
 bookingService: GOLF_TRANSFER
 translationKey: pattaya-solo-golf-join
 date: 2026-10-28
-updated: 2026-11-10
+updated: 2026-12-16
 related:
   - trounding-golf-join-bar-benefits-zh
   - pattaya-golf-transfer-price-zh
@@ -15,6 +15,10 @@ related:
 ---
 
 和亲友去芭提雅打高尔夫，先确认有几位同行者实际下场。**Buddy Golf为国际旅客提供私人高尔夫行程，至少2位实际下场的球员，由同行小组单独进行。** 球局与TRider机场或球场接送可一并咨询，具体球场、开球时间和费用以确认结果为准。
+
+## 一人打球、一人陪同，算两位球员吗？
+
+国际旅客预订同行小组打球，至少需要两位实际下场的球员。两位球员和一位朋友同车时，请写“打球2人，乘车3人”。陪同者能否进入球场要另行确认。只订车辆不受两位球员的限制。
 
 ## 预约前先确认下场人数
 

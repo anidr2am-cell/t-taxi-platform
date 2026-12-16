@@ -1,13 +1,13 @@
 ---
-title: パタヤのゴルフ旅行費用｜プレー料金と送迎費を分けて確認する方法
-description: パタヤのゴルフ旅行はグリーンフィー、キャディフィー、カート代、チップ、車両送迎を分けて比較。Buddy Golfのプレーヤー2名からのプライベートラウンドとTRiderの送迎を相談する際の確認事項を紹介します。
+title: "パタヤのゴルフ費用比較｜グリーンフィーに何が含まれる？"
+description: "キャディーフィーやカート代を含むプランとプレー代のみの見積もりを、同じ日程とホール数で比べる方法です。"
 slug: pattaya-golf-price-match-guarantee-ja
 lang: ja
 category: golf
 bookingService: GOLF_TRANSFER
 translationKey: pattaya-golf-price-match-guarantee
 date: 2026-10-06
-updated: 2026-11-10
+updated: 2026-12-16
 related:
   - burapha-cc-green-fee-ja
   - trounding-golf-join-bar-benefits-ja
@@ -15,6 +15,10 @@ related:
 ---
 
 パタヤのゴルフ旅行費用を比較するときは、表示価格だけでなく、プレー料金に含まれるものと別途支払うものを確認しましょう。Buddy Golf（버디골프）のプライベートラウンドとTRiderの車両送迎はまとめて相談できます。
+
+## 見積もりが2通届いたらどこを見る？
+
+片方がグリーンフィーのみで、もう片方がキャディー代とカート代込みなら、前者に不足分を加えて比べます。金額が未定の項目には「要確認」と書いておくと、当日の出費を見落としにくくなります。
 
 ## プレー料金に含まれる項目を確認
 

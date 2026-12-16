@@ -1,12 +1,12 @@
 ---
-title: "タイ空港送迎でゴルフバッグとスーツケースを運ぶときの車両選び"
-description: "バンコクやパタヤへの空港送迎でゴルフバッグとスーツケースを運ぶ場合に、荷物の寸法と人数から車両を選ぶ方法を案内します。"
+title: "バンコク空港送迎｜ゴルフバッグ2本とスーツケースの車選び"
+description: "スワンナプーム空港・ドンムアン空港からゴルフバッグを運ぶときに、ケースの長さや大型荷物の個数を伝えて車種を確認する方法です。"
 slug: thailand-airport-taxi-golf-bags-ja
 lang: ja
 category: airport
 bookingService: AIRPORT_PICKUP
 date: 2026-11-13
-updated: 2026-12-08
+updated: 2026-12-16
 translationKey: thailand-airport-taxi-golf-bags
 cover: /blog/assets/photos/airport-transfer-luggage-space.jpg
 coverWidth: 1108
@@ -18,6 +18,10 @@ related:
 ---
 
 2名での空港送迎でも、機内持ち込みバッグだけの場合と、ゴルフ用ハードケースと大型スーツケースを持参する場合では、必要な荷室が違います。[TRiderの空港お迎え予約フォーム](/booking?service=AIRPORT_PICKUP&lang=ja)で、到着空港とホテルを指定して車両と料金をご確認ください。
+
+## ゴルフバッグ2本を積むときの測り方は？
+
+トラベルカバーを付けた状態で、キャスターや持ち手を含めた長さを測ります。「乗車2名、ゴルフバッグ2本のうちハードケース1本、大型スーツケース2個」と寸法を添えて伝えると、使う座席と荷室の両方を確認できます。
 
 ## 荷物の個数と最大サイズを伝える
 

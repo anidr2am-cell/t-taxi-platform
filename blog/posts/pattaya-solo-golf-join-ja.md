@@ -1,13 +1,13 @@
 ---
-title: パタヤのプライベートゴルフ｜プレーヤー2名から・LINEで送迎も相談
-description: Buddy Golfのパタヤのプライベートラウンドは、実際にプレーする方2名以上のご自身のグループでご予約いただけます。希望日・コース・人数をLINEで伝え、ゴルフと空港・ゴルフ場送迎をまとめて相談できます。
+title: "パタヤで2人だけのゴルフ｜ツーサム予約の確認方法"
+description: "パタヤで同伴者だけで回りたい方へ。プレー人数と送迎の乗車人数を分けて伝え、2人で回れるコースと時間帯を確認する方法です。"
 slug: pattaya-solo-golf-join-ja
 lang: ja
 category: golf
 bookingService: GOLF_TRANSFER
 translationKey: pattaya-solo-golf-join
 date: 2026-10-28
-updated: 2026-11-10
+updated: 2026-12-16
 related:
   - trounding-golf-join-bar-benefits-ja
   - pattaya-golf-transfer-price-ja
@@ -15,6 +15,10 @@ related:
 ---
 
 パタヤでご友人やご家族とゴルフを楽しむなら、Buddy Golfへ。海外からのお客様のゴルフ予約は、実際にプレーする方が2名以上で、ご自身のグループだけで回るプライベートラウンドです。ゴルフ日程やTRiderの空港・ゴルフ場送迎は、[LINE](https://lin.ee/55A9phq)でまとめてご相談いただけます。
+
+## プレーしない同行者も人数に入りますか？
+
+海外からのお客様のラウンドは実際にプレーする方が2名以上でお申し込みください。2名がプレーし、もう1名が車に同乗する場合は「プレー2名、乗車3名」と伝えます。見学の可否はコースにご確認ください。送迎のみならプレー人数の条件はありません。
 
 ## 予約前にプレー人数を確認
 

@@ -1,12 +1,12 @@
 ---
-title: "芭堤雅度假只打一场球｜两位球员起的私人组预约"
-description: "在芭堤雅行程中安排一天高尔夫。至少两位实际下场球员可咨询私人组，并一并确认酒店至球场的接送。"
+title: "芭提雅一日高尔夫行程｜两人打球与酒店接送"
+description: "自由行只想打一天球，怎么选开球时间？根据返回酒店的时间安排球场、往返接送和备选日期。"
 slug: pattaya-one-day-golf-zh
 lang: zh
 category: golf
 bookingService: GOLF_TRANSFER
 date: 2026-11-13
-updated: 2026-11-13
+updated: 2026-12-16
 translationKey: pattaya-one-day-golf
 cover: /blog/assets/photos/chee-chan-course.jpg
 coverWidth: 1200
@@ -17,6 +17,10 @@ related:
 ---
 
 想在芭堤雅度假期间打一场球，可以先把抵达日和返程日留给交通，在中间选一天打球。Buddy Golf 接受国际游客的私人组咨询，每组至少两位实际下场的球员。
+
+## 傍晚有约，怎么安排开球时间？
+
+如果下午五点要回到酒店，请在询价时写明“希望上午开球，下午五点前回酒店”。除了打球，还要为报到、冲澡和回程留出时间。若只剩较晚的时段，可以再问另一个日期。
 
 ## 留一个备选日期
 
