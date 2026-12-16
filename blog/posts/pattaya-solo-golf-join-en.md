@@ -20,6 +20,18 @@ Planning a private golf round in Pattaya? International visitors can enquire wit
 
 A private round for international visitors needs at least two people who will play. If two golfers and a friend need a ride, list two players and three passengers. Ask the course about spectator access separately. A transfer on its own has no two-player minimum.
 
+## Two golfers, three travellers: what should we book?
+
+Tell the club how many people will play and the driver how many will ride. These examples cover international visitors.
+
+| Players / riders | What to request |
+| --- | --- |
+| 2 / 2 | Ask if the club will keep the pairing private |
+| 2 / 3 | Check spectator access and a seat for the guest |
+| 1 / 2 | Vehicle only through this service |
+
+If the club can offer only a shared start, ask for another time or course. [Compare dates for a one-day round](/blog/pattaya-one-day-golf-en).
+
 ## Bring your own group of at least two golfers
 
 Count only the people who will play. Buddy Golf accepts private golf requests for international visitors with two or more golfers in their party. We check whether your preferred course can accommodate your party size and date, then confirm available tee times and prices. You can book a TRider transfer on its own under the regular vehicle booking terms.

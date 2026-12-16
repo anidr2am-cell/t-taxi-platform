@@ -15,6 +15,18 @@ related:
 
 Pattaya golf costs are easier to compare when the date and inclusions match. Buddy Golf can help international visitors plan a private round for their own group of at least two golfers and discuss TRider transfers in the same conversation.
 
+## When is the package cheaper than the green fee?
+
+Compare the same date, tee time and number of holes. In this example the package covers a caddie and cart.
+
+| Per player | Green fee only | Package |
+| --- | --- | --- |
+| Caddie and cart | Add both fees | Already covered |
+| Tip | Check separately | Check separately |
+| Transport | Add your share | Check pickup area |
+
+If the package costs THB 500 more, it saves money only when the missing fees exceed THB 500 and all other costs match. This is an example, not a course quote. [Plan one round around your hotel stay](/blog/pattaya-one-day-golf-en).
+
 ## Which quote costs less by the end of the day?
 
 Suppose one course quotes only a green fee and another includes a caddie and cart. Add the missing items to the first quote before comparing totals. Mark anything still unpriced as pending so it doesn’t disappear from your budget.
