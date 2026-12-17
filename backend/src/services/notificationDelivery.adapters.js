@@ -240,17 +240,19 @@ class FcmNotificationAdapter {
   async getAdmin() {
     if (this.admin) return this.admin;
     // eslint-disable-next-line global-require
-    this.admin = require('firebase-admin');
+    const { cert, getApps, initializeApp } = require('firebase-admin/app');
+    const { getMessaging } = require('firebase-admin/messaging');
+    this.admin = { cert, getApps, initializeApp, getMessaging };
     return this.admin;
   }
 
   buildFirebaseCredential(admin) {
     if (this.firebase.serviceAccountPath) {
       const raw = fs.readFileSync(this.firebase.serviceAccountPath, 'utf8');
-      return admin.credential.cert(JSON.parse(raw));
+      return admin.cert(JSON.parse(raw));
     }
     if (this.firebase.clientEmail && this.firebase.privateKey) {
-      return admin.credential.cert({
+      return admin.cert({
         projectId: this.firebase.projectId,
         clientEmail: this.firebase.clientEmail,
         privateKey: this.firebase.privateKey.replace(/\\n/g, '\n'),
@@ -270,7 +272,7 @@ class FcmNotificationAdapter {
     }
 
     const admin = await this.getAdmin();
-    if (!admin.apps?.length) {
+    if (!admin.getApps().length) {
       const credential = this.buildFirebaseCredential(admin);
       if (!credential) {
         return { status: DELIVERY_STATUS.SKIPPED, error: CONFIG_MISSING };
@@ -279,7 +281,7 @@ class FcmNotificationAdapter {
     }
 
     try {
-      await admin.messaging().send({
+      await admin.getMessaging().send({
         token,
         ...this.buildMessage(notification),
       });
