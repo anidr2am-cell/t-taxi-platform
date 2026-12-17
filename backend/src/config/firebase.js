@@ -15,16 +15,16 @@ function initFirebase() {
   const fb = env.firebase;
 
   try {
-    const admin = require('firebase-admin');
+    const admin = require('firebase-admin/app');
 
     if (fb.serviceAccountPath) {
       const serviceAccount = require(path.resolve(fb.serviceAccountPath));
       firebaseApp = admin.initializeApp({
-        credential: admin.credential.cert(serviceAccount),
+        credential: admin.cert(serviceAccount),
       });
     } else if (fb.projectId && fb.clientEmail && fb.privateKey) {
       firebaseApp = admin.initializeApp({
-        credential: admin.credential.cert({
+        credential: admin.cert({
           projectId: fb.projectId,
           clientEmail: fb.clientEmail,
           privateKey: fb.privateKey.replace(/\\n/g, '\n'),

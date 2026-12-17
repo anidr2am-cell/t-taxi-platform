@@ -294,18 +294,15 @@ test('FCM adapter delivers when only serviceAccountPath is configured', async ()
   let initializeArgs = null;
   let sendCalled = false;
   const admin = {
-    apps: [],
-    credential: {
-      cert(serviceAccount) {
-        return { serviceAccount };
-      },
+    getApps: () => [],
+    cert(serviceAccount) {
+      return { serviceAccount };
     },
     initializeApp(options) {
       initializeArgs = options;
-      this.apps.push({});
       return {};
     },
-    messaging() {
+    getMessaging() {
       return {
         async send() {
           sendCalled = true;
@@ -344,13 +341,8 @@ test('FCM adapter marks invalid registration token as permanent failure', async 
       privateKey: 'private-key',
     },
     admin: {
-      apps: [{}],
-      credential: {
-        cert() {
-          return {};
-        },
-      },
-      messaging: () => ({
+      getApps: () => [{}],
+      getMessaging: () => ({
         async send() {
           const err = new Error('Requested entity was not found.');
           err.code = 'messaging/registration-token-not-registered';
