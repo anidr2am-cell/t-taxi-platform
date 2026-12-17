@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 700" preserveAspectRatio="xMidYMid slice">
+<style>@media(max-width:420px){text{font-size:34px}}</style>
+<defs>
+<pattern id="roads" width="132" height="100" patternTransform="rotate(-24)" patternUnits="userSpaceOnUse">
+<path d="M0 0h132v100H0zM28 0v100M66 0v100M0 30h132M28 66h104M99 30v70" fill="none" stroke="white" stroke-width="3"/>
+</pattern>
+</defs>
+<path fill="#bce4f6" d="M0 0h720v700H0z"/>
+<g fill="#e2ebee">
+<path id="land" d="M0 0H720V700H484L463 646L473 609L455 570L467 540L420 509L402 449L365 437L356 402L382 380L340 341L290 327L238 346L188 323L102 344L0 320Z"/>
+</g>
+<use href="#land" fill="url(#roads)" style="fill:url(#roads)"/>
+<path fill="#cce5d2" d="M605 247l150-62v235l-109 42-61-70 50-32zM335 43l100 8-18 62-70-4zM178 226l66-55 39 64-60 69z"/>
+<path d="M154 0Q125 88 176 126T206 238T271 335" fill="none" stroke="#bce4f6" stroke-width="16"/>
+<path d="M0 235Q314 100 528 188T750 155M423 -30L492 286Q558 450 750 466M280 0L407 277L750 347M360 320L524 417L538 700" fill="none" stroke="white" stroke-width="10"/>
+<g transform="translate(0 0)">
+<path d="M306 191C410 191 401 254 467 289S456 403 514 441L477 553" stroke="white" stroke-width="13" fill="none"/>
+<path d="M306 191C410 191 401 254 467 289S456 403 514 441L477 553" stroke="#165bc0" stroke-width="7" fill="none"/>
+<g fill="#1552b2" stroke="white" stroke-width="6">
+<circle cx="306" cy="191" r="14"/>
+<circle cx="477" cy="553" r="14"/>
+</g>
+<g font-family="Arial" font-size="18" font-weight="bold" text-anchor="middle">
+<rect x="236" y="115" width="140" height="53" rx="15" fill="#fff"/>
+<text x="306" y="151" fill="#0b3061">BKK</text>
+<rect x="373" y="582" width="192" height="55" rx="15" fill="#103770"/>
+<text x="469" y="618" fill="white">PATTAYA</text>
+</g>
+</g>
+</svg>
