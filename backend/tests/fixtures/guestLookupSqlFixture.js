@@ -29,10 +29,11 @@ async function prepareGuestLookupFixture(pool) {
     `CREATE TABLE IF NOT EXISTS airports(id INT PRIMARY KEY,iata_code VARCHAR(5),deleted_at DATETIME)`,
     `CREATE TABLE IF NOT EXISTS booking_driver_assignments(id INT PRIMARY KEY,booking_id INT,driver_id INT,driver_vehicle_id INT,is_active TINYINT,assignment_reason VARCHAR(80),updated_at DATETIME,deleted_at DATETIME)`,
     `CREATE TABLE IF NOT EXISTS drivers(id INT PRIMARY KEY,user_id INT,name VARCHAR(80),phone VARCHAR(30),deleted_at DATETIME)`,
-    `CREATE TABLE IF NOT EXISTS driver_vehicles(id INT PRIMARY KEY,plate_number VARCHAR(30),model_name VARCHAR(50),color VARCHAR(30),vehicle_type_id INT,deleted_at DATETIME)`,
+    `CREATE TABLE IF NOT EXISTS driver_vehicles(id INT PRIMARY KEY,driver_id INT,plate_number VARCHAR(30),model_name VARCHAR(50),color VARCHAR(30),vehicle_type_id INT,deleted_at DATETIME)`,
     `CREATE TABLE IF NOT EXISTS booking_charge_items(booking_id INT,charge_type VARCHAR(30),deleted_at DATETIME)`,
     `CREATE TABLE IF NOT EXISTS files(id INT PRIMARY KEY,entity_type VARCHAR(40),entity_id INT,deleted_at DATETIME)`,
-    `CREATE TABLE IF NOT EXISTS driver_applications(id INT PRIMARY KEY,approved_driver_id INT,status VARCHAR(30),deleted_at DATETIME)`,
+    `CREATE TABLE IF NOT EXISTS driver_applications(id INT PRIMARY KEY,approved_driver_id INT,vehicle_plate_number VARCHAR(30),status VARCHAR(30),deleted_at DATETIME)`,
+    `CREATE TABLE IF NOT EXISTS driver_vehicle_files(driver_vehicle_id INT,category VARCHAR(40),file_id INT,sort_order INT)`,
     `CREATE TABLE IF NOT EXISTS driver_application_files(driver_application_id INT,category VARCHAR(40),file_id INT,sort_order INT)`,
     `CREATE TABLE IF NOT EXISTS guest_access_tokens(id INT AUTO_INCREMENT PRIMARY KEY,booking_id INT,token_hash VARCHAR(64),expires_at DATETIME)`,
   ];

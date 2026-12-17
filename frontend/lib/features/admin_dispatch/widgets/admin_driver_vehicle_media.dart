@@ -1,4 +1,5 @@
 import 'dart:typed_data';
+import 'vehicle_media_editor.dart';
 import 'package:flutter/material.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../theme/app_tokens.dart';
@@ -118,12 +119,38 @@ class _AdminDriverVehicleMediaState extends State<AdminDriverVehicleMedia> {
               );
             }
             if (!snapshot.hasData) return const LinearProgressIndicator();
-            if (snapshot.data!.isEmpty) {
-              return Text(l.t('admin_vehicle_no_files'));
-            }
             return Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
+                OutlinedButton.icon(
+                  onPressed: _saving ? null : () async {
+                    final result = await showDialog<Map<String, dynamic>>(
+                      context: context,
+                      barrierDismissible: false,
+                      builder: (_) => VehicleMediaEditor(
+                        api: widget.api,
+                        driverId: widget.driverId,
+                        vehicleId: _vehicleId,
+                        plate: widget.vehicle['plateNumber']?.toString() ?? '',
+                        expiresOn: _insurance['expiresOn']?.toString(),
+                        media: snapshot.data!,
+                      ),
+                    );
+                    if (!mounted || result == null) return;
+                    setState(() {
+                      _insurance = result;
+                      _error = null;
+                      _bytes.clear();
+                      _media = widget.api.getDriverVehicleMedia(widget.driverId, _vehicleId);
+                    });
+                    if (!context.mounted) return;
+                    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(l.t('media_saved'))));
+                    widget.onChanged?.call();
+                  },
+                  icon: const Icon(Icons.drive_folder_upload_outlined),
+                  label: Text(l.t('media_edit')),
+                ),
+                if (snapshot.data!.isEmpty) Text(l.t('admin_vehicle_no_files')),
                 for (final raw in snapshot.data!)
                   _file(Map<String, dynamic>.from(raw as Map)),
               ],

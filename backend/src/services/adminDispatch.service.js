@@ -981,6 +981,8 @@ class AdminDispatchService {
           WHERE da.approved_driver_id = v.driver_id AND da.status = 'APPROVED'
             AND da.deleted_at IS NULL AND da.vehicle_plate_number = v.plate_number
             AND af.category = 'DRIVER_VEHICLE_PHOTO'
+            AND NOT EXISTS (SELECT 1 FROM driver_vehicle_files current_files
+              WHERE current_files.driver_vehicle_id=v.id AND current_files.category=af.category)
       ) AND f.deleted_at IS NULL
         AND f.mime_type IN ('image/jpeg','image/png','image/webp')
       WHERE b.booking_number = ? AND b.deleted_at IS NULL

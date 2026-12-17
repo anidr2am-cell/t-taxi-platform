@@ -877,7 +877,12 @@ class BookingRepository {
           dv.color AS assigned_vehicle_color,
           av.code AS assigned_vehicle_type_code,
           av.name AS assigned_vehicle_type_name,
-          (
+          COALESCE((
+            SELECT vf.file_id FROM driver_vehicle_files vf
+            JOIN files current_photo ON current_photo.id=vf.file_id AND current_photo.deleted_at IS NULL
+            WHERE vf.driver_vehicle_id=dv.id AND dv.driver_id=d.id AND vf.category='DRIVER_VEHICLE_PHOTO'
+            ORDER BY vf.sort_order, vf.file_id LIMIT 1
+          ), (
             SELECT f.id
             FROM driver_applications da
             INNER JOIN driver_application_files daf
@@ -887,11 +892,12 @@ class BookingRepository {
               ON f.id = daf.file_id
              AND f.deleted_at IS NULL
             WHERE da.approved_driver_id = d.id
+              AND (dv.id IS NULL OR da.vehicle_plate_number = dv.plate_number)
               AND da.status = 'APPROVED'
               AND da.deleted_at IS NULL
             ORDER BY daf.sort_order ASC, f.id ASC
             LIMIT 1
-          ) AS driver_vehicle_photo_file_id
+          )) AS driver_vehicle_photo_file_id
     `;
   }
 
@@ -1096,13 +1102,17 @@ class BookingRepository {
           AND history.deleted_at IS NULL AND (history.is_active=1 OR b.status IN ('SETTLEMENT_PENDING','COMPLETED'))
         ORDER BY history.is_active DESC,history.updated_at DESC,history.id DESC LIMIT 1)
       JOIN drivers d ON d.id=bda.driver_id AND d.deleted_at IS NULL
-      JOIN driver_applications da ON da.approved_driver_id=d.id AND da.status='APPROVED' AND da.deleted_at IS NULL
-      JOIN driver_application_files daf ON daf.driver_application_id=da.id AND daf.category='DRIVER_VEHICLE_PHOTO'
-      JOIN files f ON f.id=daf.file_id AND f.deleted_at IS NULL
+      LEFT JOIN driver_vehicles dv ON dv.id=bda.driver_vehicle_id AND dv.driver_id=d.id AND dv.deleted_at IS NULL
+      LEFT JOIN driver_vehicle_files vf ON vf.driver_vehicle_id=dv.id AND vf.category='DRIVER_VEHICLE_PHOTO'
+      LEFT JOIN driver_applications da ON vf.file_id IS NULL AND da.approved_driver_id=d.id
+        AND da.status='APPROVED' AND da.deleted_at IS NULL
+        AND (dv.id IS NULL OR da.vehicle_plate_number=dv.plate_number)
+      LEFT JOIN driver_application_files daf ON daf.driver_application_id=da.id AND daf.category='DRIVER_VEHICLE_PHOTO'
+      JOIN files f ON f.id=COALESCE(vf.file_id,daf.file_id) AND f.deleted_at IS NULL
       WHERE b.id=? AND b.deleted_at IS NULL AND b.is_archived=0
         AND (? IS NULL OR EXISTS(SELECT 1 FROM guest_access_tokens gat WHERE gat.booking_id=b.id
           AND gat.token_hash=? AND gat.revoked_at IS NULL AND gat.expires_at>CURRENT_TIMESTAMP))
-      ORDER BY daf.sort_order ASC,f.id DESC LIMIT 50`,[bookingId,tokenHash,tokenHash]);
+      ORDER BY COALESCE(vf.sort_order,daf.sort_order) ASC,f.id DESC LIMIT 50`,[bookingId,tokenHash,tokenHash]);
     return rows;
   }
 

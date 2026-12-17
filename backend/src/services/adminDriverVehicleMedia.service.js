@@ -17,6 +17,8 @@ async function files(driverId, vehicleId, fileId = null, db = pool, storage = fs
         AND da.status='APPROVED' AND da.deleted_at IS NULL
       JOIN driver_vehicles av ON av.driver_id=da.approved_driver_id
         AND av.plate_number=da.vehicle_plate_number AND av.deleted_at IS NULL
+      WHERE NOT EXISTS (SELECT 1 FROM driver_vehicle_files current_files
+        WHERE current_files.driver_vehicle_id=av.id AND current_files.category=af.category)
     ) m ON m.vehicle_id=v.id
     JOIN files f ON f.id=m.file_id AND f.deleted_at IS NULL
     WHERE v.id=? AND v.driver_id=? AND v.deleted_at IS NULL
