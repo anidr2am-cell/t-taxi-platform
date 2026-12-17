@@ -1,0 +1,91 @@
+:root{--primary:#1252bb;--dark:#103770;--light:#ebf2ff;--ink:#112a3b;--muted:#526879}
+body{background:white;color:var(--ink)}
+.symbol{width:21px;height:21px;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;fill:none;flex:none}
+.transfer{position:relative;background:#f4f8fc}
+.map-art{position:absolute;right:0;top:0;width:54%;height:100%;object-fit:cover;mask-image:linear-gradient(90deg,transparent,black 25%)}
+.transfer .hero{position:relative;display:block;padding:54px 0 30px;scroll-margin-top:80px}
+.hero>*{width:min(550px,51%);max-width:none}
+.hero .eyebrow{display:flex;align-items:center;color:var(--primary);font:600 12px Arial;letter-spacing:2.5px;gap:11px;margin:0}
+.hero .eyebrow:before{content:"";width:31px;height:2px;background:currentColor}
+.hero h1{color:var(--ink);font-size:clamp(32px,3.1vw,44px);font-weight:750;line-height:1.3;margin:13px 0 0;letter-spacing:-.05em}
+.hero h1 span{color:var(--primary)}
+.hero .booking-panel{padding:25px 27px;border:0;border-radius:21px;box-shadow:0 16px 52px #142e4614}
+.hero .service-grid{display:flex;justify-content:space-between;gap:6px;margin:0 0 19px;border-bottom:1px solid var(--border)}
+.hero .service-grid .service{display:flex;flex-direction:row;justify-content:center;align-items:center;text-align:center;gap:6px;min-width:0;min-height:44px;padding:0 0 14px;border:0;border-radius:0;color:var(--muted);background:transparent}
+.hero .service-grid .service[aria-current=true]{color:var(--primary);box-shadow:0 3px currentColor}
+.hero .service strong{font-size:16px;font-weight:600;color:inherit;margin:0}
+.hero .service-grid span{display:flex;color:inherit}
+.hero .service small{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.hero a:focus-visible,.hero button:focus-visible,.hero select:focus-visible,.hero input:focus-visible,summary:focus-visible{outline:3px solid #1252bb;outline-offset:3px}
+.hero .quick-booking,.hero .route-fields{display:flex;flex-direction:column;gap:10px;margin:0}
+.hero .route-field{position:relative;background:#f4f7fb;padding:10px 12px 9px 46px;border-radius:12px}
+.route-field>.symbol{position:absolute;left:14px;top:25px;color:var(--primary)}
+.hero .route-field label{display:block;color:var(--muted);font-size:14px;font-weight:500;margin:0;line-height:20px}
+.hero .route-field select,.hero .route-field input{background:transparent;color:var(--ink);border:0;min-height:44px;height:44px;font-weight:600;padding:0;width:100%;margin:-3px 0 -5px;font-size:17px}
+.route-field:has([aria-invalid=true]){box-shadow:inset 0 0 0 2px #a52f25}
+.route-field .place-results:not(:empty){margin:8px 0 0 -34px}
+#quick-status:empty{display:none}
+.hero .primary-action{display:flex;align-items:center;justify-content:center;gap:12px;font-size:18px;min-height:56px;background:var(--primary);margin:0}
+.hero .primary-action::after{content:"→";font-size:21px}
+.hero .primary-action:hover{background:var(--dark)}
+.hero .quick-booking .next-help{margin:0;text-align:center;line-height:1.45}
+.hero #hero-support{display:flex;align-items:center;justify-content:center;gap:7px;color:var(--primary);margin:0}
+.hero .quick-booking #hero-support a{border:0!important;padding:0;min-height:44px;display:flex;align-items:center;font-size:16px}
+.hero #quick-skip:not(:focus){position:absolute;clip-path:inset(50%);height:1px;width:1px;overflow:hidden;min-height:0;padding:0}
+.hero form:has(.field-error:not([hidden])) #quick-skip,.hero form:has(#quick-status:not(:empty)) #quick-skip:not(:focus){position:static;clip-path:none;width:auto;height:auto;min-height:44px}
+.benefits{display:flex;align-items:center;margin:28px 0 0}
+.benefits span{flex:1;display:flex;gap:7px;align-items:center;justify-content:center;text-align:center;font-size:15px;font-weight:600;line-height:1.45}
+.benefits span+span{border-left:1px solid #d3dfea}
+.benefits svg{color:var(--primary)}
+.home-block{scroll-margin-top:86px;border-bottom:1px solid var(--border)}
+.home-block>summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;margin:auto;width:min(1120px,90%);padding:20px 0;color:var(--dark);font-size:18px;font-weight:650}
+.home-block>summary::-webkit-details-marker{display:none}
+.home-block:not(#fares)>summary:after{content:"+"}
+.home-block[open]>summary:after{content:"−"}
+.home-block[open]>summary svg{transform:rotate(90deg)}
+.home-block .section,#support,#golf-consult{padding-block:32px}
+.home-block .hero-price{margin-top:12px}
+#fares>p{padding-bottom:22px}
+#support .support-panel{padding:26px}
+@media(max-width:1100px){
+.hero .service-grid .service,.benefits span{flex-direction:column}
+}
+@media(max-width:900px){
+.transfer .hero{width:min(92%,550px);padding:28px 0 22px}
+.hero>*{width:100%}
+.map-art{height:156px;width:44%;right:0;object-fit:cover}
+.transfer .hero-intro{width:61%;min-height:106px;margin-bottom:20px}
+.hero .eyebrow{font-size:10px;letter-spacing:1.4px}
+.hero .eyebrow:before{width:20px}
+.hero h1{font-size:clamp(21px,6.15vw,28px);line-height:1.4;margin:10px 0 0;word-break:keep-all}
+.hero .booking-panel{padding:17px 15px 11px}
+.hero .service-grid{gap:0;border:none;margin-bottom:14px}
+.hero .service-grid .service{flex:1;min-height:66px;border-radius:12px;padding:6px 1px;gap:5px}
+.hero .service-grid .service[aria-current=true]{background:var(--light);box-shadow:none}
+.hero .service-grid strong{font-size:14px;line-height:1.35;overflow-wrap:anywhere}
+.hero .primary-action{min-height:54px;font-size:17px}
+.hero .quick-booking{gap:8px}
+.benefits{margin-top:24px}
+.benefits span{font-size:14px;padding:0 3px}
+.home-block>summary{font-size:16px}
+.nav{min-height:62px}
+.logo{width:80px}
+}
+@media(min-width:501px) and (max-width:900px){.map-art{width:50%;object-position:50% 40%}}
+@media(max-width:500px){
+.map-art{width:43%;height:154px;object-fit:fill}
+.nav-actions .language,.nav-actions .language select{flex-basis:105px;width:105px}
+.nav-actions{gap:8px}
+:lang(th) .service-grid,:lang(en) .service-grid{display:grid;grid-template-columns:1fr 1fr}
+:is(html:lang(th),html:lang(en)) .hero .service-grid .service{flex-direction:row;min-height:44px}
+}
+.hero #hero-support{flex-flow:row nowrap}
+.hero #hero-support a{flex:0 1 auto;width:auto}
+.hero .route-field:has(select[hidden])>.symbol:first-child,
+.hero .route-field:has(select:not([hidden]))>.symbol:nth-child(2){display:none}
+.home-block>summary::after{display:none}
+.home-block:not(#fares)>summary::after{display:block}
+@media(max-width:500px){
+  .transfer .hero-intro{width:66%}
+  .hero:lang(ko) h1{font-size:6vw}
+}
