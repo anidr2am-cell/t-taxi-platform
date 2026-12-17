@@ -418,6 +418,31 @@ class AdminDispatchApiService {
     await _request('POST', '/admin/drivers/$driverId/delete', body: {'reason': reason});
   }
 
+  Future<Map<String, dynamic>> uploadVehicleMedia(
+    int driverId, int vehicleId, {
+    required Map<String, String> fields,
+    required List<http.MultipartFile> files,
+  }) async {
+    final token = await getSavedToken();
+    if (token == null || token.isEmpty) {
+      throw const AdminDispatchApiException('Unauthorized');
+    }
+    final request = http.MultipartRequest(
+      'POST', Uri.parse('$_base/admin/drivers/$driverId/vehicles/$vehicleId/media'),
+    )
+      ..headers['Authorization'] = 'Bearer $token'
+      ..fields.addAll(fields)
+      ..files.addAll(files);
+    final response = await http.Response.fromStream(
+      await (_client?.send(request) ?? request.send()),
+    );
+    if (response.statusCode >= 400) {
+      throw AdminDispatchApiException('Upload failed', errorCode: response.statusCode.toString());
+    }
+    final json = jsonDecode(utf8.decode(response.bodyBytes)) as Map;
+    return Map<String, dynamic>.from(json['data']['insurance'] as Map);
+  }
+
   Future<List<dynamic>> getDriverVehicleMedia(int driverId, int vehicleId) async =>
       List<dynamic>.from(await _request('GET', '/admin/drivers/$driverId/vehicles/$vehicleId/media') as List);
 

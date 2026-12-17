@@ -51,6 +51,13 @@ const vehicleMediaParams = Joi.object({
   id: Joi.number().integer().positive().required(),
   vehicleId: Joi.number().integer().positive().required(),
 });
+const vehicleUpload = require('../services/adminVehicleUpload.service');
+router.post('/drivers/:id/vehicles/:vehicleId/media', adminOnly,
+  validate({ params: vehicleMediaParams }),
+  vehicleUpload.receive,
+  asyncHandler(async (req, res) => success(res, await vehicleUpload.save(
+    Number(req.params.id), Number(req.params.vehicleId), req.user, req.body || {}, req.files))),
+);
 router.get('/drivers/:id/vehicles/:vehicleId/media', adminOnly,
   validate({ params: vehicleMediaParams }),
   asyncHandler(async (req, res) => success(res, await require('../services/adminDriverVehicleMedia.service')

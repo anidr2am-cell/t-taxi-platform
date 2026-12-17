@@ -1,5 +1,8 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
+const tmp = require('node:fs').mkdtempSync(require('node:path').join(require('node:os').tmpdir(), 'qa-media-'));
+process.env.UPLOAD_DIR = tmp;
+test.after(() => require('node:fs').rmSync(tmp, { recursive: true, force: true }));
 const { driverInsurance, validInsuranceDate } = require('../src/utils/driverInsurance.util');
 const { files, updateInsurance } = require('../src/services/adminDriverVehicleMedia.service');
 
@@ -76,6 +79,7 @@ test('media and insurance routes require administrator authentication', async ()
   const app = require('../src/app');
   const driver = jwt.sign({ sub: 6, role: 'DRIVER', type: 'access' }, process.env.JWT_ACCESS_SECRET, { expiresIn: '1h' });
   for (const [method, path] of [
+    ['post', '/api/v1/admin/drivers/6/vehicles/3/media'],
     ['get', '/api/v1/admin/drivers/6/vehicles/3/media'],
     ['get', '/api/v1/admin/drivers/6/vehicles/3/media/8'],
     ['patch', '/api/v1/admin/drivers/6/vehicles/3/insurance'],
@@ -83,6 +87,25 @@ test('media and insurance routes require administrator authentication', async ()
     assert.equal((await request(app)[method](path)).status, 401);
     assert.equal((await request(app)[method](path).set('Authorization', 'Bearer ' + driver)).status, 403);
   }
+});
+
+test('invalid uploads never reach a database transaction or leave staged files', async () => {
+  const { receive, save } = require('../src/services/adminVehicleUpload.service');
+  const express = require('express');
+  const app = express();
+  const request = require('supertest');
+  const db = { getConnection: () => assert.fail('Invalid uploads must not start a transaction') };
+  app.post('/', receive, (req, res, next) => save(6, 3, { id: 1 }, req.body, req.files, db)
+    .then(result => res.json(result)).catch(next));
+  app.use((err, req, res, next) => res.status(err.statusCode || 500).end());
+  const pdf = Buffer.from('%PDF-1.4');
+  await request(app).post('/').attach('vehiclePhotos', pdf, 'policy.jpg').expect(400);
+  await request(app).post('/').attach('insuranceCertificate', pdf, 'policy.pdf').expect(400);
+  await request(app).post('/').field('expiresOn', '2027-02-29')
+    .attach('insuranceCertificate', pdf, 'policy.pdf').expect(400);
+  await request(app).post('/').attach('vehicleRegistration', pdf, 'reg.pdf').expect(400);
+  const fs = require('node:fs');
+  assert.equal(fs.readdirSync(tmp, { recursive: true, withFileTypes: true }).filter(f => f.isFile()).length, 0);
 });
 
 test('MariaDB migration round-trip and vehicle-bound registration media', {
@@ -137,6 +160,61 @@ test('MariaDB migration round-trip and vehicle-bound registration media', {
     assert.equal(saved.expiresOn, '2027-05-01');
     const [[audit]] = await connection.query('SELECT COUNT(*) AS count FROM audit_logs');
     assert.equal(audit.count, 1);
+    // Real disk + multipart request and real SQL, scoped to this temporary database.
+    await connection.query('ALTER TABLE files MODIFY id INT AUTO_INCREMENT, ADD entity_type VARCHAR(40), ADD entity_id INT, ADD storage_provider VARCHAR(20), ADD file_url TEXT, ADD file_size INT, ADD original_filename TEXT, ADD uploaded_by_user_id INT, ADD created_by INT, ADD updated_by INT');
+    await connection.query('ALTER TABLE driver_vehicle_files ADD sort_order INT DEFAULT 0, ADD UNIQUE KEY (file_id)');
+    const { receive, save } = require('../src/services/adminVehicleUpload.service');
+    const express = require('express');
+    const app = express();
+    app.post('/', receive, (req, res, next) => save(6, 3, { id: 1 }, req.body, req.files, db)
+      .then(result => res.json(result)).catch(next));
+    app.use((err, req, res, next) => res.status(err.statusCode || 500).end());
+    const request = require('supertest');
+    const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVQIHWP4z8DwHwAFgAI/ScLbtAAAAABJRU5ErkJggg==','base64');
+    const form = version => request(app).post('/').field('plate','QA123').field('version',version);
+    const result = await form('12,11').field('mode','replace').field('previousExpiry','2027-05-01')
+      .field('expiresOn','2028-02-29').attach('vehiclePhotos',png,'car.png')
+      .attach('insuranceCertificate',Buffer.from('%PDF-1.4'),'policy.pdf').expect(200);
+    assert.equal(result.body.insurance.expiresOn,'2028-02-29');
+    const current = await files(6,3,null,db);
+    assert.equal(current.length,2);
+    assert(current.every(f => f.available && f.fileId>99));
+    const version = current.map(f=>f.fileId).join(',');
+    await form('12,11').field('mode','replace').attach('vehiclePhotos',png,'old.png').expect(409);
+    await form(version).field('mode','append').attach('vehiclePhotos',png,'more.png').expect(200);
+    const updated = await files(6,3,null,db);
+    assert.equal(updated.length,3);
+    assert.equal(updated.filter(f=>f.category==='DRIVER_INSURANCE_CERTIFICATE').length,1);
+    assert.deepEqual((await files(7,4,null,db,storage)).map(f=>f.fileId),[99]);
+    await connection.query('ALTER TABLE driver_application_files ADD sort_order INT DEFAULT 0');
+    const bookingRepo = new (require('../src/repositories/booking.repository'))(db);
+    await connection.query('CREATE TABLE bookings (id INT,deleted_at DATETIME,is_archived INT,status VARCHAR(20))');
+    await connection.query('CREATE TABLE booking_driver_assignments (id INT,booking_id INT,driver_id INT,driver_vehicle_id INT,deleted_at DATETIME,is_active INT,updated_at DATETIME)');
+    await connection.query('CREATE TABLE guest_access_tokens (booking_id INT,token_hash VARCHAR(80),revoked_at DATETIME,expires_at DATETIME)');
+    await connection.query("INSERT INTO bookings VALUES(10,NULL,0,'ASSIGNED')");
+    await connection.query("INSERT INTO booking_driver_assignments VALUES(1,10,6,3,NULL,1,NOW())");
+    assert.deepEqual((await bookingRepo.findAssignedDriverVehiclePhotoFiles(10)).map(f=>f.mime_type),['image/png','image/png']);
+    assert.deepEqual(await bookingRepo.findAssignedDriverVehiclePhotoFiles(10,'wrong'),[]);
+    // New vehicle with no application match and no previous expiry (mobile file MIME).
+    await connection.query("INSERT INTO driver_vehicles (id, driver_id, plate_number) VALUES (5,6,'QA456')");
+    const pool = require('../src/config/database').pool;
+    const original = pool.getConnection;
+    pool.getConnection = db.getConnection;
+    try {
+      const token = require('jsonwebtoken').sign({ sub: 1, role: 'ADMIN', type: 'access' },
+        process.env.JWT_ACCESS_SECRET, { expiresIn: '5m' });
+      await request(require('../src/app')).post('/api/v1/admin/drivers/6/vehicles/5/media')
+        .set('Authorization', 'Bearer ' + token)
+        .field('version','').field('plate','QA456').field('mode','append')
+        .field('previousExpiry','').field('expiresOn','2029-01-01')
+        .attach('vehiclePhotos',png,{filename:'car.png',contentType:'application/octet-stream'})
+        .attach('insuranceCertificate',Buffer.from('%PDF-1.4'),{filename:'cert.pdf',contentType:'application/octet-stream'})
+        .expect(200);
+      assert.equal((await files(6,5,null,db)).filter(f=>f.available).length,2);
+    } finally { pool.getConnection = original; }
+    await connection.query('DROP TABLE audit_logs');
+    await form(updated.map(f=>f.fileId).join(',')).field('mode','replace').attach('vehiclePhotos',png,'rollback.png').expect(500);
+    assert.deepEqual(await files(6,3,null,db),updated);
     await connection.query(rollback);
     await assert.rejects(connection.query('SELECT insurance_expires_on FROM driver_vehicles'), { code: 'ER_BAD_FIELD_ERROR' });
     await connection.query(apply);
