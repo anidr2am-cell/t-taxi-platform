@@ -32,6 +32,7 @@ class PlacesService {
 
   normalizeLanguage(language) {
     const value = String(language ?? '').trim().toLowerCase();
+    if (value === 'zh-tw') return 'zh-TW';
     return /^[a-z]{2}$/.test(value) ? value : 'en';
   }
 

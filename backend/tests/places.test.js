@@ -33,6 +33,28 @@ describe('Places routes', () => {
     container.register('placesService', () => new PlacesService({ apiKey: '' }, createHttpClient({}, [])));
   });
 
+  test('both Places endpoints preserve booking languages and reject invalid region tags', async () => {
+    const calls = [];
+    container.register('placesService', () => new PlacesService(config, createHttpClient({
+      id: 'place-1',
+      displayName: { text: 'Hilton Pattaya' },
+      formattedAddress: 'Pattaya',
+      location: { latitude: 12.9348, longitude: 100.8826 },
+    }, calls)));
+
+    for (const language of ['ko', 'en', 'ja', 'zh', 'zh-TW', 'zh-tw', 'th']) {
+      const expected = language === 'zh-tw' ? 'zh-TW' : language;
+      await request(app).get('/api/v1/places/autocomplete').query({ input: 'Hilton', language }).expect(200);
+      assert.equal(calls.pop().body.languageCode, expected);
+      await request(app).get('/api/v1/places/details').query({ placeId: 'place-1', language }).expect(200);
+      assert.equal(calls.pop().options.params.languageCode, expected);
+    }
+
+    await request(app).get('/api/v1/places/autocomplete').query({ input: 'Hilton', language: 'zh-XX' }).expect(400);
+    await request(app).get('/api/v1/places/details').query({ placeId: 'place-1', language: 'zh-XX' }).expect(400);
+    assert.equal(calls.length, 0);
+  });
+
   test('GET /api/v1/places/autocomplete is mounted and returns predictions', async () => {
     const calls = [];
     container.register('placesService', () => new PlacesService(config, createHttpClient({
