@@ -7,6 +7,32 @@ const logger = require('../utils/logger');
 const BASE_URL = 'https://places.googleapis.com/v1';
 const TIMEOUT_MS = 5000;
 
+// Google can return Simplified Chinese predictions and English details for
+// the same place. Keep reviewed Taiwan names scoped to exact provider IDs.
+const taiwanNames = new Map([
+  ['ChIJm3fTmwWWAjERWKKhI-eRcQM', '芭達雅希爾頓酒店'],
+]);
+
+let convertToTraditional;
+function taiwanText(text) {
+  if (!/\p{Script=Han}/u.test(text)) return text;
+  convertToTraditional ??= require('opencc-js').Converter({ from: 'cn', to: 'tw' });
+  return convertToTraditional(text).replaceAll('芭提雅', '芭達雅');
+}
+
+function localizePlace(place, language, field) {
+  if (language !== 'zh-TW') return place;
+  const original = place[field];
+  const label = original.trim() && (taiwanNames.get(place.placeId) || taiwanText(original));
+  if (field === 'mainText') {
+    const description = original && place.description.startsWith(original)
+      ? label + taiwanText(place.description.slice(original.length))
+      : taiwanText(place.description);
+    return { ...place, mainText: label, description, secondaryText: taiwanText(place.secondaryText) };
+  }
+  return { ...place, name: label };
+}
+
 class PlacesService {
   constructor(config, httpClient = axios) {
     this.config = config;
@@ -145,7 +171,8 @@ class PlacesService {
       });
 
       return {
-        predictions: (response.data?.suggestions ?? []).map((item) => this.normalizePrediction(item)),
+        predictions: (response.data?.suggestions ?? []).map((item) =>
+          localizePlace(this.normalizePrediction(item), language, 'mainText')),
       };
     } catch (err) {
       const mapped = this.mapRequestError(err);
@@ -171,7 +198,7 @@ class PlacesService {
         },
       });
 
-      return this.normalizeDetails(response.data ?? {});
+      return localizePlace(this.normalizeDetails(response.data ?? {}), language, 'name');
     } catch (err) {
       const mapped = this.mapRequestError(err);
       this.logProviderFailure(mapped.errorCode);

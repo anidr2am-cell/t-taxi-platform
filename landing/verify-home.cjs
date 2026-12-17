@@ -9,6 +9,7 @@ if(out)fs.mkdirSync(out,{recursive:true});
  const browser=await chromium.launch({channel:'chrome'});
  try {
  for(const lang of locales){
+  const hotelLabel=lang==='zh-TW'?'芭達雅希爾頓酒店':'Hilton Pattaya';
   const page=await browser.newPage({viewport:{width:390,height:844}});
   const errors=[];
   page.on('pageerror',e=>errors.push(e.message));
@@ -17,8 +18,8 @@ if(out)fs.mkdirSync(out,{recursive:true});
    const u=new URL(r.request().url()),p=u.pathname;
    if(u.origin!=='https://test.invalid'||r.request().method()!=='GET')return r.abort();
    if(p==='/api/v1/public/landing-data')return r.fulfill({json:{success:true,data}});
-   if(p.endsWith('/autocomplete'))return r.fulfill({json:{predictions:[{placeId:'demo',mainText:'Hilton Pattaya'}]}});
-   if(p.endsWith('/details'))return r.fulfill({json:{data:{name:'Hilton Pattaya',lat:12.93,lng:100.88}}});
+   if(p.endsWith('/autocomplete'))return r.fulfill({json:{predictions:[{placeId:'demo',mainText:hotelLabel}]}});
+   if(p.endsWith('/details'))return r.fulfill({json:{data:{placeId:'demo',name:'Hilton Pattaya',lat:12.93,lng:100.88}}});
    if(p==='/booking')return r.fulfill({contentType:'text/html',body:'mock'});
    const file='dist'+p+(p.endsWith('/')?'index.html':'');
    return fs.existsSync(file)?r.fulfill({path:file}):r.fulfill({status:404,body:''});
@@ -54,7 +55,7 @@ if(out)fs.mkdirSync(out,{recursive:true});
   await page.selectOption('#language-select',next);
   await page.waitForURL('https://test.invalid/'+(next==='ko'?'':next+'/'));
   assert.equal(await page.inputValue('#airport-from'),'BKK');
-  assert.equal(await page.inputValue('#quick-to'),'Hilton Pattaya');
+  assert.equal(await page.inputValue('#quick-to'),hotelLabel);
   await page.goto(initial);
   await page.click('#fares>summary');
   assert.ok(await page.locator('#fares table').isVisible());
@@ -79,8 +80,8 @@ if(out)fs.mkdirSync(out,{recursive:true});
     assert.equal(q.get('service'),service);
     assert.equal(q.get('lang'),lang);
     assert.equal(q.get('entry'),state.entry);
-    assert.equal(state.origin.name,service==='AIRPORT_PICKUP'?'BKK — Suvarnabhumi Airport':'Hilton Pattaya');
-    assert.equal(state.destination.name,service==='AIRPORT_DROPOFF'?'BKK — Suvarnabhumi Airport':'Hilton Pattaya');
+    assert.equal(state.origin.name,service==='AIRPORT_PICKUP'?'BKK — Suvarnabhumi Airport':hotelLabel);
+    assert.equal(state.destination.name,service==='AIRPORT_DROPOFF'?'BKK — Suvarnabhumi Airport':hotelLabel);
     await page.goto(initial);
   }
   assert.deepEqual(errors,[]);

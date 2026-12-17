@@ -55,6 +55,39 @@ describe('Places routes', () => {
     assert.equal(calls.length, 0);
   });
 
+  test('Taiwan labels match across search and details without changing place identity', async () => {
+    const id = 'ChIJm3fTmwWWAjERWKKhI-eRcQM';
+    const name = '芭提雅希尔顿酒店';
+    const address = 'Moo 9 Nongprue';
+    const prediction = (placeId, text) => ({ placePrediction: {
+      placeId, text: { text: text + ', ' + address },
+      structuredFormat: { mainText: { text }, secondaryText: { text: address } },
+    } });
+    const provider = {
+      suggestions: [prediction(id, name), prediction('other', '芭提雅希尔顿花园酒店')],
+      id, displayName: { text: 'Hilton Pattaya' }, formattedAddress: address,
+      location: { latitude: 12.9348521, longitude: 100.8826471 },
+    };
+    const calls = [];
+    container.register('placesService', () => new PlacesService(config, createHttpClient(provider, calls)));
+    const search = await request(app).get('/api/v1/places/autocomplete')
+      .query({ input: '芭達雅希爾頓酒店', language: 'zh-TW' }).expect(200);
+    const [hotel, other] = search.body.data.predictions;
+    assert.equal(hotel.mainText, '芭達雅希爾頓酒店');
+    assert.equal(hotel.description, hotel.mainText + ', ' + address);
+    assert.equal(other.mainText, '芭達雅希爾頓花園酒店');
+    assert.equal(hotel.placeId, id);
+    const details = await request(app).get('/api/v1/places/details')
+      .query({ placeId: hotel.placeId, language: 'zh-TW' }).expect(200);
+    assert.deepEqual(details.body.data, {
+      placeId: id, name: hotel.mainText, formattedAddress: address, lat: 12.9348521, lng: 100.8826471,
+    });
+    const simplified = await request(app).get('/api/v1/places/autocomplete')
+      .query({ input: name, language: 'zh' }).expect(200);
+    assert.equal(simplified.body.data.predictions[0].mainText, name);
+    assert.equal(calls.length, 3);
+  });
+
   test('GET /api/v1/places/autocomplete is mounted and returns predictions', async () => {
     const calls = [];
     container.register('placesService', () => new PlacesService(config, createHttpClient({
