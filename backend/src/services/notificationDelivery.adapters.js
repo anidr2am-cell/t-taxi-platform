@@ -67,6 +67,13 @@ class EmailNotificationAdapter {
     return JSON.parse(decrypt(notification.payload.approvedEmail));
   }
 
+  excludesOrderEmail(notification) {
+    if (!notification.booking_id || notification.payload?.adminReceipt === true ||
+        notification.payload?.adminBookingConfirmation === true) return false;
+    const email = this.getRecipientEmail(notification);
+    return Boolean(email && this.smtp.orderEmailExclusions?.includes(email.toLowerCase()));
+  }
+
   getRecipientEmail(notification) {
     const email = this.approvedEmail(notification)?.to || notification.recipient_email;
     if (!email || typeof email !== 'string') return null;
@@ -154,6 +161,9 @@ class EmailNotificationAdapter {
   }
 
   async send(notification, recipient = {}) {
+    if (this.excludesOrderEmail(notification)) {
+      return { status: DELIVERY_STATUS.SKIPPED, error: 'EMAIL_POLICY_RECIPIENT_EXCLUDED' };
+    }
     const policyError = emailPolicyError(notification);
     if (policyError) return { status: DELIVERY_STATUS.SKIPPED, error: policyError };
     if (!this.isConfigured()) {

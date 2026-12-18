@@ -70,6 +70,7 @@ const envSchema = Joi.object({
   SWAGGER_ENABLED: Joi.boolean().truthy('true').falsy('false').optional(),
   SWAGGER_ROUTE: Joi.string().default('/api-docs'),
   SOCKET_PATH: Joi.string().default('/socket.io'),
+  ORDER_EMAIL_EXCLUSIONS: Joi.string().allow('').default(''),
   SMTP_HOST: Joi.string().allow('').optional(),
   SMTP_PORT: Joi.number().port().default(587),
   SMTP_SECURE: Joi.boolean().truthy('true').falsy('false').default(false),
@@ -263,6 +264,7 @@ module.exports = {
     origin: env.CORS_ORIGIN,
   },
   smtp: {
+    orderEmailExclusions: env.ORDER_EMAIL_EXCLUSIONS.split(',').map(s => s.trim().toLowerCase()).filter(Boolean),
     host: env.SMTP_HOST,
     port: env.SMTP_PORT,
     secure: env.SMTP_SECURE,

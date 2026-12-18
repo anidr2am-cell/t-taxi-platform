@@ -181,3 +181,32 @@ for (const locale of ['ko', 'en', 'th', 'ja', 'zh']) test(`receipt includes sele
 });
 
 test('direct-completed receipt still uses the same terminal slot and at most two customer emails',async()=>{const h=harness();await h.flow(['BOOKING_CREATED']);let id=h.add('TRIP_COMPLETED');h.rows[id-1].n.payload={tripEndedDirectly:true};await h.service.processDeliveries(id);let duplicate=h.add('TRIP_COMPLETED');h.rows[duplicate-1].n.payload={tripEndedDirectly:true};await h.service.processDeliveries(duplicate);await h.flow(['TRIP_COMPLETED']);assert.equal(h.sent.length,2);assert.deepEqual(h.sent.map(n=>n.type),['BOOKING_CREATED','TRIP_COMPLETED']);assert.equal(h.other.filter(([channel])=>channel==='IN_APP').length,4);assert.equal(h.other.filter(([channel])=>channel==='FCM').length,4);});
+
+test('automated order email opt-out precedes reservations and preserves push and inbox', async () => {
+  const adapter = new EmailNotificationAdapter({ smtp: { orderEmailExclusions: ['qa@example.org'] } });
+  for (const role of ['ADMIN','SUPER_ADMIN','CUSTOMER']) {
+    const h = harness();
+    h.service.adapters.EMAIL.excludesOrderEmail = adapter.excludesOrderEmail.bind(adapter);
+    for (const type of ['BOOKING_CREATED','BOOKING_CANCELLED','DRIVER_ASSIGNED','TRIP_ENDED']) {
+      const id = h.add(type, role);
+      const row = h.rows[id-1];
+      row.n.recipient_email = ' QA@Example.ORG ';
+      await h.service.processDeliveries(id);
+      assert.equal(row.delivery.delivery_status, 'SKIPPED');
+      assert.equal(row.delivery.last_error, 'EMAIL_POLICY_RECIPIENT_EXCLUDED');
+    }
+    assert.equal(h.sent.length, 0);
+    assert.equal(h.other.length, 8);
+    assert.ok(!h.sqlLog.some(q => q.includes('INSERT INTO notification_email_attempts')));
+    const id = h.add('BOOKING_CREATED', role);
+    h.rows[id-1].n.recipient_email = 'otherqa@example.org';
+    await h.service.processDeliveries(id);
+    assert.equal(h.sent.length, 1);
+  }
+  const n = { booking_id: 1, recipient_email: 'qa@example.org', type: 'BOOKING_CREATED' };
+  assert.equal((await adapter.send(n)).error, 'EMAIL_POLICY_RECIPIENT_EXCLUDED');
+  assert.equal(adapter.excludesOrderEmail({...n,booking_id:null}), false);
+  for (const flag of ['adminReceipt','adminBookingConfirmation']) {
+    assert.equal(adapter.excludesOrderEmail({...n,payload:{[flag]:true}}), false);
+  }
+});

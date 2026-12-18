@@ -741,6 +741,12 @@ class NotificationService {
       const metric = { notificationId, channel: delivery.channel };
       const alarm = cancellation && setTimeout(() => logger.warn('Cancellation delivery slow', metric), 3000);
       try {
+        if (delivery.channel === NOTIFICATION_CHANNELS.EMAIL && adapter.excludesOrderEmail?.(notification)) {
+          await this.recordDeliveryResult(notificationId, delivery, {
+            status: DELIVERY_STATUS.SKIPPED, error: 'EMAIL_POLICY_RECIPIENT_EXCLUDED',
+          });
+          continue;
+        }
         if (cancellation && notification.payload?.asyncCancellation === true &&
             (delivery.channel === NOTIFICATION_CHANNELS.FCM ||
              (delivery.channel === NOTIFICATION_CHANNELS.EMAIL && emailAudience(notification) !== ROLES.CUSTOMER))) {
@@ -960,7 +966,7 @@ class NotificationService {
       throw new AppError('Email recovery blocked by policy', { statusCode: 409, errorCode: 'EMAIL_RECOVERY_BLOCKED' });
     }
     const emailAdapter = this.adapters.EMAIL;
-    if (!emailAdapter || (emailAdapter.isConfigured && !emailAdapter.isConfigured())
+    if (!emailAdapter || emailAdapter.excludesOrderEmail?.(notification) || (emailAdapter.isConfigured && !emailAdapter.isConfigured())
       || (emailAdapter.getRecipientEmail && !emailAdapter.getRecipientEmail(notification))) {
       throw new AppError('Email delivery unavailable', { statusCode: 409, errorCode: 'EMAIL_RECOVERY_BLOCKED' });
     }
