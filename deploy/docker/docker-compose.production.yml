@@ -68,6 +68,11 @@ services:
     environment:
       NODE_ENV: production
       PORT: 3000
+      DISPATCH_SUPPLY_ENABLED: ${DISPATCH_SUPPLY_ENABLED:-false}
+      DISPATCH_WRITER_ID: ${DISPATCH_WRITER_ID:-}
+      DISPATCH_WRITERS: ${DISPATCH_WRITERS:-}
+      DISPATCH_DB_USER: ${DISPATCH_DB_USER:-}
+      DISPATCH_DB_PASSWORD: ${DISPATCH_DB_PASSWORD:-}
       DB_HOST: tride-prod-db
       DB_PORT: 3306
       DB_NAME: ${DB_NAME:-tride_production}
