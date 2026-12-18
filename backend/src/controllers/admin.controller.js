@@ -264,4 +264,10 @@ module.exports = {
   createManualBooking,
   updateManualBooking,
   cancelManualBooking,
+  cancelBooking: asyncHandler(async (req, res) => {
+    const data = await getAdminDispatchService().cancelManualBooking(
+      req.params.bookingNumber, req.body, req.user, req.body.source,
+    );
+    return success(res, data, "Booking cancelled");
+  }),
 };

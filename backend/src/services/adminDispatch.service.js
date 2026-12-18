@@ -587,7 +587,7 @@ class AdminDispatchService {
       isAdminManualCall: isAdminManual,
       manualCallActions: {
         canEdit: isAdminManual ? manualManageable && ADMIN_MANUAL_EDIT_STATUSES.has(row.status) : ['PENDING', 'OPEN', 'CONFIRMED', 'DRIVER_ASSIGNED'].includes(row.status),
-        canCancel: manualManageable,
+        canCancel: ['CUSTOMER', 'ADMIN_MANUAL'].includes(row.booking_source) && !TERMINAL_REASSIGN_STATUSES.has(row.status),
       },
       archive: {
         isArchived: Boolean(row.is_archived),
@@ -1942,7 +1942,7 @@ class AdminDispatchService {
           memo: statusMemo,
         },
         actor,
-        { skipAccessCheck: true },
+        { skipAccessCheck: true, recordPenalty: true },
       );
 
       await this.bookingRepository.clearAssignmentOnCancel(
@@ -1994,7 +1994,7 @@ class AdminDispatchService {
     };
   }
 
-  async cancelManualBooking(bookingNumber, input, user) {
+  async cancelManualBooking(bookingNumber, input, user, source = "ADMIN_MANUAL") {
     const actor = this.actorFromUser(user);
     const conn = await this.pool.getConnection();
     let transition;
@@ -2011,13 +2011,13 @@ class AdminDispatchService {
           errorCode: ERROR_CODES.BOOKING_NOT_FOUND,
         });
       }
-      if (booking.booking_source !== "ADMIN_MANUAL") {
-        throw new AppError("Only admin manual bookings can be cancelled here", {
+      if (booking.booking_source !== source) {
+        throw new AppError("Booking source or status changed", {
           statusCode: HTTP_STATUS.CONFLICT,
           errorCode: ERROR_CODES.VALIDATION_ERROR,
         });
       }
-      if (TERMINAL_ASSIGN_STATUSES.has(booking.status)) {
+      if (TERMINAL_REASSIGN_STATUSES.has(booking.status)) {
         throw new AppError("Booking cannot be cancelled in the current status", {
           statusCode: HTTP_STATUS.CONFLICT,
           errorCode: ERROR_CODES.INVALID_STATUS_TRANSITION,

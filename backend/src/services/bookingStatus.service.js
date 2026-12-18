@@ -1,4 +1,5 @@
 const { commissionAmountAtTripEnd } = require('../policies/tripCommission.policy');
+const { parseServiceDateTimeToMs } = require('../utils/serviceDateTime.util');
 const AppError = require('../utils/AppError');
 const { randomUUID } = require('node:crypto');
 const HTTP_STATUS = require('../constants/httpStatus');
@@ -380,6 +381,16 @@ class BookingStatusService {
     }
 
     this.validateTransition(fromStatus, requestedToStatus, actor.role, options);
+    if (requestedToStatus === BOOKING_STATUS.NO_SHOW) {
+      const pickup = parseServiceDateTimeToMs(booking.scheduled_pickup_at);
+      if (!Number.isFinite(pickup) || pickup > Date.now()
+          || fromStatus !== BOOKING_STATUS.DRIVER_ARRIVED || !options.recordPenalty) {
+        throw new AppError('Confirm arrival after pickup time using the no-show form', {
+          statusCode: HTTP_STATUS.CONFLICT,
+          errorCode: ERROR_CODES.INVALID_STATUS_TRANSITION,
+        });
+      }
+    }
     const occurredAt = new Date().toISOString();
     let releasedDriverUserId = booking.driver_user_id ?? null;
     let releaseReasonCode = null;

@@ -125,7 +125,7 @@ const createAdminBookingNoteSchema = Joi.object({
 });
 
 const processBookingNoShowSchema = Joi.object({
-  penaltyAmount: Joi.number().positive().required(),
+  penaltyAmount: Joi.number().min(0).max(9999999999.99).precision(2).strict().required(),
   reason: unicodeText({ max: 1000 }).required(),
   memo: unicodeText({ max: 500, allowEmpty: true }).default(null),
 });
@@ -369,5 +369,11 @@ module.exports = {
   adminManualBookingCreateSchema,
   adminManualBookingUpdateSchema,
   adminManualBookingCancelSchema,
+  adminCancelSchema: Joi.object({
+    source: Joi.string().valid('CUSTOMER', 'ADMIN_MANUAL').required(),
+    reason: Joi.string().valid('CUSTOMER_REQUEST', 'CONTACT_LOST', 'PAYMENT_FAILED',
+      'NO_DRIVER', 'SCHEDULE_CHANGE', 'DUPLICATE', 'OPERATOR', 'OTHER').required(),
+    memo: Joi.string().trim().max(500).when('reason', { is: 'OTHER', then: Joi.required() }),
+  }),
   adminListDriversQuerySchema,
 };

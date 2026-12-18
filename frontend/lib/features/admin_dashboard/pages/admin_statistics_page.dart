@@ -263,6 +263,60 @@ class _AdminStatisticsPageState extends State<AdminStatisticsPage> {
         if (_loading) const LinearProgressIndicator(),
         if (_failed)
           TextButton(onPressed: _load, child: Text(l.t('admin_stats_retry'))),
+        if (_data?['outcomes'] case final Map outcomes) ...[
+          const SizedBox(height: AppTokens.spaceMd),
+          AppUi.surfaceCard(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(switch (l.languageCode) {
+                  'ko' => '픽업일 기준 취소·노쇼 사유',
+                  'th' => 'สาเหตุที่ยกเลิกและไม่มาตามนัดตามวันรับ',
+                  _ => 'Cancellation and no-show reasons by pickup date',
+                }, style: Theme.of(context).textTheme.titleMedium),
+                for (final entry in const {
+                  'cancelled': ['예약 취소', 'ยกเลิก', 'Cancelled'],
+                  'paymentFailed': [
+                    '결제 실패',
+                    'ชำระเงินไม่สำเร็จ',
+                    'Payment failed',
+                  ],
+                  'contactLost': ['연락 두절', 'ติดต่อลูกค้าไม่ได้', 'Unreachable'],
+                  'noShow': [
+                    '기사 도착 후 노쇼',
+                    'ไม่มาตามนัดหลังคนขับมาถึง',
+                    'No-show after driver arrival',
+                  ],
+                  'review': ['확인 필요', 'ต้องตรวจสอบ', 'Needs review'],
+                }.entries)
+                  Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 6),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            entry.value[l.languageCode == 'ko'
+                                ? 0
+                                : l.languageCode == 'th'
+                                ? 1
+                                : 2],
+                          ),
+                        ),
+                        Text(number.format(outcomes[entry.key] ?? 0)),
+                      ],
+                    ),
+                  ),
+                Text(switch (l.languageCode) {
+                  'ko' => '과거 기록은 등록 사유와 도착 이력으로 추정합니다. 원본 상태와 운행 실적은 유지됩니다.',
+                  'th' =>
+                    'ข้อมูลเดิมประเมินจากเหตุผลและประวัติการมาถึง โดยไม่แก้ไขสถานะเดิม',
+                  _ =>
+                    'Historical estimates use recorded reasons and arrival logs. Original statuses are unchanged.',
+                }),
+              ],
+            ),
+          ),
+        ],
         if (totals != null) ...[
           const SizedBox(height: AppTokens.spaceMd),
           AppUi.surfaceCard(

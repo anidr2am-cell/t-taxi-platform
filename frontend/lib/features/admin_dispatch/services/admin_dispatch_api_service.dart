@@ -692,6 +692,23 @@ class AdminDispatchApiService {
     return Map<String, dynamic>.from(data as Map);
   }
 
+  Future<void> cancelWithReason(
+    String number,
+    String source,
+    String reason,
+    String memo,
+  ) async {
+    await _request(
+      'POST',
+      '/admin/bookings/$number/cancel',
+      body: {
+        'source': source,
+        'reason': reason,
+        if (memo.isNotEmpty) 'memo': memo,
+      },
+    );
+  }
+
   Future<Map<String, dynamic>> cancelManualBooking(
     String bookingNumber, {
     String? reason,
