@@ -21,3 +21,10 @@ CREATE TABLE dispatch_eligibility (
   CHECK((decision='DEFERRED' AND dispatch_eligible_at IS NULL) OR
         (decision='STARTED' AND dispatch_eligible_at IS NOT NULL AND dispatch_eligible_at>=observed_utc))
 ) ENGINE=InnoDB;
+
+CREATE TABLE dispatch_expected (
+  writer BINARY(16) NOT NULL,
+  seq BIGINT UNSIGNED NOT NULL CHECK(seq>0),
+  operation_key BINARY(32) NOT NULL UNIQUE,
+  PRIMARY KEY(writer,seq)
+) ENGINE=InnoDB;

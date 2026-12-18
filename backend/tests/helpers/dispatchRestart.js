@@ -168,6 +168,7 @@ async function main(){
       console.log('Restart, replay twice, resolution OK');
       pool=mysql.createPool({...opts,database:'trider_dispatch_qa',connectionLimit:2});
       await require('./dispatchPaths')({pool,db,id,when,source,snapshot,file});
+      await require('./dispatchWriters')({pool,db,id,end,when,input,dir,read});
     }
   }finally{await pool?.end();await db.end();}
 }

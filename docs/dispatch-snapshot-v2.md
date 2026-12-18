@@ -49,3 +49,24 @@ The optional producer waits up to a nominal 250 ms for outcome recording (50 ms 
 lock contention test). The event loop can delay timers. Timeout latches incomplete coverage
 and does not cancel SQL or retry dispatch. A durable independent writer manifest, persistent
 gap reporting, queue bounds and production budget still need deployment design and approval.
+
+## Independent writer coverage
+
+Use multiSnapshot on one dedicated consistent read transaction. The trusted ingress
+recorder reserves an opaque logical operation with expectOperation before handoff.
+For each immutable writer epoch a coordinator provides a cumulative sequence from 1
+and an exact UTC cut, including idle and retired epochs. The expected roster must
+come from independent configuration. Do not infer it from writers that reported.
+A missing, duplicate, stale or discontinuous seal, sequence hole, missing outcome,
+or unreserved result withholds failure counts. Keep the previous reporting epoch
+until reconciliation. New reservations beyond the cut can conservatively block a
+sample. Reconcile and retry on a fresh consistent cut. This proof scans the ledger.
+Capacity testing and a trusted production source for the roster and seals remain
+activation prerequisites. No production collector, schema or credentials are installed.
+
+Each optional producer allows 8 outstanding writes by default, including timed-out
+SQL until settlement. Saturation invalidates coverage without retrying dispatch.
+The 250 ms timer limits asynchronous waiting per write, not total response duration.
+Use a separate bounded DB pool and database-side timeouts before activation.
+The writer-missing, writer-gap and writer-recovered fixtures are anonymous, fixed-time
+examples. A recovered sample still reports historical failures and is not an all-clear.
