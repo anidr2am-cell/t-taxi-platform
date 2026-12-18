@@ -9,7 +9,7 @@ function count(n) {
 
 // Trusted internal observations only. No HTTP parameters or environment defaults.
 // A continuous counter must cover the entire window, including process restarts.
-async function generate(connection, eventOffsetMinutes, evidence={}, now=Date.now()) {
+async function generate(connection, eventOffsetMinutes, evidence={}, now=Date.now(), reader=readQueue) {
   const end=Math.floor(now/1000)*1000;
   const generated_at=new Date(end).toISOString();
   const result={
@@ -19,7 +19,7 @@ async function generate(connection, eventOffsetMinutes, evidence={}, now=Date.no
     unresolved_alert:null,
   };
   try {
-    const row=await readQueue(connection,end,eventOffsetMinutes);
+    const row=await reader(connection,end,eventOffsetMinutes);
     const waiting=count(row.unassigned_count);
     const delayed=count(row.delayed_count);
     const urgent=count(row.urgent_unassigned_count);

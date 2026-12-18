@@ -66,4 +66,4 @@ async function collect(connection, offset, sources, expectedApp, now=Date.now())
   },end);
 }
 
-module.exports={collect};
+module.exports={collect,healthValue};
