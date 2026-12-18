@@ -1031,6 +1031,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(service.cancelCount, 1);
+    expect(find.textContaining('even if no email arrives'), findsOneWidget);
     expect(find.text('Cancelled'), findsWidgets);
     expect(
       find.byKey(const ValueKey('guest_booking_cancel_button')),

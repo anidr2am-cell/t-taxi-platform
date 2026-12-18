@@ -258,6 +258,11 @@ class _AdminEmailReviewPageState extends State<AdminEmailReviewPage> {
                   itemCount: _items.length,
                   itemBuilder: (ctx, index) {
                     final row = _items[index];
+                    final missing =
+                        row['lastError'] == 'PERMANENT_MISSING_ADDRESS';
+                    final invalid =
+                        row['notificationType'] == 'BOOKING_CANCELLED' &&
+                        row['lastError'] == 'PERMANENT_INVALID_RECIPIENT';
                     final outcome = row['outcome'] == 'SENDING'
                         ? 'UNKNOWN'
                         : row['outcome']?.toString() ?? 'UNKNOWN';
@@ -272,7 +277,11 @@ class _AdminEmailReviewPageState extends State<AdminEmailReviewPage> {
                             '${row['bookingNumber'] ?? ''} · ${t('type_${row['notificationType']}')}',
                           ),
                           Text(
-                            t('outcome_$outcome'),
+                            missing
+                                ? t('no_address')
+                                : invalid
+                                ? t('bad_address')
+                                : t('outcome_$outcome'),
                             style: const TextStyle(color: AppTokens.warning),
                           ),
                           Text(
@@ -284,7 +293,7 @@ class _AdminEmailReviewPageState extends State<AdminEmailReviewPage> {
                             SelectableText(
                               '${t('message_id')}: ${row['messageId']}',
                             ),
-                          if (row['lastError'] != null)
+                          if (!missing && !invalid && row['lastError'] != null)
                             SelectableText(row['lastError'].toString()),
                           if (row['reviewAction'] != null)
                             Text(
@@ -306,7 +315,7 @@ class _AdminEmailReviewPageState extends State<AdminEmailReviewPage> {
                                 child: Text(t('RETRY_APPROVED')),
                               ),
                               for (final action in [
-                                'ACCEPTED_CONFIRMED',
+                                if (!missing && !invalid) 'ACCEPTED_CONFIRMED',
                                 'HANDLED_EXTERNALLY',
                                 'KEEP_BLOCKED',
                               ])

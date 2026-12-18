@@ -589,14 +589,13 @@ class BookingStatusService {
         occurredAt,
       });
 
-      let outboxId = null;
-      if (this.outboxRepository && domainEvent && isNotificationOutboxEvent(domainEvent)) {
-        outboxId = await this.outboxRepository.insertNotificationEvent(conn, {
-          aggregateId: booking.id,
-          eventType: domainEvent,
-          payload: eventPayload,
-        });
-      }
+      eventPayload.asyncCancellation = true;
+      const outboxId = await this.outboxRepository.insertNotificationEvent(conn, {
+        aggregateId: booking.id,
+        eventType: domainEvent,
+        payload: eventPayload,
+      });
+      if (!outboxId) throw new Error('Cancellation event was not saved');
 
       await conn.commit();
 
@@ -625,7 +624,11 @@ class BookingStatusService {
       conn.release();
     }
 
-    await this.dispatchOutboxAfterCommit(transition.outboxId);
+    // Only wake the worker after commit. The durable row survives a lost wakeup.
+    if (transition.outboxId) {
+      setImmediate(() => this.dispatchOutboxAfterCommit(transition.outboxId)
+        .catch(() => logger.warn('Cancellation dispatch deferred to recovery')));
+    }
     if (transition.releasedDriverUserId) {
       emitDriverAssignmentReleased(transition.releasedDriverUserId, {
         bookingNumber,

@@ -57,12 +57,17 @@ if (config.swagger.enabled) {
     logger.warn('Notification startup recovery failed', { error: err.message });
   });
 
+  const processor = container.get('outboxProcessor');
+  cancellationTimer = setInterval(() => processor.recoverCancellations(), 30000);
+  cancellationTimer.unref();
   container.get('flightSyncSchedulerService').start();
   container.get('urgentNegotiationSchedulerService').start();
   container.get('bookingIdempotencyCleanupSchedulerService').start();
 });
 
+let cancellationTimer;
 function shutdown(signal) {
+  clearInterval(cancellationTimer);
   logger.info(`${signal} received — shutting down gracefully`);
   try {
     container.get('flightSyncSchedulerService').stop();
