@@ -15,3 +15,12 @@ Never infer a writer offset from the client driver configuration. Verify DB writ
 - Anonymous examples in tests/fixtures/dispatch-v1 use a frozen clock. Test locally with node --test tests/dispatchSnapshot.test.js on Node 24. Do not publish fixtures as live observations.
 
 Before activation verify MariaDB query plan and latency on a disposable schema, time basis, monotonic counter persistence, health source and producer cadence. Proposed handoff /run/hanjari-transfer/dispatch.json via atomic rename in a protected directory, root-owned 0640 with dedicated read group. No shared DB access or raw events. Require approval before deployment.
+
+## Internal evidence adapter (not published)
+
+Use collect(connection, verifiedWriterOffsetMinutes, sources, expectedApp, endMs) from dispatchEvidence.service.js. Choose the last fully collected minute as endMs. Readers receive {at,windowStart,signal}; these are internal trusted dependencies, never exposed to the consumer. Readers must honor the abort signal. Each reader has a 2.5 second deadline. Consumer must enforce freshness independently.
+
+- health() returns a previously sampled {status,body} from the existing GET /api/v1/health, at or up to 30 seconds before endMs. Check exact configured application name, status and database. HTTP 200 alone is insufficient. This is API/DB availability only. Never call readiness for this read-only purpose (it probes storage by writing a file).
+- failures() returns 31 ordered UTC minute boundaries including both ends. Each {at,epoch,sequence,total,complete} describes a consistent durable stream through that instant. sequence counts all distinct finalized dispatch attempts, total counts terminal technical failures only. The producer must provide a complete watermark from all writers and deduplicate retries before aggregation. A counter discontinuity or stream identity change invalidates coverage. This adapter cannot independently prove completeness or detect dishonest evidence. No current source is assumed to exist.
+- alerts() returns {at,complete,unresolved} at the same boundary. No fallback to false.
+- No credential, transport, schedule, persistence, permissions, or production connection is included. Only the existing v1 output keys leave the adapter. Local tests: node --test tests/dispatchEvidence.test.js tests/dispatchSnapshot.test.js
