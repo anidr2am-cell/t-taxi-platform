@@ -1,3 +1,4 @@
+const { committed: markDispatchCommitted } = require('./dispatchObservation');
 const {scheduleFromRow}=require('../utils/adminBookingSchedule.util');
 const { resolveBookingAirport } = require('../utils/bookingAirport.util');
 const { driverInsurance } = require('../utils/driverInsurance.util');
@@ -1591,6 +1592,7 @@ class AdminDispatchService {
       });
 
       await conn.commit();
+      markDispatchCommitted();
 
       if (this.outboxProcessor && pendingOutboxIds.length) {
         await this.outboxProcessor.dispatchOutboxIds(pendingOutboxIds);
@@ -1742,6 +1744,7 @@ class AdminDispatchService {
       }
 
       await conn.commit();
+      markDispatchCommitted();
 
       response = {
         assignmentId,

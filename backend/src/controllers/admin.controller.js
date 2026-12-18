@@ -1,3 +1,4 @@
+const {atDispatch}=require('../services/dispatchObservation');
 const asyncHandler = require("../utils/asyncHandler");
 const { success, paginate } = require("../utils/apiResponse");
 const container = require("../helpers/container");
@@ -108,20 +109,20 @@ const getDriverSuspensionHistory = asyncHandler(async (req, res) =>
 );
 
 const assignDriver = asyncHandler(async (req, res) => {
-  const data = await getAdminDispatchService().assignDriver(
+  const data = await atDispatch(req, res, () => getAdminDispatchService().assignDriver(
     req.params.bookingNumber,
     req.body,
     req.user,
-  );
+  ));
   return success(res, data, "Driver assigned");
 });
 
 const reassignDriver = asyncHandler(async (req, res) => {
-  const data = await getAdminDispatchService().reassignDriver(
+  const data = await atDispatch(req, res, () => getAdminDispatchService().reassignDriver(
     req.params.bookingNumber,
     req.body,
     req.user,
-  );
+  ));
   return success(res, data, "Driver reassigned");
 });
 
@@ -150,11 +151,11 @@ const getDriverCandidates = asyncHandler(async (req, res) => {
 });
 
 const autoAssignDriver = asyncHandler(async (req, res) => {
-  const data = await getAdminDispatchService().autoAssignDriver(
+  const data = await atDispatch(req, res, () => getAdminDispatchService().autoAssignDriver(
     req.params.bookingNumber,
     req.body,
     req.user,
-  );
+  ));
   return success(res, data, "Driver assigned");
 });
 
