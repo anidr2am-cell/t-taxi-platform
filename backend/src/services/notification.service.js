@@ -367,6 +367,9 @@ class NotificationService {
   async handleDomainEvent(eventName, payload) {
     const specs = await this.buildSpecsForEvent(eventName, payload);
     for (const spec of specs) {
+      if (eventName === EVENTS.BOOKING_CANCELLED && payload.asyncCancellation === true) {
+        spec.payload = { ...spec.payload, asyncCancellation: true };
+      }
       await this.createNotificationIdempotent(spec);
     }
   }
@@ -733,7 +736,18 @@ class NotificationService {
       const adapter = this.adapters[delivery.channel];
       if (!adapter) continue;
 
+      const cancellation = notification.type === 'BOOKING_CANCELLED';
+      const start = performance.now();
+      const metric = { notificationId, channel: delivery.channel };
+      const alarm = cancellation && setTimeout(() => logger.warn('Cancellation delivery slow', metric), 3000);
       try {
+        if (cancellation && notification.payload?.asyncCancellation === true &&
+            (delivery.channel === NOTIFICATION_CHANNELS.FCM ||
+             (delivery.channel === NOTIFICATION_CHANNELS.EMAIL && emailAudience(notification) !== ROLES.CUSTOMER))) {
+          if (!await this.notificationRepository.reserveCancellationChannel(delivery)) continue;
+          delivery.channelReserved = true;
+        }
+        if (cancellation) delivery.cancellation = true;
         if (delivery.channel === NOTIFICATION_CHANNELS.EMAIL) {
           const policyError = emailPolicyError(notification);
           if (policyError) {
@@ -763,6 +777,12 @@ class NotificationService {
             saveEmailEnvelope: delivery.emailAttempt ? (encrypted) => this.notificationRepository.saveEmailEnvelope(delivery.emailAttempt.id, encrypted) : undefined });
         await this.recordDeliveryResult(notificationId, delivery, result);
       } catch (err) {
+        if (delivery.channelReserved) {
+          await this.recordDeliveryResult(notificationId, delivery, {
+            status: DELIVERY_STATUS.FAILED, error: 'PERMANENT_CANCEL_SEND_UNCERTAIN', permanent: true,
+          });
+          continue;
+        }
         await this.recordDeliveryResult(notificationId, delivery, {
           status: DELIVERY_STATUS.FAILED,
           error: delivery.channel === NOTIFICATION_CHANNELS.EMAIL && emailAudience(notification) === ROLES.CUSTOMER
@@ -771,8 +791,13 @@ class NotificationService {
         logger.warn('Notification adapter failed', {
           notificationId,
           channel: delivery.channel,
-          error: this.safeDeliveryError(err),
+          error: cancellation ? 'CANCELLATION_ADAPTER_ERROR' : this.safeDeliveryError(err),
         });
+      } finally {
+        if (cancellation) {
+          clearTimeout(alarm);
+          logger.info('Cancellation channel finished', { ...metric, elapsedMs: Math.round(performance.now() - start) });
+        }
       }
     }
   }
@@ -792,6 +817,7 @@ class NotificationService {
     let delivered = 0;
     let transientError = null;
     let permanentFailures = 0;
+    let uncertain = false;
 
     for (const device of devices) {
       try {
@@ -808,10 +834,19 @@ class NotificationService {
           transientError = result.error ?? 'FCM_DELIVERY_FAILED';
         }
       } catch (err) {
+        if (notification.payload?.asyncCancellation === true &&
+            !['messaging/server-unavailable', 'messaging/message-rate-exceeded',
+              'messaging/device-message-rate-exceeded'].includes(err.code)) {
+          uncertain = true;
+        }
         transientError = this.safeDeliveryError(err);
       }
     }
 
+    if (uncertain) {
+      logger.warn('Cancellation push requires review', { notificationId: notification.id });
+      if (!delivered) return { status: DELIVERY_STATUS.FAILED, permanent: true, error: 'PERMANENT_CANCEL_SEND_UNCERTAIN' };
+    }
     if (delivered > 0) {
       return { status: DELIVERY_STATUS.DELIVERED };
     }
@@ -849,9 +884,16 @@ class NotificationService {
         result.status,
         error,
         deliveredAt,
-        !delivery.emailReserved,
+        !delivery.emailReserved && !delivery.channelReserved,
       );
       await conn.commit();
+      if (delivery.cancellation && (result.status === DELIVERY_STATUS.FAILED ||
+          (delivery.channel === 'EMAIL' && result.status === DELIVERY_STATUS.SKIPPED && !error?.startsWith('EMAIL_POLICY_')))) {
+        logger.warn('Cancellation delivery needs attention', {
+          notificationId, channel: delivery.channel, status: result.status,
+          permanent: Boolean(error?.startsWith('PERMANENT_')), attempt: Number(delivery.attempt_count) + 1,
+        });
+      }
       return true;
     } catch (err) {
       await conn.rollback();

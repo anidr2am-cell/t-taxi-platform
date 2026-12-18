@@ -8,6 +8,24 @@ const { emailPolicyError, isTripEndEmail } = require('../policies/notificationEm
 const { smtpFailureEvidence } = require('../policies/emailAttempt.policy');
 const { encrypt, decrypt } = require('../utils/tokenEncryption.util');
 
+const logger = require('../utils/logger');
+const { setTimeout: delay } = require('node:timers/promises');
+
+async function sendCancellation(transport, message, wait = delay) {
+  // Retry only explicit temporary rejection or failure before SMTP.
+  for (let attempt = 1; ; attempt += 1) {
+    try {
+      return await transport.sendMail(message);
+    } catch (err) {
+      const evidence = smtpFailureEvidence(err);
+      if (attempt >= 3 || evidence.outcome !== 'NOT_ACCEPTED'
+          || evidence.smtpResponseCode >= 500) throw err;
+      logger.warn('Cancellation SMTP temporary rejection', { attempt });
+      await wait(attempt * 1000);
+    }
+  }
+}
+
 const CONFIG_MISSING = 'CONFIG_MISSING';
 const INVALID_RECIPIENT = 'PERMANENT_INVALID_RECIPIENT';
 const FCM_TOKEN_MISSING = 'CONFIG_MISSING_FCM_TOKEN';
@@ -53,6 +71,7 @@ class EmailNotificationAdapter {
     const email = this.approvedEmail(notification)?.to || notification.recipient_email;
     if (!email || typeof email !== 'string') return null;
     const normalized = email.trim();
+    if (notification.type === 'BOOKING_CANCELLED' && /[,;<>:"\\\r\n]/.test(normalized)) return null;
     return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalized) ? normalized : null;
   }
 
@@ -142,6 +161,9 @@ class EmailNotificationAdapter {
     }
 
     const to = this.getRecipientEmail(notification);
+    if (!to && notification.type === 'BOOKING_CANCELLED' && !notification.recipient_email?.trim()) {
+      return { status: DELIVERY_STATUS.SKIPPED, error: 'PERMANENT_MISSING_ADDRESS', permanent: true };
+    }
     if (!to) {
       return { status: DELIVERY_STATUS.FAILED, error: INVALID_RECIPIENT, permanent: true };
     }
@@ -170,7 +192,8 @@ class EmailNotificationAdapter {
       };
       if (recipient.saveEmailEnvelope) await recipient.saveEmailEnvelope(encrypt(JSON.stringify(message)));
       const transport = await this.createTransport();
-      const info = await transport.sendMail(message);
+      const info = notification.type === 'BOOKING_CANCELLED'
+        ? await sendCancellation(transport, message) : await transport.sendMail(message);
       return { status: DELIVERY_STATUS.DELIVERED,
         ...(recipient.emailAttempt ? { emailTrace: { outcome: 'ACCEPTED',
           providerMessageId: String(info?.response || '').match(/queued as\s+<?([A-Za-z0-9_.@+-]+)>?/i)?.[1] || null } } : {}) };
@@ -182,6 +205,11 @@ class EmailNotificationAdapter {
       }
       if (this.isPermanentSmtpError(err)) {
         return { status: DELIVERY_STATUS.FAILED, error: INVALID_RECIPIENT, permanent: true };
+      }
+      if (notification.type === 'BOOKING_CANCELLED') {
+        return { status: DELIVERY_STATUS.FAILED, permanent: true,
+          error: smtpFailureEvidence(err).outcome === 'NOT_ACCEPTED'
+            ? 'PERMANENT_CANCEL_SMTP_REJECTED' : 'PERMANENT_CANCEL_SEND_UNCERTAIN' };
       }
       throw err;
     }
@@ -304,6 +332,7 @@ function createDeliveryAdapters() {
 }
 
 module.exports = {
+  sendCancellation,
   InAppNotificationAdapter,
   EmailNotificationAdapter,
   FcmNotificationAdapter,

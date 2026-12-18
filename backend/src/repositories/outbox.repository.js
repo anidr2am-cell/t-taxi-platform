@@ -87,7 +87,7 @@ class OutboxRepository {
           max_retries,
           scheduled_at,
           processed_at,
-          error_message
+          error_message, updated_at < NOW()-INTERVAL 10 MINUTE AS expired
         FROM outbox_events
         WHERE id = ?
         LIMIT 1
@@ -151,6 +151,18 @@ class OutboxRepository {
     });
   }
 
+  async dueCancellations() {
+    const [rows] = await this.pool.query(`
+      SELECT id FROM outbox_events
+      WHERE event_type='booking.cancelled'
+        AND retry_count < max_retries AND scheduled_at <= CURRENT_TIMESTAMP
+        AND ((status IN ('PENDING','FAILED') AND updated_at < NOW()-INTERVAL 15 SECOND)
+          OR (status='PROCESSING' AND updated_at < NOW()-INTERVAL 10 MINUTE))
+        AND JSON_UNQUOTE(JSON_EXTRACT(payload,'$.asyncCancellation'))='true'
+      ORDER BY updated_at LIMIT 20`);
+    return rows.map(row => row.id);
+  }
+
   async claimById(id) {
     const conn = await this.pool.getConnection();
     try {
@@ -160,7 +172,9 @@ class OutboxRepository {
         await conn.commit();
         return null;
       }
-      if (row.status === OUTBOX_STATUS.COMPLETED) {
+      if (row.status === OUTBOX_STATUS.COMPLETED ||
+          (row.status === OUTBOX_STATUS.PROCESSING && !row.expired) ||
+          Number(row.retry_count) >= Number(row.max_retries)) {
         await conn.commit();
         return null;
       }

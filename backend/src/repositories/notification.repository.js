@@ -331,7 +331,9 @@ class NotificationRepository {
       LEFT JOIN notification_email_reviews r ON r.id=(SELECT MAX(r2.id) FROM notification_email_reviews r2 WHERE r2.delivery_id=d.id)
       WHERE d.channel='EMAIL' AND n.deleted_at IS NULL
         AND (n.audience_role='CUSTOMER' OR n.recipient_type='GUEST_BOOKING')
-        AND (a.outcome IN ('UNKNOWN','NOT_ACCEPTED')
+        AND ((n.type='BOOKING_CANCELLED' AND d.last_error IN
+            ('PERMANENT_INVALID_RECIPIENT','PERMANENT_MISSING_ADDRESS'))
+          OR a.outcome IN ('UNKNOWN','NOT_ACCEPTED')
           ${includeHandled ? "OR (a.outcome='ACCEPTED' AND r.id IS NOT NULL)" : ''}
           OR (a.outcome='SENDING' AND a.started_at<NOW()-INTERVAL 10 MINUTE)
           OR (a.id IS NULL AND d.last_error LIKE 'PERMANENT_EMAIL_%'
@@ -521,6 +523,46 @@ class NotificationRepository {
       params,
     );
     return rows;
+  }
+
+  async reserveCancellationChannel(delivery) {
+    // A crash after external acceptance is ambiguous. Never blindly replay it.
+    const [result] = await this.pool.query(`UPDATE notification_deliveries
+      SET last_error='PERMANENT_CANCEL_SEND_UNCERTAIN', attempt_count=attempt_count+1,
+          updated_at=NOW()
+      WHERE id=? AND attempt_count=? AND attempt_count<3
+        AND delivery_status IN ('PENDING','FAILED')
+        AND COALESCE(last_error,'') NOT LIKE 'PERMANENT%'`, [delivery.id, delivery.attempt_count]);
+    return result.affectedRows === 1;
+  }
+
+  async flagInterruptedCancellations() {
+    // The provider may already have accepted the message. Surface, never replay.
+    const [rows] = await this.pool.query(`SELECT d.id FROM notification_deliveries d
+      JOIN notifications n ON n.id=d.notification_id
+      WHERE n.type='BOOKING_CANCELLED' AND n.deleted_at IS NULL
+        AND d.last_error='PERMANENT_CANCEL_SEND_UNCERTAIN'
+        AND d.updated_at < NOW()-INTERVAL 10 MINUTE
+        AND JSON_UNQUOTE(JSON_EXTRACT(n.payload,'$.asyncCancellation'))='true'
+      LIMIT 50`);
+    if (!rows.length) return 0;
+    const [result] = await this.pool.query(`UPDATE notification_deliveries
+      SET delivery_status='FAILED', last_error='PERMANENT_CANCEL_REVIEW_REQUIRED', updated_at=NOW()
+      WHERE id IN (?) AND last_error='PERMANENT_CANCEL_SEND_UNCERTAIN'
+        AND updated_at < NOW()-INTERVAL 10 MINUTE`, [rows.map(row => row.id)]);
+    return result.affectedRows;
+  }
+
+  async dueCancellationDeliveries() {
+    const [rows] = await this.pool.query(`SELECT DISTINCT n.id FROM notifications n
+      JOIN notification_deliveries d ON d.notification_id=n.id
+      WHERE n.type='BOOKING_CANCELLED' AND n.deleted_at IS NULL
+        AND d.delivery_status IN ('FAILED','PENDING') AND d.attempt_count<3
+        AND COALESCE(d.last_error,'') NOT LIKE 'PERMANENT%'
+        AND d.updated_at < NOW()-INTERVAL 60 SECOND
+        AND JSON_UNQUOTE(JSON_EXTRACT(n.payload,'$.asyncCancellation'))='true'
+      ORDER BY n.id LIMIT 50`);
+    return rows.map(row => row.id);
   }
 
   async findRecoverableNotificationIds(limit = 100) {

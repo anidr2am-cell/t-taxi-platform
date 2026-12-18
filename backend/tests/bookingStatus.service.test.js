@@ -603,3 +603,37 @@ test('admin cannot PATCH DRIVER_ASSIGNED to OPEN without dedicated unassign API'
   );
   assert.equal(harness.calls.updateStatus, 0);
 });
+
+test('guest cancellation commits before dispatch and does not block on mail', async () => {
+  const h = createHarness({ booking: createBooking({ status: BOOKING_STATUS.DRIVER_ASSIGNED, customer_user_id: null }) });
+  let finished = false;
+  let release;
+  const gate = new Promise(resolve => { release = resolve; });
+  let dispatched;
+  h.service.outboxProcessor.dispatchOutboxIds = async ids => {
+    assert.deepEqual(ids, [42]);
+    assert.equal(h.calls.commit, 1);
+    dispatched = gate.then(() => { finished = true; });
+    await dispatched;
+  };
+  const result = await h.service.cancelByCustomer('TX202607010001',
+    { guestAccessToken: 'guest-token-value' }, null, { nowMs: Date.parse('2026-07-25T12:59:59+07:00') });
+  assert.equal(result.status, BOOKING_STATUS.CANCELLED);
+  assert.equal(finished, false);
+  assert.equal(h.records.outbox.payload.asyncCancellation, true);
+  await new Promise(resolve => setImmediate(resolve));
+  assert.ok(dispatched);
+  release();
+  await dispatched;
+  assert.equal(finished, true);
+});
+
+test('missing cancellation event rolls back without waking delivery', async () => {
+  const h = createHarness({ booking: createBooking({ status: BOOKING_STATUS.DRIVER_ASSIGNED, customer_user_id: null }) });
+  h.service.outboxRepository.insertNotificationEvent = async () => null;
+  await assert.rejects(h.service.cancelByCustomer('TX202607010001',
+    { guestAccessToken: 'guest-token-value' }, null, { nowMs: Date.parse('2026-07-25T12:59:59+07:00') }), /event was not saved/);
+  assert.equal(h.calls.commit, 0);
+  assert.equal(h.calls.rollback, 1);
+  assert.equal(h.calls.outboxDispatch, 0);
+});

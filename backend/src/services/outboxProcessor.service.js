@@ -70,6 +70,23 @@ class OutboxProcessor {
     return rows.length;
   }
 
+  async recoverCancellations() {
+    if (this.recoveringCancellations) return;
+    this.recoveringCancellations = true;
+    try {
+      await this.dispatchOutboxIds(await this.outboxRepository.dueCancellations());
+      const service = this.getNotificationService();
+      const flagged = await service.notificationRepository.flagInterruptedCancellations();
+      if (flagged) logger.warn('Interrupted cancellation deliveries need review', { count: flagged });
+      const ids = await service.notificationRepository.dueCancellationDeliveries();
+      for (const id of ids) await service.processDeliveries(id);
+    } catch {
+      logger.error('Cancellation recovery failed');
+    } finally {
+      this.recoveringCancellations = false;
+    }
+  }
+
   async recoverOnStartup() {
     try {
       const processed = await this.processPendingBatch(this.batchSize);

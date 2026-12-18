@@ -6,7 +6,8 @@ import 'package:frontend/features/admin_notification/services/admin_notification
 import 'package:frontend/l10n/app_localizations.dart';
 
 class FakeMailApi extends AdminNotificationApiService {
-  FakeMailApi({this.recoverable = false});
+  FakeMailApi({this.missing = false, this.recoverable = false});
+  final bool missing;
   final bool recoverable;
   int approvals = 0, records = 0;
   @override
@@ -19,7 +20,8 @@ class FakeMailApi extends AdminNotificationApiService {
         'deliveryId': 1,
         'attemptId': 2,
         'bookingNumber': 'QA_MAIL',
-        'notificationType': 'BOOKING_CREATED',
+        'notificationType': missing ? 'BOOKING_CANCELLED' : 'BOOKING_CREATED',
+        if (missing) 'lastError': 'PERMANENT_MISSING_ADDRESS',
         'outcome': recoverable ? 'NOT_ACCEPTED' : 'UNKNOWN',
         'recoverable': recoverable,
         'updatedAt': '2026-10-15T03:00:00.000Z',
@@ -74,6 +76,22 @@ Widget app(FakeMailApi api, String lang) => MaterialApp(
 );
 
 void main() {
+  testWidgets(
+    'missing cancellation email shows fallback without acceptance or retry',
+    (tester) async {
+      await tester.pumpWidget(app(FakeMailApi(missing: true), 'ko'));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('수신 주소 없음'), findsOneWidget);
+      expect(
+        find.text(AppLocalizations('ko').t('admin_email_ACCEPTED_CONFIRMED')),
+        findsNothing,
+      );
+      expect(
+        tester.widget<FilledButton>(find.byType(FilledButton).first).onPressed,
+        isNull,
+      );
+    },
+  );
   for (final lang in ['ko', 'en', 'zh', 'ja', 'th']) {
     testWidgets(
       '375px $lang unknown mail blocks recovery and labels are translated',
