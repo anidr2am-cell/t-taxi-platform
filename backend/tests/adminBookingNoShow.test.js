@@ -468,3 +468,45 @@ test('booking detail returns null noShowPenalty when absent', async () => {
   const detail = await service.getBookingDetail('TX202607010001');
   assert.equal(detail.noShowPenalty, null);
 });
+
+test('locked Thai pickup, arrival and dedicated penalty flow gate all no-show writes', async () => {
+  for (const [status, pickup, recordPenalty, allowed] of [
+    ['DRIVER_ARRIVED','2099-01-01 00:00:00',true,false],
+    ['DRIVER_ARRIVED',null,true,false],
+    ['DRIVER_ASSIGNED','2020-01-01 00:00:00',true,false],
+    ['DRIVER_ARRIVED','2020-01-01 00:00:00',false,false],
+    ['DRIVER_ARRIVED','2020-01-01 00:00:00',true,true],
+  ]) {
+    const service = new BookingStatusService(null, {
+      async findByBookingNumberForUpdate() { return {status, scheduled_pickup_at:pickup}; },
+      async updateStatus() { throw new Error('write reached'); },
+    });
+    await assert.rejects(service.transitionInTransaction({},'QA',{status:'NO_SHOW'},
+      {id:1,role:ROLES.ADMIN},{skipAccessCheck:true,recordPenalty}),
+    err => allowed ? err.message === 'write reached' : err.errorCode === ERROR_CODES.INVALID_STATUS_TRANSITION);
+  }
+});
+
+test('zero penalty allowed, negatives and fractional satang refused', () => {
+  const {processBookingNoShowSchema} = require('../src/validators/admin.validator');
+  for (const amount of [0,1,10.25,-1,0.001]) {
+    assert.equal(Boolean(processBookingNoShowSchema.validate({penaltyAmount:amount,reason:'Confirmed'}).error),
+      amount < 0 || amount === 0.001);
+  }
+});
+
+test('customer-origin admin cancellation requires reason, matches locked source and commits once', async () => {
+  const {service,conn,calls} = createProcessNoShowHarness({booking:{status:'OPEN',booking_source:'CUSTOMER'}});
+  const admin = {id:1,role:ROLES.ADMIN};
+  const input = {source:'CUSTOMER',reason:'CONTACT_LOST'};
+  const schema = require('../src/validators/admin.validator').adminCancelSchema;
+  assert.ok(schema.validate({...input,reason:'OTHER'}).error);
+  assert.ok(schema.validate({...input,reason:''}).error);
+  assert.equal(schema.validate(input).error,undefined);
+  await assert.rejects(service.cancelManualBooking('QA',input,admin));
+  await service.cancelManualBooking('QA',input,admin,'CUSTOMER');
+  assert.equal(calls.transitions.length,1);
+  assert.equal(calls.transitions[0].input.status,'CANCELLED');
+  assert.equal(calls.transitions[0].input.reason,'CONTACT_LOST');
+  assert.equal(conn.committed,true);
+});

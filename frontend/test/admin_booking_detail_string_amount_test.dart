@@ -83,7 +83,115 @@ class _FakeDetailApi extends AdminDispatchApiService {
   }
 }
 
+class _CustomerApi extends _FakeDetailApi {
+  const _CustomerApi({this.arrived = false});
+  final bool arrived;
+  @override
+  Future<Map<String, dynamic>> getBookingDetail(String bookingNumber) async => {
+    ..._FakeDetailApi.stringAmountFixture(bookingNumber),
+    'bookingSource': 'CUSTOMER',
+    'status': arrived ? 'DRIVER_ARRIVED' : 'DRIVER_ASSIGNED',
+    'scheduledPickupAt': arrived
+        ? '2020-01-01T00:00:00Z'
+        : '2099-12-18T14:30:00Z',
+    'manualCallActions': {'canCancel': true},
+  };
+}
+
 void main() {
+  testWidgets('arrival after pickup allows zero penalty with a reason', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.lightTheme,
+        locale: const Locale('ko'),
+        localizationsDelegates: [
+          AppLocalizationsDelegate('ko'),
+          GlobalMaterialLocalizations.delegate,
+          GlobalWidgetsLocalizations.delegate,
+          GlobalCupertinoLocalizations.delegate,
+        ],
+        supportedLocales: const [Locale('ko')],
+        home: AdminBookingDetailPage(
+          bookingNumber: 'TX202609240003',
+          api: const _CustomerApi(arrived: true),
+          onChanged: () {},
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.ensureVisible(find.text('노쇼 처리'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('노쇼 처리'));
+    await tester.pumpAndSettle();
+    final fields = find.descendant(
+      of: find.byType(AlertDialog),
+      matching: find.byType(TextField),
+    );
+    expect(tester.widget<TextField>(fields.first).controller!.text, '0');
+    await tester.enterText(fields.at(1), '현장 대기 및 고객 연락 시도 후 미탑승 확인');
+    await tester.pumpAndSettle();
+    expect(
+      tester
+          .widget<FilledButton>(find.widgetWithText(FilledButton, '노쇼 처리 확인'))
+          .onPressed,
+      isNotNull,
+    );
+  });
+  testWidgets(
+    'future customer booking requires cancellation reason and blocks no-show',
+    (tester) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.lightTheme,
+          locale: const Locale('ko'),
+          localizationsDelegates: [
+            AppLocalizationsDelegate('ko'),
+            GlobalMaterialLocalizations.delegate,
+            GlobalWidgetsLocalizations.delegate,
+            GlobalCupertinoLocalizations.delegate,
+          ],
+          supportedLocales: const [Locale('ko')],
+          home: AdminBookingDetailPage(
+            bookingNumber: 'TX202609240003',
+            api: const _CustomerApi(),
+            onChanged: () {},
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.textContaining('픽업 시각이 지나고'), findsOneWidget);
+      await tester.ensureVisible(find.text('예약 취소'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('예약 취소'));
+      await tester.pumpAndSettle();
+      expect(
+        tester
+            .widget<FilledButton>(find.widgetWithText(FilledButton, '예약 취소'))
+            .onPressed,
+        isNull,
+      );
+      await tester.tap(
+        find.descendant(
+          of: find.byType(AlertDialog),
+          matching: find.byType(DropdownButtonFormField<String>),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('결제 실패').last);
+      await tester.pumpAndSettle();
+      expect(
+        tester
+            .widget<FilledButton>(find.widgetWithText(FilledButton, '예약 취소'))
+            .onPressed,
+        isNotNull,
+      );
+    },
+  );
+
   testWidgets('manual edit route supplies Material text styling and a back button', (
     tester,
   ) async {

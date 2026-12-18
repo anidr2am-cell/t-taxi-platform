@@ -22,6 +22,7 @@ const {
   adminManualBookingCreateSchema,
   adminManualBookingUpdateSchema,
   adminManualBookingCancelSchema,
+  adminCancelSchema,
   adminListDriversQuerySchema,
   driverSuspensionReasonSchema,
 } = require("../validators/admin.validator");
@@ -142,6 +143,13 @@ router.patch(
     body: adminManualBookingUpdateSchema,
   }),
   adminController.updateManualBooking,
+);
+
+router.post(
+  "/bookings/:bookingNumber/cancel",
+  adminOnly,
+  validate({ params: bookingNumberParamsSchema, body: adminCancelSchema }),
+  adminController.cancelBooking,
 );
 
 router.post(

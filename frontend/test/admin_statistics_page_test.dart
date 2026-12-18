@@ -14,6 +14,13 @@ class _StatisticsApi extends AdminDispatchApiService {
       'to': to,
       'timezone': 'Asia/Bangkok',
       'totals': usage,
+      'outcomes': {
+        'cancelled': 3,
+        'paymentFailed': 1,
+        'contactLost': 1,
+        'noShow': 1,
+        'review': 0,
+      },
       'daily': [
         {'key': '2026-10-31', ...usage},
       ],
@@ -49,6 +56,9 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(find.text('통계'), findsOneWidget);
+    expect(find.text('기사 도착 후 노쇼'), findsOneWidget);
+    await tester.drag(find.byType(ListView).first, const Offset(0,-400));
+    await tester.pumpAndSettle();
     expect(find.text('2026-10-31'), findsOneWidget);
     await tester.tap(find.text('월별'));
     await tester.pumpAndSettle();

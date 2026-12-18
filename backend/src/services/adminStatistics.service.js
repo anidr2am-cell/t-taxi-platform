@@ -114,7 +114,28 @@ async function getStatistics(from, to, db = pool) {
     ) usage_rows
     GROUP BY day, phoneHint, flight, service
   `, [range.from + ' 00:00:00', range.until + ' 00:00:00']);
-  return summarize(rows, range);
+  // Only return aggregate buckets. Never expose free-text reasons.
+  const [counts] = await db.query(`
+    SELECT CASE
+      WHEN reasonKey IN ('payment_failed','카드결제 불가','결제 실패') THEN 'paymentFailed'
+      WHEN reasonKey IN ('contact_lost','읽씹','연락 두절','연락 불가') THEN 'contactLost'
+      WHEN status='CANCELLED' OR reasonKey IN ('cancel','customer cancel','취소','고객 취소') THEN 'cancelled'
+      WHEN arrived=1 THEN 'noShow'
+      ELSE 'review'
+    END AS category, COUNT(*) AS n
+    FROM (
+      SELECT b.status, LOWER(TRIM(CASE WHEN b.status='CANCELLED'
+        THEN b.cancellation_reason ELSE p.reason END)) AS reasonKey,
+        EXISTS (SELECT 1 FROM booking_status_logs l WHERE l.booking_id=b.id
+          AND l.from_status='DRIVER_ARRIVED' AND l.to_status='NO_SHOW') AS arrived
+      FROM bookings b LEFT JOIN booking_no_show_penalties p ON p.booking_id=b.id
+      WHERE b.status IN ('CANCELLED','NO_SHOW') AND b.deleted_at IS NULL AND b.is_archived=0
+        AND b.scheduled_pickup_at >= ? AND b.scheduled_pickup_at < ?
+    ) lost GROUP BY category
+  `, [range.from + ' 00:00:00', range.until + ' 00:00:00']);
+  const outcomes = { cancelled: 0, paymentFailed: 0, contactLost: 0, noShow: 0, review: 0 };
+  for (const { category, n } of counts) outcomes[category] = Number(n);
+  return { ...summarize(rows, range), outcomes };
 }
 
 module.exports = { getStatistics, dateRange, summarize };

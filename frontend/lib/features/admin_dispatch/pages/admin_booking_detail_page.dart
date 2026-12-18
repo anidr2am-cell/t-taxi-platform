@@ -189,7 +189,13 @@ class _AdminBookingDetailPageState extends State<AdminBookingDetailPage> {
       AdminPageRoute(
         builder: (context) => Scaffold(
           appBar: AppBar(
-            title: Text(context.l10n.t(_detail?['bookingSource'] == 'CUSTOMER' ? 'admin_customer_booking_edit_title' : 'admin_manual_booking_edit_title')),
+            title: Text(
+              context.l10n.t(
+                _detail?['bookingSource'] == 'CUSTOMER'
+                    ? 'admin_customer_booking_edit_title'
+                    : 'admin_manual_booking_edit_title',
+              ),
+            ),
           ),
           body: AdminManualBookingCreatePage(
             dispatchApi: widget.api,
@@ -205,35 +211,84 @@ class _AdminBookingDetailPageState extends State<AdminBookingDetailPage> {
   }
 
   Future<void> _cancelManualCall() async {
-    final l10n = context.l10n;
+    String? reason;
+    var memo = '';
+    final source = _detail?['bookingSource'] as String? ?? 'CUSTOMER';
     final confirmed = await showDialog<bool>(
       context: context,
-      builder: (ctx) => AlertDialog(
-        title: Text(l10n.t('admin_manual_booking_cancel')),
-        content: Text(l10n.t('admin_manual_booking_cancel_confirm')),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, false),
-            child: Text(l10n.t('driver_cancel')),
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, refresh) => AlertDialog(
+          title: Text(_noShowText(context, 'cancelBooking')),
+          scrollable: true,
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(widget.bookingNumber),
+              Text(_noShowText(context, 'cancelWarning')),
+              DropdownButtonFormField<String>(
+                isExpanded: true,
+                decoration: InputDecoration(
+                  labelText: _noShowText(context, 'reason_label'),
+                ),
+                items: [
+                  for (final key in [
+                    'CUSTOMER_REQUEST',
+                    'CONTACT_LOST',
+                    'PAYMENT_FAILED',
+                    'NO_DRIVER',
+                    'SCHEDULE_CHANGE',
+                    'DUPLICATE',
+                    'OPERATOR',
+                    'OTHER',
+                  ])
+                    DropdownMenuItem(
+                      value: key,
+                      child: Text(_noShowText(context, key)),
+                    ),
+                ],
+                onChanged: (value) => refresh(() => reason = value),
+              ),
+              TextField(
+                maxLength: 500,
+                decoration: InputDecoration(
+                  labelText: _noShowText(
+                    context,
+                    reason == 'OTHER' ? 'reason_label' : 'memo_label',
+                  ),
+                ),
+                onChanged: (value) => refresh(() => memo = value.trim()),
+              ),
+            ],
           ),
-          FilledButton(
-            onPressed: () => Navigator.pop(ctx, true),
-            child: Text(l10n.t('admin_manual_booking_cancel')),
-          ),
-        ],
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(ctx, false),
+              child: Text(_noShowText(context, 'back')),
+            ),
+            FilledButton(
+              onPressed: reason == null || (reason == 'OTHER' && memo.isEmpty)
+                  ? null
+                  : () => Navigator.pop(ctx, true),
+              child: Text(_noShowText(context, 'cancelBooking')),
+            ),
+          ],
+        ),
       ),
     );
-    if (confirmed != true || !mounted) return;
+    if (confirmed != true || !mounted || _submitting) return;
     setState(() => _submitting = true);
     try {
-      await widget.api.cancelManualBooking(widget.bookingNumber);
+      await widget.api.cancelWithReason(
+        widget.bookingNumber,
+        source,
+        reason!,
+        memo,
+      );
       widget.onChanged();
       await _load();
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(l10n.t('admin_manual_booking_cancel_success')),
-          ),
+          SnackBar(content: Text(_noShowText(context, 'cancelled'))),
         );
       }
     } catch (err) {
@@ -370,7 +425,12 @@ class _AdminBookingDetailPageState extends State<AdminBookingDetailPage> {
   bool _isNoShowActionEnabled(Map<String, dynamic> detail) {
     final status = detail['status'] as String?;
     if (status == null || status.isEmpty) return false;
-    return _noShowAssignedStatuses.contains(status);
+    final pickup = DateTime.tryParse(
+      detail['scheduledPickupAt']?.toString() ?? '',
+    );
+    return status == 'DRIVER_ARRIVED' &&
+        pickup != null &&
+        !DateTime.now().isBefore(pickup);
   }
 
   Widget _noShowActionButton(Map<String, dynamic> detail) {
@@ -416,7 +476,7 @@ class _AdminBookingDetailPageState extends State<AdminBookingDetailPage> {
 
   Future<void> _processNoShow() async {
     if (_submitting || _detail == null) return;
-    _noShowPenaltyAmountController.clear();
+    _noShowPenaltyAmountController.text = '0';
     _noShowReasonController.clear();
     _noShowMemoController.clear();
 
@@ -431,7 +491,7 @@ class _AdminBookingDetailPageState extends State<AdminBookingDetailPage> {
             final penaltyAmount = num.tryParse(penaltyText);
             final canSubmit =
                 penaltyAmount != null &&
-                penaltyAmount > 0 &&
+                RegExp(r'^\d{1,10}(\.\d{1,2})?$').hasMatch(penaltyText) &&
                 reasonText.isNotEmpty &&
                 reasonText.length <= 1000 &&
                 memoText.length <= 500;
@@ -772,7 +832,8 @@ class _AdminBookingDetailPageState extends State<AdminBookingDetailPage> {
       api: widget.api,
       isReassign: true,
       bookingNumber: widget.bookingNumber,
-      currentDriverId: (_detail?['activeAssignment']?['driverId'] as num?)?.toInt(),
+      currentDriverId: (_detail?['activeAssignment']?['driverId'] as num?)
+          ?.toInt(),
     );
     if (result == null) return;
     setState(() => _submitting = true);
@@ -1037,7 +1098,15 @@ class _AdminBookingDetailPageState extends State<AdminBookingDetailPage> {
     final detail = _detail;
 
     return Scaffold(
-      appBar: AppBar(title: Text(widget.bookingNumber), actions: [AdminCopyButton(text: widget.bookingNumber, label: l10n.t('booking_number_label'))]),
+      appBar: AppBar(
+        title: Text(widget.bookingNumber),
+        actions: [
+          AdminCopyButton(
+            text: widget.bookingNumber,
+            label: l10n.t('booking_number_label'),
+          ),
+        ],
+      ),
       bottomNavigationBar: detail == null || _loading || _error != null
           ? null
           : _secondaryActionBar(l10n, actions, detail),
@@ -1063,14 +1132,23 @@ class _AdminBookingDetailPageState extends State<AdminBookingDetailPage> {
                       child: _operationsSummarySection(l10n, detail),
                     ),
                     const SizedBox(height: AppTokens.spaceMd),
-                    if (!['SETTLEMENT_PENDING','COMPLETED','CANCELLED','NO_SHOW'].contains(detail['status']))
+                    if (![
+                      'SETTLEMENT_PENDING',
+                      'COMPLETED',
+                      'CANCELLED',
+                      'NO_SHOW',
+                    ].contains(detail['status']))
                       ExpansionTile(
-                        key: PageStorageKey('booking_email_section_${widget.bookingNumber}'),
+                        key: PageStorageKey(
+                          'booking_email_section_${widget.bookingNumber}',
+                        ),
                         tilePadding: EdgeInsets.zero,
                         title: Text(l10n.t('admin_booking_email_title')),
                         children: [
                           AdminReceiptEmailCard(
-                            key: ValueKey('booking_email_${widget.bookingNumber}'),
+                            key: ValueKey(
+                              'booking_email_${widget.bookingNumber}',
+                            ),
                             bookingNumber: widget.bookingNumber,
                             api: widget.api,
                             bookingConfirmation: true,
@@ -1080,8 +1158,15 @@ class _AdminBookingDetailPageState extends State<AdminBookingDetailPage> {
                         ],
                       ),
                     if (detail['customerChangeRequest'] is Map)
-                      AdminCustomerChangeRequestCard(request: Map<String,dynamic>.from(detail['customerChangeRequest'] as Map)),
-                    if (detail['serviceType']?['code'] == 'AIRPORT_PICKUP' && detail['flight']?['airportIata'] == 'BKK' && detail['options']?['nameSign'] != true) AdminGateArrivalLink(bookingNumber:widget.bookingNumber),
+                      AdminCustomerChangeRequestCard(
+                        request: Map<String, dynamic>.from(
+                          detail['customerChangeRequest'] as Map,
+                        ),
+                      ),
+                    if (detail['serviceType']?['code'] == 'AIRPORT_PICKUP' &&
+                        detail['flight']?['airportIata'] == 'BKK' &&
+                        detail['options']?['nameSign'] != true)
+                      AdminGateArrivalLink(bookingNumber: widget.bookingNumber),
                     AdminPicketStaffCard(detail: detail),
                     const SizedBox(height: AppTokens.spaceMd),
                     AdminCustomerBriefCard(detail: detail, api: widget.api),
@@ -1126,8 +1211,29 @@ class _AdminBookingDetailPageState extends State<AdminBookingDetailPage> {
                       const SizedBox(height: AppTokens.spaceMd),
                       _noShowPenaltySection(l10n, detail),
                     ],
-                    if (['SETTLEMENT_PENDING','COMPLETED'].contains(detail['status']))
-                      AdminReceiptEmailCard(key:ValueKey('receipt_${widget.bookingNumber}'),bookingNumber:widget.bookingNumber,api:widget.api,onPaymentConfirmed:(){setState((){detail['pricing']={...Map<String,dynamic>.from(detail['pricing'] as Map),'paymentStatus':'PAID'};});},onChanged:(){_load();widget.onChanged?.call();}),
+                    if ([
+                      'SETTLEMENT_PENDING',
+                      'COMPLETED',
+                    ].contains(detail['status']))
+                      AdminReceiptEmailCard(
+                        key: ValueKey('receipt_${widget.bookingNumber}'),
+                        bookingNumber: widget.bookingNumber,
+                        api: widget.api,
+                        onPaymentConfirmed: () {
+                          setState(() {
+                            detail['pricing'] = {
+                              ...Map<String, dynamic>.from(
+                                detail['pricing'] as Map,
+                              ),
+                              'paymentStatus': 'PAID',
+                            };
+                          });
+                        },
+                        onChanged: () {
+                          _load();
+                          widget.onChanged?.call();
+                        },
+                      ),
                     AdminReviewRequestCard(
                       key: ValueKey(
                         'admin_review_request_${widget.bookingNumber}',
@@ -1273,7 +1379,11 @@ class _AdminBookingDetailPageState extends State<AdminBookingDetailPage> {
       standardActions.add(
         actionCell(
           AppUi.secondaryButton(
-            label: l10n.t(detail['bookingSource'] == 'CUSTOMER' ? 'admin_customer_booking_edit_edit' : 'admin_manual_booking_edit'),
+            label: l10n.t(
+              detail['bookingSource'] == 'CUSTOMER'
+                  ? 'admin_customer_booking_edit_edit'
+                  : 'admin_manual_booking_edit',
+            ),
             icon: Icons.edit_outlined,
             onPressed: _submitting ? null : _openManualCallEdit,
             fullWidth: true,
@@ -1291,7 +1401,7 @@ class _AdminBookingDetailPageState extends State<AdminBookingDetailPage> {
             ),
             onPressed: _submitting ? null : _cancelManualCall,
             icon: const Icon(Icons.cancel_outlined),
-            label: Text(l10n.t('admin_manual_booking_cancel')),
+            label: Text(_noShowText(context, 'cancelBooking')),
           ),
         ),
       );
@@ -1343,6 +1453,9 @@ class _AdminBookingDetailPageState extends State<AdminBookingDetailPage> {
       );
     } else if (_shouldShowNoShowButton(detail)) {
       cautionActions.add(_noShowActionButton(detail));
+      if (!_isNoShowActionEnabled(detail)) {
+        cautionActions.add(Text(_noShowText(context, 'blocked')));
+      }
     }
     if (primaryActions.isEmpty &&
         standardActions.isEmpty &&
@@ -1787,11 +1900,13 @@ class _AdminBookingDetailPageState extends State<AdminBookingDetailPage> {
     final changedAt = _latestStatusChangedAt(detail);
     final reason = operations?['primaryActionReason'] as String?;
     final diagnostic = AdminOperationsUx.statusDiagnosticLabel(l10n, reason);
-    final driverName = adminBookingDriverName(detail,l10n);
+    final driverName = adminBookingDriverName(detail, l10n);
     final driverStatus = assignment?['driverStatus'] as String?;
     final assignmentStatus = assignment == null
         ? (ended ? '-' : l10n.t('admin_dispatch_unassigned'))
-        : assignment['isActive'] == false ? l10n.t('booking_trip_completed') : assignment['status'] as String? ?? '-';
+        : assignment['isActive'] == false
+        ? l10n.t('booking_trip_completed')
+        : assignment['status'] as String? ?? '-';
     final previousDriverName = _previousReleasedDriverName(l10n, detail);
     final summaryRows = <Widget>[
       AppUi.summaryRow(
@@ -2257,8 +2372,10 @@ class _AdminBookingDetailPageState extends State<AdminBookingDetailPage> {
     );
   }
 
-  Widget _assignmentSection(AppLocalizations l10n,Map<String,dynamic> detail) =>
-      AdminBookingDriverSection(detail:detail,l10n:l10n);
+  Widget _assignmentSection(
+    AppLocalizations l10n,
+    Map<String, dynamic> detail,
+  ) => AdminBookingDriverSection(detail: detail, l10n: l10n);
 
   Widget _customerReviewSection(
     AppLocalizations l10n,
@@ -3110,6 +3227,21 @@ String _noShowText(BuildContext context, String key) {
   final language = Localizations.localeOf(context).languageCode;
   const values = {
     'en': {
+      'cancelBooking': 'Cancel booking',
+      'cancelled': 'Booking cancelled',
+      'cancelWarning':
+          'Cancelling also releases any driver. This cannot be undone.',
+      'back': 'Back',
+      'CUSTOMER_REQUEST': 'Customer request',
+      'CONTACT_LOST': 'Unreachable',
+      'PAYMENT_FAILED': 'Payment failed',
+      'NO_DRIVER': 'No driver',
+      'SCHEDULE_CHANGE': 'Schedule change',
+      'DUPLICATE': 'Duplicate',
+      'OPERATOR': 'Operator',
+      'OTHER': 'Other',
+      'blocked':
+          'Refresh after pickup time and driver arrival to mark a no-show.',
       'button': 'Mark no-show',
       'title': 'Mark booking as no-show',
       'body':
@@ -3137,12 +3269,25 @@ String _noShowText(BuildContext context, String key) {
       'error_forbidden': 'You do not have permission to record no-show.',
     },
     'ko': {
+      'cancelBooking': '예약 취소',
+      'cancelled': '예약이 취소되었습니다.',
+      'cancelWarning': '배정된 기사가 있으면 배정도 해제됩니다. 취소 후 되돌릴 수 없습니다.',
+      'back': '돌아가기',
+      'CUSTOMER_REQUEST': '고객 취소 요청',
+      'CONTACT_LOST': '고객 연락 두절',
+      'PAYMENT_FAILED': '결제 실패',
+      'NO_DRIVER': '배차 불가',
+      'SCHEDULE_CHANGE': '일정 변경',
+      'DUPLICATE': '중복 예약',
+      'OPERATOR': '운영 사유',
+      'OTHER': '기타',
+      'blocked': '픽업 시각이 지나고 기사 도착이 기록되면 새로고침 후 노쇼 처리할 수 있습니다.',
       'button': '노쇼 처리',
       'title': '노쇼 처리',
-      'body': '이 예약에 대한 노쇼 패널티를 별도로 기록합니다. 수수료 정산과는 별개입니다.',
+      'body': '현장 대기와 고객 연락 시도를 확인하고 사유에 기록해 주세요. 페널티는 수수료 정산과 별개입니다.',
       'warning': '이 작업은 되돌릴 수 없습니다.',
       'confirm': '노쇼 처리 확인',
-      'penalty_label': '패널티 금액 (THB)',
+      'penalty_label': '페널티 금액 (바트, 없으면 0)',
       'amount_label': '금액',
       'reason_label': '사유',
       'memo_label': '메모 (선택)',
@@ -3160,6 +3305,19 @@ String _noShowText(BuildContext context, String key) {
       'error_forbidden': '노쇼 처리 권한이 없습니다.',
     },
     'th': {
+      'cancelBooking': 'ยกเลิกการจอง',
+      'cancelled': 'ยกเลิกแล้ว',
+      'cancelWarning': 'การยกเลิกจะถอนงานจากคนขับด้วยและย้อนกลับไม่ได้',
+      'back': 'กลับ',
+      'CUSTOMER_REQUEST': 'ลูกค้าขอยกเลิก',
+      'CONTACT_LOST': 'ติดต่อลูกค้าไม่ได้',
+      'PAYMENT_FAILED': 'ชำระเงินไม่สำเร็จ',
+      'NO_DRIVER': 'ไม่มีคนขับ',
+      'SCHEDULE_CHANGE': 'เปลี่ยนเวลา',
+      'DUPLICATE': 'จองซ้ำ',
+      'OPERATOR': 'ฝ่ายบริการ',
+      'OTHER': 'อื่น ๆ',
+      'blocked': 'รีเฟรชหลังถึงเวลารับและคนขับแจ้งว่าถึงแล้ว',
       'button': 'บันทึก no-show',
       'title': 'บันทึก no-show',
       'body':

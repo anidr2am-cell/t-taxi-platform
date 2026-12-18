@@ -1127,7 +1127,7 @@ void main() {
     final complete = find.widgetWithText(ElevatedButton, 'Complete trip');
     final edit = find.widgetWithText(OutlinedButton, 'Edit');
     final reassign = find.widgetWithText(OutlinedButton, 'Reassign driver');
-    final cancel = find.widgetWithText(OutlinedButton, 'Cancel call');
+    final cancel = find.widgetWithText(OutlinedButton, 'Cancel booking');
     final unassign = find.widgetWithText(
       OutlinedButton,
       'Unassign driver (reopen)',
@@ -3015,7 +3015,8 @@ void main() {
       detailResponses: [
         {
           'bookingNumber': 'TX202607010001',
-          'status': 'DRIVER_ASSIGNED',
+          'status': 'DRIVER_ARRIVED',
+          'scheduledPickupAt': '2020-01-01T00:00:00Z',
           'route': {
             'origin': {'address': 'BKK'},
             'destination': {'address': 'Pattaya'},
