@@ -40,15 +40,33 @@ async function observeFinal({operationId,run,ledger,invalidate,now=Date.now}) {
 }
 // Use one producer per trusted stream. The external completeness watermark
 // remains mandatory even after restart. A local gap can only revoke it.
-function producer(ledger,reportGap,now=Date.now) {
+function producer(ledger,reportGap,now=Date.now,{recordTimeoutMs=250}={}) {
+  if (!Number.isSafeInteger(recordTimeoutMs)||recordTimeoutMs<1||recordTimeoutMs>2147483647)
+    throw RangeError('invalid record timeout');
   let gap=false;
-  async function invalidate() {
+  function invalidate() {
+    if (gap) return;
     gap=true;
-    await reportGap();
+    Promise.resolve().then(reportGap).catch(()=>{}); // never hold a dispatch response
   }
+  const bounded={
+    async outcome(...args) {
+      let timer;
+      try {
+        await Promise.race([
+          new Promise((_,reject)=>{
+            timer=setTimeout(()=>reject(Error('dispatch journal timeout')),recordTimeoutMs);
+          }),
+          ledger.outcome(...args)
+        ]);
+      } finally {
+        clearTimeout(timer);
+      }
+    }
+  };
   return {
     dispatch(operationId,run) {
-      return observeFinal({operationId,run,ledger,invalidate,now});
+      return observeFinal({operationId,run,ledger:bounded,invalidate,now});
     },
     async decision(booking,log,trigger,occurredAt) {
       // Neither creation nor driver visibility establishes a dispatch deadline.

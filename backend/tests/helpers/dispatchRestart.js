@@ -166,6 +166,8 @@ async function main(){
       assert.equal(closed.failed_count,2);
       assert.equal(closed.assigned_count,4);
       console.log('Restart, replay twice, resolution OK');
+      pool=mysql.createPool({...opts,database:'trider_dispatch_qa',connectionLimit:2});
+      await require('./dispatchPaths')({pool,db,id,when,source,snapshot,file});
     }
   }finally{await pool?.end();await db.end();}
 }

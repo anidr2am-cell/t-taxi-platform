@@ -35,3 +35,17 @@ The disposable MariaDB exercise uses tests/helpers/dispatchRestart.js before and
 - Observed process IDs 18944 then 26272. Node regression suite: 2207 passed, 0 failed, 11 skipped. This separate restart test is not part of the default suite.
 
 Not verified: production routing or authentication, live outbound notifications, complete real recovery feed, abrupt power failure, high concurrency, timed-out commits, or end-to-end database exercises for reassign, auto-assign and driver claim. Retry conflict with a different terminal result deliberately invalidates coverage. A real durable feed, timeouts, reliable cross-writer gap detection and approved wiring are still required before enablement. The synthetic file is not a production recovery mechanism.
+
+## Extended isolated verification
+
+Run dispatchRestart.js before and after restarting the disposable pipe-only MariaDB instance.
+The after phase exercises reassign, auto-assign and open-call claim HTTP handlers with
+synthetic auth, driver/candidate data, status and notification substitutes. Assignment writes
+and transaction rollback use MariaDB. The paths, multi-gap and multi-recovered JSON files
+use a fixed clock. Two connections replay one missing outcome against a test-only expected
+event list. A missing event absent from both sources cannot be detected this way.
+
+The optional producer waits up to a nominal 250 ms for outcome recording (50 ms in the
+lock contention test). The event loop can delay timers. Timeout latches incomplete coverage
+and does not cancel SQL or retry dispatch. A durable independent writer manifest, persistent
+gap reporting, queue bounds and production budget still need deployment design and approval.
