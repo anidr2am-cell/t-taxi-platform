@@ -236,6 +236,13 @@ module.exports = {
     privateKey: env.FIREBASE_PRIVATE_KEY,
     serviceAccountPath: env.FIREBASE_SERVICE_ACCOUNT_PATH,
   },
+  dispatchSupply: {
+    enabled: env.DISPATCH_SUPPLY_ENABLED === 'true',
+    writer: env.DISPATCH_WRITER_ID,
+    writers: String(env.DISPATCH_WRITERS || '').split(',').map(w=>w.trim()),
+    db: {host:env.DB_HOST,port:env.DB_PORT,database:env.DB_NAME,timezone:'+00:00',
+      user:env.DISPATCH_DB_USER,password:env.DISPATCH_DB_PASSWORD,connectTimeout:1000},
+  },
   database: {
     host: env.DB_HOST,
     port: env.DB_PORT,

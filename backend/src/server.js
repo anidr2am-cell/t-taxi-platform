@@ -23,6 +23,8 @@ const container = require('./helpers/container');
 registerSettlementHandlers();
 
 const PORT = config.server.port;
+const feed = require('./services/dispatchSupply.service').install(
+  app, require('./config/env').dispatchSupply, logger);
 
 const httpServer = http.createServer(app);
 
@@ -84,7 +86,8 @@ function shutdown(signal) {
   } catch (err) {
     logger.warn('Booking idempotency cleanup worker stop failed', { error: err.message });
   }
-  httpServer.close(() => {
+  httpServer.close(async () => {
+    try { await feed?.close(); } catch { logger.warn('Dispatch writer close failed'); }
     logger.info('HTTP server closed');
     process.exit(0);
   });

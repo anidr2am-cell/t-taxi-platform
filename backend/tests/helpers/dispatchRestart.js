@@ -121,6 +121,7 @@ async function main(){
       for(let i=1;i<=5;i++)await journal(db).eligibility(i,i,'DEFERRED',when-1000);
       fs.mkdirSync(dir,{recursive:true});
     }
+    await require('./dispatchSupply')({opts,phase,id});
     const ledger=journal(db);
     const read=()=>fs.readFileSync(file,'utf8').trim().split('\n').map(JSON.parse);
     async function complete(){
