@@ -27,6 +27,10 @@ async function observeFinal({operationId,run,ledger,invalidate,now=Date.now}) {
   let result;
   try { result=await run(); }
   catch (error) {
+    if (require('./dispatchObservation').didCommit()) {
+      await record('SUCCESS');
+      throw error;
+    }
     const status=error?.statusCode;
     await record(Number.isInteger(status)&&status>=400&&status<500?'REFUSED':'TECHNICAL_FAILURE');
     throw error;

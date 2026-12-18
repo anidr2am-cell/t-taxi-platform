@@ -1,3 +1,4 @@
+const {atDispatch}=require('../services/dispatchObservation');
 const asyncHandler = require('../utils/asyncHandler');
 const { success } = require('../utils/apiResponse');
 const container = require('../helpers/container');
@@ -27,11 +28,11 @@ const listOpenCalls = asyncHandler(async (req, res) => {
 });
 
 const claimOpenCall = asyncHandler(async (req, res) => {
-  const data = await getDriverCallService().claimOpenCall(
+  const data = await atDispatch(req, res, () => getDriverCallService().claimOpenCall(
     req.user.id,
     req.params.bookingNumber,
     req.body || {},
-  );
+  ));
   return success(res, data, 'OK');
 });
 

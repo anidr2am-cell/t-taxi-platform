@@ -1,0 +1,15 @@
+{
+  "version": 2,
+  "generated_at": "2026-01-01T17:00:00.000Z",
+  "window_seconds": 1800,
+  "collection_ok": true,
+  "service_ok": true,
+  "assigned_count": 4,
+  "failed_count": 2,
+  "delayed_count": 0,
+  "urgent_unassigned_count": 0,
+  "unassigned_count": 1,
+  "failed_total": 2,
+  "unresolved_alert": true,
+  "delay_basis": "dispatch_eligible_at"
+}

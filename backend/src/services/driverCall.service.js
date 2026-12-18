@@ -1,3 +1,4 @@
+const { committed: markDispatchCommitted } = require('./dispatchObservation');
 const AppError = require("../utils/AppError");
 const HTTP_STATUS = require("../constants/httpStatus");
 const ERROR_CODES = require("../constants/errorCodes");
@@ -568,6 +569,7 @@ class DriverCallService {
       confirmedPayload = this.driverJobService.mapDetail(detailRow);
 
       await conn.commit();
+      markDispatchCommitted();
     } catch (err) {
       await conn.rollback();
       if (err.code === "ER_DUP_ENTRY") {
