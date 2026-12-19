@@ -134,6 +134,7 @@ function createProcessNoShowHarness(overrides = {}) {
         releasedDriverUserId: null,
       };
     },
+    scheduleCancellationDispatch() {},
     async dispatchOutboxAfterCommit(outboxId) {
       calls.dispatchOutboxIds.push(outboxId);
     },
@@ -509,4 +510,61 @@ test('customer-origin admin cancellation requires reason, matches locked source 
   assert.equal(calls.transitions[0].input.status,'CANCELLED');
   assert.equal(calls.transitions[0].input.reason,'CONTACT_LOST');
   assert.equal(conn.committed,true);
+});
+
+for (const source of ['CUSTOMER', 'ADMIN_MANUAL']) {
+  test('admin cancellation commits before slow delivery for ' + source, async () => {
+    const { service, conn, booking } = createProcessNoShowHarness({
+      booking: { booking_source: source, driver_user_id: null },
+    });
+    const BookingStatusService = require('../src/services/bookingStatus.service');
+    const repo = Object.assign(service.bookingRepository, {
+      async updateStatus() {},
+      async insertStatusLog() {},
+      async insertActivityLog() {},
+    });
+    const events = [];
+    const deliveries = [];
+    const slow = Promise.withResolvers();
+    service.bookingStatusService = new BookingStatusService(service.pool, repo, {
+      async insertNotificationEvent(tx, event) {
+        assert.equal(tx, conn);
+        assert.equal(tx.committed, false);
+        events.push(event);
+        return 501;
+      },
+    }, {
+      async dispatchOutboxIds(ids) {
+        deliveries.push({ ids, committed: conn.committed, released: conn.released });
+        await slow.promise;
+      },
+    });
+    const cancel = () => service.cancelManualBooking('QA', {reason:'CONTACT_LOST'},
+      {id:1, role:ROLES.ADMIN}, source);
+    try {
+      const result = await Promise.race([cancel(), new Promise(resolve => setImmediate(resolve))]);
+      assert.equal(result?.status, 'CANCELLED');
+      assert.equal(conn.committed, true);
+      assert.equal(events[0].eventType, EVENTS.BOOKING_CANCELLED);
+      assert.equal(events[0].payload.asyncCancellation, true);
+      assert.deepEqual(deliveries, []);
+      await new Promise(resolve => setImmediate(resolve));
+      booking.status = 'CANCELLED';
+      await assert.rejects(cancel());
+      assert.equal(events.length, 1);
+      assert.deepEqual(deliveries, [{ids:[501], committed:true, released:true}]);
+    } finally {
+      slow.resolve();
+    }
+  });
+}
+
+test('admin cancellation rolls back without a durable event', async () => {
+  const {service, conn} = createProcessNoShowHarness({booking:{booking_source:'CUSTOMER'}});
+  service.bookingStatusService.transitionInTransaction = async () => ({outboxId:null});
+  service.bookingStatusService.scheduleCancellationDispatch = assert.fail;
+  await assert.rejects(service.cancelManualBooking('QA', {}, {id:1,role:ROLES.ADMIN}, 'CUSTOMER'),
+    /Cancellation event was not saved/);
+  assert.equal(conn.rolledBack, true);
+  assert.equal(conn.committed, false);
 });
