@@ -135,7 +135,28 @@ async function getStatistics(from, to, db = pool) {
   `, [range.from + ' 00:00:00', range.until + ' 00:00:00']);
   const outcomes = { cancelled: 0, paymentFailed: 0, contactLost: 0, noShow: 0, review: 0 };
   for (const { category, n } of counts) outcomes[category] = Number(n);
-  return { ...summarize(rows, range), outcomes };
+  const [margins] = await db.query(`
+    SELECT source, service, routeId, vehicle, COUNT(*) trips, SUM(fare) gross,
+      SUM(settled) settled, COUNT(settled) settledTrips,
+      COUNT(spread) priced, SUM(spread) beforeCosts,
+      COUNT(spread-otherCost) costed, SUM(spread-otherCost) estimated,
+      SUM(CASE WHEN spread-COALESCE(otherCost,0)<=0 THEN 1 ELSE 0 END) flagged
+    FROM (
+      SELECT b.booking_source source, s.code service, b.route_id routeId,
+        v.code vehicle, b.total_amount fare,
+        IF(b.commission_status='PAID',b.commission_amount,NULL) settled,
+        CASE WHEN b.booking_source='ADMIN_MANUAL' THEN
+          b.total_amount-JSON_VALUE(b.metadata,'$.adminManualPricing.payoutAmount')
+          -JSON_VALUE(b.metadata,'$.adminManualPricing.nameSignAmount') END spread,
+        JSON_VALUE(b.metadata,'$.adminManualPricing.marginNote.otherCost') otherCost
+      FROM bookings b JOIN service_types s ON s.id=b.service_type_id
+      LEFT JOIN vehicle_types v ON v.id=b.vehicle_type_id
+      WHERE b.status='COMPLETED' AND b.currency='THB'
+        AND b.deleted_at IS NULL AND b.is_archived=0
+        AND b.scheduled_pickup_at >= ? AND b.scheduled_pickup_at < ?
+    ) price_rows GROUP BY source,service,routeId,vehicle ORDER BY trips DESC
+  `, [range.from + ' 00:00:00', range.until + ' 00:00:00']);
+  return { ...summarize(rows, range), outcomes, margins };
 }
 
 module.exports = { getStatistics, dateRange, summarize };

@@ -374,18 +374,19 @@ class BookingWizardController extends ChangeNotifier {
     required LocationOption origin,
     required LocationOption destination,
     required int initialStep,
+    BookingWizardState? returnSeed,
   }) async {
     if (initialStep < 0 || initialStep >= BookingWizardState.stepCount) {
       return;
     }
     _invalidateSubmitIdempotencyKey();
-    final prefilled = BookingWizardState(
+    final prefilled = (returnSeed ?? const BookingWizardState()).copyWith(
       serviceType: serviceType,
       origin: origin,
       destination: destination,
     );
     _state = prefilled.copyWith(step: safeEntryStep(prefilled, initialStep));
-    if (serviceType != BookingServiceType.airportPickup) {
+    if (returnSeed == null && serviceType != BookingServiceType.airportPickup) {
       await _seedDefaultPickupDateTime();
     } else {
       await _persist();

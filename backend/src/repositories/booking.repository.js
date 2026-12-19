@@ -822,6 +822,7 @@ class BookingRepository {
           b.status,
           COALESCE(b.driver_id, bda.driver_id) AS driver_id,
           DATE_FORMAT(b.scheduled_pickup_at, '%Y-%m-%d %H:%i:%s') AS scheduled_pickup_at_text,
+          b.customer_user_id, b.customer_phone_digits, b.origin_place_id, b.destination_place_id,
           b.origin_address, b.origin_lat, b.origin_lng, b.destination_lat, b.destination_lng,
           b.destination_address,
           b.metadata,

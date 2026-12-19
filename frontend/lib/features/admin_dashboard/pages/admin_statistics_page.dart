@@ -12,6 +12,24 @@ import '../../../widgets/app_ui.dart';
 import '../../admin_dispatch/services/admin_dispatch_api_service.dart';
 import '../../booking/utils/thailand_pickup_datetime.dart';
 
+Widget marginBreakdown(Map row,String lang){
+  String t(String ko,String en,String th)=>lang=='ko'?ko:lang=='th'?th:en;
+  final manual=row['source']=='ADMIN_MANUAL';
+  final labels=[
+    manual?t('관리자','Admin','ผู้ดูแล'):t('고객','Customer','ลูกค้า'),
+    row['service'],if(row['routeId']!=null)'#${row['routeId']}',row['vehicle']
+  ];
+  return ListTile(title:Text(labels.whereType<String>().join(' · ')),subtitle:Text([
+    "${row['trips']} × ${t('운행 · 총액','trips · total','เที่ยว · ยอดรวม')} ฿${row['gross']}",
+    "${t('정산 완료 수수료','Paid commission','ค่าคอมที่ชำระ')} (${row['settledTrips']}) ${row['settled']??'—'}",
+    if(manual)...[
+      "${t('기타비 차감 전','Before other costs','ก่อนหักต้นทุนอื่น')} (${row['priced']}) ${row['beforeCosts']??'—'}",
+      "${t('예상 이익 · 비용 입력분만','Estimate · costed only','กำไรเฉพาะที่ใส่ต้นทุน')} (${row['costed']}/${row['trips']}) ${row['estimated']??'—'}",
+      "${t('0 이하 주의','Non-positive','ไม่เกิน 0')} ${row['flagged']}",
+    ]
+  ].join('\n')));
+}
+
 class AdminStatisticsPage extends StatefulWidget {
   const AdminStatisticsPage({
     super.key,
@@ -317,6 +335,13 @@ class _AdminStatisticsPageState extends State<AdminStatisticsPage> {
             ),
           ),
         ],
+        if (_rows('margins').isNotEmpty)
+          ExpansionTile(
+            title: Text(switch(l.languageCode){'ko'=>'운행 완료 · 수익성 (฿)', 'th'=>'กำไรเที่ยวที่จบแล้ว (฿)',_=>'Completed trips · Margin (฿)'}),
+            children: [
+              for(final row in _rows('margins')) marginBreakdown(row,l.languageCode),
+            ],
+          ),
         if (totals != null) ...[
           const SizedBox(height: AppTokens.spaceMd),
           AppUi.surfaceCard(

@@ -1,3 +1,4 @@
+import '../widgets/return_trip_card.dart';
 import 'package:flutter/material.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../theme/app_tokens.dart';
@@ -317,6 +318,7 @@ class _BookingCompletePageState extends State<BookingCompletePage> {
                 onPressed: _openBookingLookup,
               ),
 
+        ReturnTripCard(service:widget.serviceTypeCode, status:_status, number:result.bookingNumber, guest:result.guestAccessToken ?? "", customer:_customerAccessToken),
               if (AirportMeetingGuideCard.shouldShow(
                 serviceTypeCode: widget.serviceTypeCode,
                 originAirportCode: widget.originAirportCode,

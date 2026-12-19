@@ -1833,6 +1833,7 @@ class BookingService {
       payoutAmount: Number(payoutAmount),
       customerChargeAmount,
       nameSignAmount,
+      ...((input.marginNote ?? stored.marginNote) ? {marginNote: input.marginNote ?? stored.marginNote} : {}),
       settlementAmount: settlement.settlementAmount,
       commissionExempt: settlement.commissionExempt,
     };

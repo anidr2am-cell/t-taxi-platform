@@ -17,6 +17,7 @@ class CustomerBookingEditApi {
     String number,
     String guest,
     String? customer, {
+    bool returnTrip = false,
     Map<String, dynamic>? body,
   }) async {
     final headers = {
@@ -26,7 +27,8 @@ class CustomerBookingEditApi {
       if (guest.isEmpty && customer?.isNotEmpty == true)
         'Authorization': 'Bearer $customer',
     };
-    final uri = Uri.parse('$baseUrl/api/v1/bookings/$number/customer-edit');
+    final path = returnTrip ? 'return-trip' : 'customer-edit';
+    final uri = Uri.parse('$baseUrl/api/v1/bookings/$number/$path');
     final response =
         await (body == null
                 ? client.get(uri, headers: headers)

@@ -515,6 +515,23 @@ test('createAdminManualBooking marks name sign for drivers when picket enabled',
   }
 });
 
+test('internal costs leave driver settlement and customer price unchanged', async () => {
+  const {service, calls, input, restoreContainer} = createHarness({
+    customerUserId: 55, customerChargeAmount: 1800,
+  });
+  try {
+    const marginNote = {otherCost: 20, reason: ''};
+    await service.createAdminManualBooking({...input, payoutAmount:1600, marginNote}, ADMIN);
+    assert.deepEqual(calls.booking.metadata.adminManualPricing.marginNote, marginNote);
+    assert.equal(calls.booking.metadata.adminManualPricing.customerChargeAmount, 1800);
+    assert.equal(calls.commissionUpdates[0].fields.commissionAmount, 200);
+    assert.doesNotMatch(JSON.stringify(calls.socket), /marginNote/);
+  } finally {
+    setRealtimeIo(null);
+    restoreContainer();
+  }
+});
+
 test('driver-collected admin booking stores customer total and settlement difference', async () => {
   const { service, calls, input, restoreContainer } = createHarness({
     customerUserId: 55,
