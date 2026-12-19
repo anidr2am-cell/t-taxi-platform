@@ -1,3 +1,4 @@
+import '../widgets/margin_panel.dart';
 import '../../admin/widgets/admin_selection_area.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -144,6 +145,10 @@ class _AdminManualBookingCreatePageState
     extends State<AdminManualBookingCreatePage> {
   final _formKey = GlobalKey<FormState>();
   final _searchController = TextEditingController();
+  final _cost = TextEditingController();
+  final _reason = TextEditingController();
+  int? _storedCharge;
+  bool _hadMarginNote=false;
   final _payoutController = TextEditingController();
   final _customerChargeController = TextEditingController();
   final _guestNameController = TextEditingController();
@@ -581,6 +586,13 @@ class _AdminManualBookingCreatePageState
           _messengerIdController.text =
               _bookingDetailString(customer['messengerId']) ?? '';
         }
+        final estimate = _bookingDetailMap(detail['manualEstimate']);
+        final note = _bookingDetailMap(estimate['marginNote']);
+        _storedCharge = _bookingDetailInt(estimate['customerChargeAmount']);
+        _hadMarginNote = note.isNotEmpty;
+        _cost.text = note['otherCost']?.toString() ?? '';
+        _reason.text = note['reason']?.toString() ?? '';
+        payout = _bookingDetailInt(estimate['payoutAmount']) ?? payout;
         _payoutController.text = payout > 0 ? '$payout' : '';
         _customerChargeController.text = customerBooking
             ? '${_bookingDetailInt(pricing['totalAmount']) ?? 0}'
@@ -735,6 +747,8 @@ class _AdminManualBookingCreatePageState
   void dispose() {
     _customerChargeController.removeListener(_onCustomerChargeEdited);
     _searchController.dispose();
+    _cost.dispose();
+    _reason.dispose();
     _payoutController.dispose();
     _customerChargeController.dispose();
     _guestNameController.dispose();
@@ -966,6 +980,8 @@ class _AdminManualBookingCreatePageState
 
     try {
       final customerCharge = int.tryParse(_customerChargeController.text.trim());
+      final marginNote = _editingCustomerBooking || (!_hadMarginNote && _cost.text.isEmpty && _reason.text.trim().isEmpty)
+         ? null : {'otherCost':int.tryParse(_cost.text), 'reason':_paymentCollection=='ADMIN_COLLECTED'||(customerCharge??_storedCharge??0)<=(int.tryParse(_payoutController.text)??0)?_reason.text.trim():''};
       final payload = {
         'origin': _locationPayload(_origin!),
         'destination': _locationPayload(_destination!),
@@ -1022,6 +1038,7 @@ class _AdminManualBookingCreatePageState
           payoutAmount: _editingCustomerBooking
               ? null
               : payload['payoutAmount'] as int,
+          marginNote:marginNote,
           customerChargeAmount: _editingCustomerBooking
               ? null : payload['customerChargeAmount'] as int?,
           paymentCollection: _editingCustomerBooking
@@ -1059,6 +1076,7 @@ class _AdminManualBookingCreatePageState
           scheduledPickupAt: payload['scheduledPickupAt'] as String,
           vehicleTypeCode: payload['vehicleTypeCode'] as String,
           payoutAmount: payload['payoutAmount'] as int,
+          marginNote:marginNote,
           customerChargeAmount: payload['customerChargeAmount'] as int?,
           paymentCollection: payload['paymentCollection'] as String,
           customer: payload['customer'] as Map<String, dynamic>,
@@ -1858,6 +1876,8 @@ class _AdminManualBookingCreatePageState
                       },
                       title: Text(l10n.t('admin_manual_booking_payment_driver_collects')),
                     ),
+                    MarginPanel(charge:_customerChargeController,payout:_payoutController,cost:_cost,reason:_reason,
+                      storedCharge:_storedCharge,sign:_nameSign,admin:_paymentCollection=='ADMIN_COLLECTED'),
                     if (_paymentCollection == 'ADMIN_COLLECTED') ...[
                       const SizedBox(height: AppTokens.spaceSm),
                       DriverAdminManualCallNotice(

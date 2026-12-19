@@ -240,6 +240,10 @@ const adminManualBookingCreateSchema = Joi.object({
   luggage: adminManualLuggageCreateSchema,
   transfer: adminManualTransferSchema,
   payoutAmount: Joi.number().positive().required(),
+  marginNote: Joi.object({
+    otherCost: Joi.number().integer().min(0).max(1000000).allow(null).required(),
+    reason: Joi.string().trim().max(120).allow('').required(),
+  }).optional(),
   customerChargeAmount: Joi.number().positive().optional(),
   paymentCollection: Joi.string()
     .valid("DRIVER_COLLECTS", "ADMIN_COLLECTED")
@@ -318,6 +322,10 @@ const adminManualBookingUpdateSchema = Joi.object({
   luggage: adminManualLuggageUpdateSchema.optional(),
   transfer: adminManualTransferSchema,
   payoutAmount: Joi.number().positive().optional(),
+  marginNote: Joi.object({
+    otherCost: Joi.number().integer().min(0).max(1000000).allow(null).required(),
+    reason: Joi.string().trim().max(120).allow('').required(),
+  }).optional(),
   customerChargeAmount: Joi.number().positive().optional(),
   paymentCollection: Joi.string()
     .valid("DRIVER_COLLECTS", "ADMIN_COLLECTED")

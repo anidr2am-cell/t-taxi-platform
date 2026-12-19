@@ -37,6 +37,7 @@ test('SQL uses inclusive Bangkok dates with an exclusive upper bound and filters
     async query(sql, params) {
       assert.deepEqual(params, ['2026-12-31 00:00:00', '2027-01-01 00:00:00']);
       assert.match(sql, /b\.scheduled_pickup_at >= \? AND b\.scheduled_pickup_at < \?/);
+      if (sql.includes('price_rows')) return [[]];
       if (sql.includes('booking_status_logs')) return [[]];
       assert.match(sql, /b\.status IN \('SETTLEMENT_PENDING', 'COMPLETED'\)/);
       return [[]];
@@ -71,8 +72,10 @@ test('MariaDB returns ended trips without double-counting options', {
       'INSERT INTO booking_passengers VALUES (1,2,1,1,NULL), (2,1,0,0,NULL)',
       "INSERT INTO booking_transfer_details VALUES (1,'7c 2551',0,NULL), (2,NULL,1,NULL)",
       "INSERT INTO booking_charge_items VALUES (1,'NAME_SIGN',NULL), (1,'NAME_SIGN',NULL), (2,'COUPON','2026-11-01')",
-      "ALTER TABLE bookings ADD cancellation_reason VARCHAR(100)",
-      "CREATE TEMPORARY TABLE booking_no_show_penalties (booking_id INT, reason VARCHAR(100))",
+      "ALTER TABLE bookings ADD cancellation_reason VARCHAR(100), ADD booking_source VARCHAR(20), ADD route_id INT, ADD vehicle_type_id INT, ADD currency VARCHAR(3) DEFAULT 'THB', ADD total_amount INT, ADD commission_status VARCHAR(20), ADD commission_amount INT, ADD metadata TEXT",
+      "CREATE TEMPORARY TABLE vehicle_types (id INT, code VARCHAR(30))",
+      "UPDATE bookings SET booking_source='ADMIN_MANUAL',total_amount=1200,metadata=JSON_OBJECT('adminManualPricing',JSON_OBJECT('payoutAmount',900,'nameSignAmount',100,'marginNote',JSON_OBJECT('otherCost',20))) WHERE id=1",
+      "CREATE TEMPORARY TABLE booking_no_show_penalties (booking_id INT, reason VARCHAR(100)) DEFAULT CHARSET=utf8mb4",
       "CREATE TEMPORARY TABLE booking_status_logs (booking_id INT, from_status VARCHAR(30), to_status VARCHAR(30))",
       "INSERT INTO bookings(id,status,is_archived,scheduled_pickup_at) VALUES (7,'NO_SHOW',0,'2026-10-31'),(8,'NO_SHOW',0,'2026-10-31'),(9,'NO_SHOW',0,'2026-10-31'),(10,'NO_SHOW',0,'2026-10-31'),(11,'NO_SHOW',0,'2026-10-31')",
       "INSERT INTO booking_no_show_penalties VALUES (7,'cancel'),(8,'카드결제 불가'),(9,'읽씹'),(10,'노쇼')",
@@ -80,6 +83,7 @@ test('MariaDB returns ended trips without double-counting options', {
     ];
     for (const sql of statements) await connection.query(sql);
     const result = await getStatistics('2026-10-31', '2026-10-31', connection);
+    assert.equal(Number(result.margins[0].estimated),180);
     assert.deepEqual(result.outcomes, {cancelled:2,paymentFailed:1,contactLost:1,noShow:1,review:1});
     assert.deepEqual(result.totals, {
       bookings: 2, passengers: 5, options: { nameSign: 1, femaleDriver: 1, golfDriver: 1, coupon: 0 },

@@ -143,7 +143,7 @@ class _BookingWizardPageState extends State<BookingWizardPage> {
       final args = widget.routeArgs;
       if (args != null &&
           args.hasCompleteRoute &&
-          (!Uri.base.queryParameters.containsKey('entry') ||
+          (args.returnSeed != null || !Uri.base.queryParameters.containsKey('entry') ||
               consumeFreshBookingEntry(Uri.base))) {
         _controller
             .applyRoutePrefill(
@@ -151,6 +151,7 @@ class _BookingWizardPageState extends State<BookingWizardPage> {
               origin: args.origin!,
               destination: args.destination!,
               initialStep: args.initialStep,
+              returnSeed: args.returnSeed,
             )
             .then((_) {
               if (mounted) _controller.syncDerivedData();

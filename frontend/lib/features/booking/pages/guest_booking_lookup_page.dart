@@ -1,3 +1,4 @@
+import '../widgets/return_trip_card.dart';
 import 'package:flutter/material.dart';
 
 import '../../../l10n/app_localizations.dart';
@@ -746,6 +747,7 @@ class _GuestBookingLookupPageState extends State<GuestBookingLookupPage> {
           customerAccessToken: _customerAccessToken,
         ),
         const SizedBox(height: AppTokens.spaceMd),
+        ReturnTripCard(service:result.serviceTypeCode, status:result.status, number:result.bookingNumber, guest:result.guestAccessToken, customer:_customerAccessToken),
         CustomerBookingEditCard(
           bookingNumber: result.bookingNumber,
           guestToken: result.guestAccessToken,

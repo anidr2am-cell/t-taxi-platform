@@ -597,6 +597,7 @@ class AdminDispatchApiService {
     required String scheduledPickupAt,
     required String vehicleTypeCode,
     required int payoutAmount,
+    Map<String,dynamic>? marginNote,
     int? customerChargeAmount,
     required String paymentCollection,
     required Map<String, dynamic> customer,
@@ -623,6 +624,7 @@ class AdminDispatchApiService {
       'nameSign': nameSign,
       if (nameSign && nameSignText != null && nameSignText.isNotEmpty)
         'nameSignText': nameSignText,
+      if (marginNote != null) 'marginNote':marginNote,
       if (customerChargeAmount != null)
         'customerChargeAmount': customerChargeAmount,
       if (memo != null && memo.isNotEmpty) 'memo': memo,
@@ -647,6 +649,7 @@ class AdminDispatchApiService {
     required String scheduledPickupAt,
     required String vehicleTypeCode,
     int? payoutAmount,
+    Map<String,dynamic>? marginNote,
     int? customerChargeAmount,
     String? paymentCollection,
     required Map<String, dynamic> customer,
@@ -673,6 +676,7 @@ class AdminDispatchApiService {
       if (nameSign != null)'nameSign': nameSign,
       if (nameSignText != null && nameSignText.isNotEmpty)
         'nameSignText': nameSignText,
+      if (marginNote != null) 'marginNote':marginNote,
       if (customerChargeAmount != null)
         'customerChargeAmount': customerChargeAmount,
        if (memo != null) 'memo': memo,

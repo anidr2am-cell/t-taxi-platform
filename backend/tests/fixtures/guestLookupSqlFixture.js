@@ -12,6 +12,7 @@ async function prepareGuestLookupFixture(pool) {
       customer_country_code VARCHAR(10), customer_user_id INT, service_type_id INT,
       vehicle_type_id INT, driver_id INT, scheduled_pickup_at DATETIME,
       origin_address VARCHAR(100), destination_address VARCHAR(100),
+      origin_place_id VARCHAR(255), destination_place_id VARCHAR(255),
       origin_lat DECIMAL(10,7), origin_lng DECIMAL(10,7),
       destination_lat DECIMAL(10,7), destination_lng DECIMAL(10,7), metadata JSON,
       payment_method VARCHAR(30), payment_status VARCHAR(30), total_amount DECIMAL(10,2),

@@ -99,6 +99,7 @@ class _FakeDispatchApi extends AdminDispatchApiService {
     required String scheduledPickupAt,
     required String vehicleTypeCode,
     required int payoutAmount,
+    Map<String,dynamic>? marginNote,
     int? customerChargeAmount,
     required String paymentCollection,
     required Map<String, dynamic> customer,
@@ -187,7 +188,8 @@ Future<void> _tapSubmit(WidgetTester tester) async {
     400,
     scrollable: find.byType(Scrollable).first,
   );
-  await tester.pump();
+  await tester.pump(const Duration(milliseconds: 350));
+  await tester.scrollUntilVisible(submit, 180, scrollable: find.byType(Scrollable).first);
   await tester.tap(submit);
   await tester.pump();
 }
