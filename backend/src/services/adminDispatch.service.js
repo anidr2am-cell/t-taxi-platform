@@ -2037,8 +2037,11 @@ class AdminDispatchService {
           memo: input.memo?.trim() || null,
         },
         actor,
-        { skipAccessCheck: true },
+        { skipAccessCheck: true, asyncCancellation: true },
       );
+      if (!transition.outboxId) {
+        throw new Error("Cancellation event was not saved");
+      }
       await conn.commit();
     } catch (err) {
       await conn.rollback();
@@ -2047,7 +2050,7 @@ class AdminDispatchService {
       conn.release();
     }
 
-    await this.bookingStatusService.dispatchOutboxAfterCommit(
+    this.bookingStatusService.scheduleCancellationDispatch(
       transition.outboxId,
     );
     if (transition.releasedDriverUserId) {

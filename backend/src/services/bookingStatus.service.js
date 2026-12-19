@@ -320,6 +320,14 @@ class BookingStatusService {
     }
   }
 
+  scheduleCancellationDispatch(outboxId) {
+    // Only wake the worker after commit. The durable row survives a lost wakeup.
+    if (outboxId) {
+      setImmediate(() => this.dispatchOutboxAfterCommit(outboxId)
+        .catch(() => logger.warn('Cancellation dispatch deferred to recovery')));
+    }
+  }
+
   async transitionInTransaction(conn, bookingNumber, input, actor, options = {}) {
     const booking = await this.bookingRepository.findByBookingNumberForUpdate(
       conn,
@@ -456,6 +464,9 @@ class BookingStatusService {
       occurredAt,
     });
 
+    if (options.asyncCancellation && toStatus === BOOKING_STATUS.CANCELLED) {
+      eventPayload.asyncCancellation = true;
+    }
     let outboxId = null;
     if (this.outboxRepository && domainEvent && isNotificationOutboxEvent(domainEvent)) {
       outboxId = await this.outboxRepository.insertNotificationEvent(conn, {
@@ -635,11 +646,7 @@ class BookingStatusService {
       conn.release();
     }
 
-    // Only wake the worker after commit. The durable row survives a lost wakeup.
-    if (transition.outboxId) {
-      setImmediate(() => this.dispatchOutboxAfterCommit(transition.outboxId)
-        .catch(() => logger.warn('Cancellation dispatch deferred to recovery')));
-    }
+    this.scheduleCancellationDispatch(transition.outboxId);
     if (transition.releasedDriverUserId) {
       emitDriverAssignmentReleased(transition.releasedDriverUserId, {
         bookingNumber,
