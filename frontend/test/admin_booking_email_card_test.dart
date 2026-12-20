@@ -20,6 +20,7 @@ class BookingApi extends AdminDispatchApiService {
     'configured': true,
     'email': resend ? 'qa@example.invalid' : '',
     'resend': resend,
+    'sentCount': (resend ? 1 : 0) + sends,
     'locale': 'ko',
     if (approved) 'delivery': {'status': 'DELIVERED'},
   };
@@ -216,6 +217,7 @@ void main() {
     await t.pumpAndSettle();
     await t.tap(find.text('미리보기'));
     await t.pumpAndSettle();
+    expect(find.text('1회 발송 완료'), findsOneWidget);
     final resend = find.text('예약 안내 이메일 재발송');
     await t.ensureVisible(resend);
     await t.tap(resend);
@@ -226,6 +228,7 @@ void main() {
     await t.pumpAndSettle();
     expect(api.sends, 1);
     expect(api.last?['resend'], true);
+    expect(find.text('2회 발송 완료'), findsOneWidget);
     expect(resend, findsNothing);
   });
   testWidgets('lost response refreshes approved state without resending', (

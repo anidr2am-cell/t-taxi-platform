@@ -14,16 +14,20 @@ class AdminInvoiceEmailService extends Parent {
 
   approval(row) {
     const key = invoiceKey(row.status);
-    return { key, invoiceKey: key, event: 'ADMIN_INVOICE_APPROVED', type: 'ADMIN_INVOICE',
+    const sourceDeliveryId = metadata(row)[key]?.deliveryId;
+    return { key: sourceDeliveryId ? key + ':resend:' + sourceDeliveryId : key, sourceDeliveryId, invoiceKey: key, event: 'ADMIN_INVOICE_APPROVED', type: 'ADMIN_INVOICE',
       activity: 'INVOICE_EMAIL_APPROVED', description: 'Administrator approved a transfer invoice email' };
   }
 
-  eligibility(row) {
+  eligibility(row,history) {
     const key = invoiceKey(row.status);
     if (!key || row.currency !== 'THB' || !String(row.total_amount ?? '').trim()
         || !Number.isFinite(Number(row.total_amount)) || Number(row.total_amount) < 0
         || ['REFUNDED','PARTIALLY_REFUNDED'].includes(row.payment_status)) return 'INVOICE_UNAVAILABLE';
-    return metadata(row)[key]?.approvedAt ? 'RECEIPT_EMAIL_ALREADY_APPROVED' : null;
+    const record = metadata(row)[key];
+    if (!record) return null;
+    const last = history.find(h => String(h.id) === String(record.deliveryId));
+    return last && this.isAccepted(last) ? null : 'RECEIPT_EMAIL_EXISTING_ATTEMPT';
   }
 
   async context(number, conn = null, lock = false) {
@@ -32,17 +36,19 @@ class AdminInvoiceEmailService extends Parent {
       const AppError = require('../utils/AppError');
       throw new AppError('BOOKING_NOT_FOUND',{statusCode:404,errorCode:'BOOKING_NOT_FOUND'});
     }
-    const record = metadata(row)[invoiceKey(row.status)];
-    const history = record ? await this.repo.invoiceHistory(conn,row.id,record.deliveryId) : [];
+    const history = await this.repo.invoiceHistory(conn,row.id);
     return {row,history};
   }
 
   state(row,history) {
-    const reason = this.eligibility(row);
-    return { eligible: !reason, reason, email: row.customer_email || '',
+    const reason = this.eligibility(row,history);
+    const record = metadata(row)[invoiceKey(row.status)];
+    const latest = history.find(h => String(h.id) === String(record?.deliveryId));
+    return { sentCount: history.filter(h => this.isAccepted(h)).length, resend: Boolean(record && !reason),
+      eligible: !reason, reason, email: row.customer_email || '',
       locale: normalizeLocale(metadata(row).locale) || 'en',
       configured: Boolean(this.notificationService.adapters.EMAIL?.isConfigured()),
-      delivery: history.length ? {status:history[0].delivery_status} : null };
+      delivery: latest ? {status:latest.delivery_status} : null };
   }
 
   async document(row,{email,locale}) {
@@ -57,7 +63,7 @@ class AdminInvoiceEmailService extends Parent {
       pickupAt:bangkokDateTime(row.scheduled_pickup_at),escapeHtml,formatDateTime:bangkokDateTime});
     const doc = render(bangkokDateTime(this.now().toISOString()));
     const previewHash = createHash('sha256').update(JSON.stringify({email,locale,model:{
-      status:row.status,payment:row.payment_status,lines:render(null).lines,
+      sourceDeliveryId:this.approval(row).sourceDeliveryId ?? null,status:row.status,payment:row.payment_status,lines:render(null).lines,
     },PDF_TEMPLATE_VERSION})).digest('hex');
     const {kind,title,rows,note,statusNote} = doc;
     return withReceiptPdf({email,previewHash,subject:doc.subject,text:doc.lines.join('\n'),html:doc.html,

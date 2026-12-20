@@ -205,7 +205,8 @@ class _AdminReceiptEmailCardState extends State<AdminReceiptEmailCard> {
   }
 
   bool get _resending =>
-      widget.bookingConfirmation && _state?['resend'] == true;
+      (widget.bookingConfirmation || widget.invoice) &&
+      _state?['resend'] == true;
 
   Future<void> _send() async {
     if (_busy || _confirming) return;
@@ -225,7 +226,9 @@ class _AdminReceiptEmailCardState extends State<AdminReceiptEmailCard> {
           l
               .t(
                 _resending
-                    ? 'admin_booking_email_resend_confirm'
+                    ? (widget.invoice
+                          ? 'admin_invoice_resend_confirm'
+                          : 'admin_booking_email_resend_confirm')
                     : widget.bookingConfirmation
                     ? 'admin_booking_email_confirm_body'
                     : widget.invoice
@@ -303,6 +306,7 @@ class _AdminReceiptEmailCardState extends State<AdminReceiptEmailCard> {
   Widget build(BuildContext context) {
     final l = context.l10n;
     final state = _state;
+    final sentCount = state?['sentCount'] as int? ?? 0;
     final eligible = state?['eligible'] == true;
     final delivery = state?['delivery'];
     final accepted = delivery is Map && delivery['status'] == 'DELIVERED';
@@ -312,6 +316,13 @@ class _AdminReceiptEmailCardState extends State<AdminReceiptEmailCard> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
+            if (sentCount > 0)
+              Text(
+                l
+                    .t('admin_email_sent_count')
+                    .replaceAll('{count}', sentCount.toString()),
+                style: Theme.of(context).textTheme.titleMedium,
+              ),
             if (widget.showTitle)
               Text(
                 l.t(
@@ -461,7 +472,9 @@ class _AdminReceiptEmailCardState extends State<AdminReceiptEmailCard> {
                   child: Text(
                     l.t(
                       _resending
-                          ? 'admin_booking_email_resend'
+                          ? (widget.invoice
+                                ? 'admin_invoice_resend'
+                                : 'admin_booking_email_resend')
                           : 'admin_receipt_send',
                     ),
                   ),

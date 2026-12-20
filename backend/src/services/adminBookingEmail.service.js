@@ -13,8 +13,10 @@ class AdminBookingEmailService extends Parent {
     if(!row)throw new AppError('BOOKING_NOT_FOUND',{statusCode:404,errorCode:'BOOKING_NOT_FOUND'});
     return {row,history:await this.repo.history(conn,row.id,{includeResends:true})};
   }
-  isAccepted(delivery){
-    return delivery.delivery_status==='DELIVERED'||Number(delivery.accepted_confirmed)>0||delivery.outcome==='ACCEPTED';
+  resendSource(row,history){
+    const prior=meta(row.metadata).adminBookingEmailResend;
+    if(!prior)return this.originalDelivery(history);
+    return history.find(h=>h.event_name===ADMIN_BOOKING_EMAIL_RESEND && String(h.id)===String(prior.deliveryId) && this.isAccepted(h));
   }
   originalDelivery(history){
     return history.find(h=>h.type==='BOOKING_CREATED'&&h.event_name!==ADMIN_BOOKING_EMAIL_RESEND&&this.isAccepted(h));
@@ -22,7 +24,8 @@ class AdminBookingEmailService extends Parent {
   eligibility(row,history){
     if(!ACTIVE.has(row.status))return 'RECEIPT_EMAIL_BOOKING_NOT_ACTIVE';
     const m=meta(row.metadata);
-    if(m.adminBookingEmailResend?.approvedAt||m.adminReceiptEmail?.approvedAt)return 'RECEIPT_EMAIL_ALREADY_APPROVED';
+    if(m.adminBookingEmailResend && !this.resendSource(row,history))return 'RECEIPT_EMAIL_EXISTING_ATTEMPT';
+    if(m.adminReceiptEmail?.approvedAt)return 'RECEIPT_EMAIL_ALREADY_APPROVED';
     const original=history.filter(h=>h.type==='BOOKING_CREATED'&&h.event_name!==ADMIN_BOOKING_EMAIL_RESEND);
     // A new send is possible only after acceptance is known. Uncertain SMTP
     // outcomes remain in the existing review and recovery workflow.
@@ -37,7 +40,8 @@ class AdminBookingEmailService extends Parent {
     const m=meta(row.metadata),prior=m.adminBookingEmailResend||m.adminBookingConfirmationEmail;
     const delivery=prior?history.find(h=>Number(h.id)===Number(prior.deliveryId)):this.originalDelivery(history)||history.find(h=>h.type==='BOOKING_CREATED');
     const reason=this.eligibility(row,history);
-    return {eligible:!reason,reason,resend:Boolean(this.originalDelivery(history)),
+    return {eligible:!reason,reason,resend:Boolean(this.resendSource(row,history)),
+      sentCount:history.filter(h=>h.type==='BOOKING_CREATED'&&this.isAccepted(h)).length,
       email:row.customer_email||'',locale:require('../templates/customerEmail').normalizeLocale(m.locale)||'en',
       configured:Boolean(this.notificationService.adapters.EMAIL?.isConfigured()),
       delivery:delivery?{deliveryId:delivery.id,status:delivery.delivery_status,outcome:delivery.outcome||null}:null,approvedAt:prior?.approvedAt||null};
@@ -45,7 +49,7 @@ class AdminBookingEmailService extends Parent {
   async preview(number,input,actor){
     this.authorize(actor);const parsed=this.validate(input);const {row,history}=await this.context(number);
     const reason=this.eligibility(row,history);if(reason)fail(reason);
-    const source=this.originalDelivery(history);
+    const source=this.resendSource(row,history);
     return {...await this.document(row,parsed,source),preview:true,sent:false};
   }
   async document(row,input,source){
@@ -67,10 +71,10 @@ class AdminBookingEmailService extends Parent {
       await conn.beginTransaction();
       const {row,history}=await this.context(number,conn,true);
       const reason=this.eligibility(row,history);if(reason)fail(reason);
-      const source=this.originalDelivery(history);
+      const source=this.resendSource(row,history);
       if(Boolean(source)!==(input.resend===true))fail('RECEIPT_EMAIL_PREVIEW_CHANGED');
       const doc=await this.document(row,parsed,source);if(!input.previewHash||input.previewHash!==doc.previewHash)fail('RECEIPT_EMAIL_PREVIEW_CHANGED');
-      const key=createHash('sha256').update((source?ADMIN_BOOKING_EMAIL_RESEND:'ADMIN_BOOKING_CONFIRMATION_EMAIL')+':'+row.id).digest('hex');
+      const key=createHash('sha256').update((source?ADMIN_BOOKING_EMAIL_RESEND+':'+source.id:'ADMIN_BOOKING_CONFIRMATION_EMAIL')+':'+row.id).digest('hex');
       if(await this.notifications.findByIdempotencyKey(conn,key))fail('RECEIPT_EMAIL_ALREADY_APPROVED');
       id=await this.notifications.insertEmailOnly(conn,{recipientType:'GUEST_BOOKING',bookingId:row.id,audienceRole:'CUSTOMER',
         eventId:randomUUID(),eventName:source?ADMIN_BOOKING_EMAIL_RESEND:'ADMIN_BOOKING_EMAIL_APPROVED',idempotencyKey:key,notificationType:'BOOKING_CREATED',

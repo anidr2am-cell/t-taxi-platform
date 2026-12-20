@@ -8,11 +8,15 @@ import 'package:frontend/l10n/app_localizations.dart';
 class Api extends AdminDispatchApiService {
   String invoiceEmail = "qa@example.invalid";
   String? previewAddress;
+  int sentCount = 0;
+  bool? requestedResend;
   @override
   Future<Map<String, dynamic>> getInvoiceEmailState(String n) async => {
     'eligible': true,
     'configured': true,
     'email': invoiceEmail,
+    'sentCount': sentCount,
+    'resend': sentCount > 0,
     'locale': 'ko',
   };
   @override
@@ -24,7 +28,13 @@ class Api extends AdminDispatchApiService {
   Future<Map<String, dynamic>> sendInvoiceEmail(
     String n,
     Map<String, dynamic> body,
-  ) => sendReceiptEmail(n, body);
+  ) async {
+    requestedResend = body['resend'] == true;
+    sends++;
+    sentCount++;
+    return getInvoiceEmailState(n);
+  }
+
   int previews = 0, sends = 0, confirmations = 0;
   String paymentStatus = "UNPAID";
   bool confirmationResponseLost = false;
@@ -156,6 +166,30 @@ void main() {
       expect(pdf, findsNothing);
       expect(a.sends, 0);
       expect(a.confirmations, 0);
+    },
+  );
+  testWidgets(
+    'invoice resend counts confirmed deliveries and clears approval',
+    (t) async {
+      final a = Api()..sentCount = 2;
+      await t.pumpWidget(host(a, invoice: true));
+      await t.pumpAndSettle();
+      await t.tap(find.text('Invoice'));
+      await t.pumpAndSettle();
+      expect(find.text('2회 발송 완료'), findsOneWidget);
+      await t.tap(find.text('미리보기'));
+      await t.pumpAndSettle();
+      final resend = find.text('인보이스 재발송');
+      await t.ensureVisible(resend);
+      await t.tap(resend);
+      await t.pumpAndSettle();
+      expect(a.sends, 0);
+      expect(find.textContaining('PDF 인보이스를 재발송'), findsOneWidget);
+      await t.tap(find.text('발송 확정'));
+      await t.pumpAndSettle();
+      expect(a.requestedResend, true);
+      expect(find.text('3회 발송 완료'), findsOneWidget);
+      expect(resend, findsNothing);
     },
   );
   testWidgets('invoice previews PDF and requires explicit approval', (t) async {
