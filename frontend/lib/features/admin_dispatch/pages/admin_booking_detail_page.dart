@@ -1132,6 +1132,23 @@ class _AdminBookingDetailPageState extends State<AdminBookingDetailPage> {
                       child: _operationsSummarySection(l10n, detail),
                     ),
                     const SizedBox(height: AppTokens.spaceMd),
+                    if (const [
+                      'PENDING', 'OPEN', 'CONFIRMED', 'DRIVER_ASSIGNED',
+                      'ON_ROUTE', 'DRIVER_ARRIVED', 'SETTLEMENT_PENDING', 'COMPLETED',
+                    ].contains(detail['status']))
+                      ExpansionTile(
+                        key: PageStorageKey('invoice_${widget.bookingNumber}_${detail['status']}'),
+                        tilePadding: EdgeInsets.zero,
+                        title: Text(l10n.t('admin_invoice_title')),
+                        children: [
+                          AdminReceiptEmailCard(
+                            bookingNumber: widget.bookingNumber,
+                            api: widget.api,
+                            invoice: true,
+                            showTitle: false,
+                          ),
+                        ],
+                      ),
                     if (![
                       'SETTLEMENT_PENDING',
                       'COMPLETED',

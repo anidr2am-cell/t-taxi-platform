@@ -1,7 +1,7 @@
 const database = require('../config/database');
 const NOTIFICATION_CHANNELS = require('../constants/notificationChannels');
 const DELIVERY_STATUS = require('../constants/notificationDeliveryStatus');
-const { customerEmailSlot, CUSTOMER_EMAIL_TYPES, CUSTOMER_EMAIL_LIMIT, ADMIN_BOOKING_EMAIL_RESEND } = require('../policies/notificationEmail.policy');
+const { invoiceKey, customerEmailSlot, CUSTOMER_EMAIL_TYPES, CUSTOMER_EMAIL_LIMIT, ADMIN_BOOKING_EMAIL_RESEND } = require('../policies/notificationEmail.policy');
 const { canRecoverAttempt } = require('../policies/emailAttempt.policy');
 const { randomUUID } = require('node:crypto');
 const { formatServiceDateTimeIso } = require('../utils/serviceDateTime.util');
@@ -222,6 +222,17 @@ class NotificationRepository {
       }
       let receiptMetadata=bookings[0].metadata;
       if(typeof receiptMetadata==='string'){try{receiptMetadata=JSON.parse(receiptMetadata)}catch{receiptMetadata={}}}
+      const invoice = notification.type === 'ADMIN_INVOICE';
+      if (invoice) {
+        const [[booking]] = await conn.query('SELECT status FROM bookings WHERE id=?',[notification.booking_id]);
+        const key = invoiceKey(booking.status);
+        const approval = key && receiptMetadata?.[key];
+        if (!approval || Number(approval.notificationId)!==Number(notification.id)
+          || Number(approval.deliveryId)!==Number(delivery.id)) {
+          await conn.commit();
+          return {allowed:false,error:'EMAIL_POLICY_INVOICE_NOT_APPROVED'};
+        }
+      }
       const resend = notification.event_name === ADMIN_BOOKING_EMAIL_RESEND;
       if (resend && (notification.type !== 'BOOKING_CREATED'
         || Number(receiptMetadata?.adminBookingEmailResend?.notificationId) !== Number(notification.id)
@@ -232,7 +243,7 @@ class NotificationRepository {
         && Number(receiptMetadata.adminBookingConfirmationEmail.notificationId)!==Number(notification.id)) {
         await conn.commit();return {allowed:false,error:'EMAIL_POLICY_SUPERSEDED_BY_ADMIN_BOOKING'};
       }
-      if(receiptMetadata?.adminReceiptEmail?.notificationId && Number(receiptMetadata.adminReceiptEmail.notificationId)!==Number(notification.id)) {
+      if(!invoice && receiptMetadata?.adminReceiptEmail?.notificationId && Number(receiptMetadata.adminReceiptEmail.notificationId)!==Number(notification.id)) {
         await conn.commit();return {allowed:false,error:'EMAIL_POLICY_SUPERSEDED_BY_ADMIN_RECEIPT'};
       }
       const [[current]] = await conn.query('SELECT delivery_status, attempt_count, last_error FROM notification_deliveries WHERE id = ? FOR UPDATE', [delivery.id]);
@@ -252,12 +263,12 @@ class NotificationRepository {
         previousEnvelope = attempt.envelope_encrypted;
       }
       let error = null;
-      if (!resend) {
+      if (!invoice && !resend) {
         // An approved manual resend is separate from the automatic mail slots.
         const [history] = await conn.query(`SELECT n.type FROM notification_deliveries d
           JOIN notifications n ON n.id = d.notification_id LEFT JOIN users u ON u.id = n.user_id
           WHERE n.booking_id = ? AND d.channel = 'EMAIL' AND d.id <> ?
-            AND COALESCE(n.event_name, '') <> ?
+            AND n.type <> 'ADMIN_INVOICE' AND COALESCE(n.event_name, '') <> ?
             AND COALESCE(n.audience_role, IF(n.recipient_type = 'GUEST_BOOKING', 'CUSTOMER', u.role)) = 'CUSTOMER'
             AND (d.delivery_status = 'DELIVERED' OR d.last_error LIKE 'PERMANENT_EMAIL_%'
               OR EXISTS (SELECT 1 FROM notification_email_reviews hr WHERE hr.delivery_id=d.id AND hr.action='ACCEPTED_CONFIRMED')

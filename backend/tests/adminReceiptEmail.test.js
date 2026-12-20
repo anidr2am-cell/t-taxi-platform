@@ -55,3 +55,90 @@ test('driver collection rejects stale payment, paid direct collection, role and 
  await assert.rejects(h.service.decideDriverCollection(h.row.booking_number,x,{role:'DRIVER'}),/FORBIDDEN/);
  h.row.payment_status='UNPAID';h.service.bookings.insertActivityLog=async()=>{throw Error('QA audit failure')};await assert.rejects(h.service.decideDriverCollection(h.row.booking_number,{...x,choice:'PAID',expectedStatus:'UNPAID'},actor),/audit failure/);assert.equal(h.row.payment_status,'UNPAID');assert.equal(h.row.metadata.driverCollectionDecision,undefined);
 });
+
+function invoiceHarness(status) {
+  const h = harness({status});
+  const Invoice = require('../src/services/adminInvoiceEmail.service');
+  const {pool,repo,notifications,bookings,notificationService,now} = h.service;
+  repo.approveInvoice = async (_,row,key,record) => {h.row.metadata[key]=record;};
+  repo.invoiceHistory = async (_,id,deliveryId) => h.history.filter(d=>d.id===deliveryId);
+  h.invoice = new Invoice(pool,repo,notifications,bookings,notificationService,now);
+  return h;
+}
+test('manual PDF invoice before assignment and after receipt uses separate approvals',async()=>{
+  const h=invoiceHarness('OPEN');
+  h.row.payment_status='UNPAID';
+  const n=h.row.booking_number;
+  const params={email:'invoice@example.invalid',locale:'en'};
+  const preview=()=>h.invoice.preview(n,params,actor);
+  const send=p=>h.invoice.send(n,{...params,confirmed:true,previewHash:p.previewHash},actor);
+  const p=await preview();
+  assert.match(p.subject,/invoice/i);
+  assert.match(p.text,/Payment is unconfirmed/);
+  assert.doesNotMatch(p.text,/review|how was/i);
+  assert.equal(h.smtp,0);
+  assert.equal(h.activities.length,0);
+  h.row.total_amount='1250';
+  await assert.rejects(send(p),/PREVIEW_CHANGED/);
+  const next=await preview();
+  const results=await Promise.allSettled([send(next),send(next)]);
+  assert.equal(results.filter(r=>r.status==='fulfilled').length,1);
+  assert.equal(h.smtp,1);
+  assert.equal(h.row.customer_email,null);
+  assert.equal(h.row.payment_status,'UNPAID');
+  const mail=h.notifications[0];
+  const notification={type:mail.notificationType,event_name:mail.eventName,audience_role:'CUSTOMER',payload:mail.payload};
+  assert.equal(emailPolicyError(notification),null);
+  assert.ok(emailPolicyError({...notification,payload:{}}));
+  const {EmailNotificationAdapter}=require('../src/services/notificationDelivery.adapters');
+  const envelope=new EmailNotificationAdapter({smtp:{}}).approvedEmail(notification);
+  const dispatched=[];
+  const adapter=new EmailNotificationAdapter({smtp:{host:'mock',from:'qa@example.invalid'},
+    transport:{async sendMail(message){dispatched.push(message);return {};}}});
+  assert.equal((await adapter.send(notification)).status,'DELIVERED');
+  assert.deepEqual(dispatched[0].attachments,envelope.attachments);
+  assert.equal(envelope.to,params.email);
+  assert.match(envelope.attachments[0].filename,/Invoice/);
+  assert.equal(Buffer.from(envelope.attachments[0].content,'base64').subarray(0,4).toString(),'%PDF');
+  h.row.status='DRIVER_ASSIGNED';
+  await assert.rejects(preview(),/ALREADY_APPROVED/);
+  h.row.status='SETTLEMENT_PENDING';
+  h.row.metadata.adminReceiptEmail={approvedAt:'2026-12-19'};
+  h.row.payment_status='PAID';
+  const after=await preview();
+  assert.match(after.text,/do not pay/i);
+  await send(after);
+  assert.equal(h.notifications.length,2);
+  assert.notEqual(h.notifications[0].idempotencyKey,h.notifications[1].idempotencyKey);
+  h.row.status='COMPLETED';
+  await assert.rejects(preview(),/ALREADY_APPROVED/);
+});
+test('invoice availability is independent of driver, excludes cancelled and in-trip bookings',async()=>{
+  for(const status of ['PENDING','OPEN','CONFIRMED','DRIVER_ASSIGNED','ON_ROUTE','DRIVER_ARRIVED','SETTLEMENT_PENDING','COMPLETED','PICKED_UP','NO_SHOW','CANCELLED']){
+    const h=invoiceHarness(status);
+    assert.equal((await h.invoice.get('QA',actor)).eligible,!['PICKED_UP','NO_SHOW','CANCELLED'].includes(status));
+    await assert.rejects(h.invoice.get('QA',{role:'DRIVER'}),/FORBIDDEN/);
+  }
+});
+
+test('invoice claim checks phase and approval before reserving a dedicated delivery',async()=>{
+  const Repo=require('../src/repositories/notification.repository');
+  let status='OPEN',reserved=0;
+  const conn={async beginTransaction(){},async commit(){},async rollback(){},release(){},
+    async query(sql){
+      if(sql.includes('SELECT id, metadata'))return [[{metadata:{
+        adminInvoiceBefore:{notificationId:7,deliveryId:8},adminReceiptEmail:{notificationId:9}}}]];
+      if(sql.includes('SELECT status FROM bookings'))return [[{status}]];
+      if(sql.includes('SELECT delivery_status'))return [[{delivery_status:'PENDING'}]];
+      if(sql.includes('INSERT INTO notification_email_attempts')){reserved++;return [{insertId:1}];}
+      if(sql.includes('UPDATE notification_deliveries'))return [{}];
+      assert.fail('Unexpected query');
+    }};
+  const repo=new Repo({getConnection:async()=>conn});
+  const claim=id=>repo.claimCustomerEmail({booking_id:1,id:7,type:'ADMIN_INVOICE'},{id});
+  assert.equal((await claim(8)).allowed,true);
+  assert.equal((await claim(11)).allowed,false);
+  status='CANCELLED';
+  assert.equal((await claim(8)).allowed,false);
+  assert.equal(reserved,1);
+});

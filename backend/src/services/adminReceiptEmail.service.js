@@ -114,27 +114,36 @@ class AdminReceiptEmailService {
     const reason=this.eligibility(row,history);if(reason)fail(reason);
     return {...await this.document(row,parsed),preview:true,sent:false};
   }
+  async reviewUrl(){
+    try{return await this.notificationService.adapters.EMAIL.googleReviewUrlProvider()}catch{return ''}
+  }
+  approval(){
+    return {key:'ADMIN_RECEIPT_EMAIL', event:'ADMIN_RECEIPT_EMAIL_APPROVED', type:'TRIP_ENDED',
+      activity:'RECEIPT_EMAIL_APPROVED', description:'Administrator approved first trip document email'};
+  }
   async send(number,input,actor){
     this.authorize(actor);const parsed=this.validate(input);if(input.confirmed!==true)fail('RECEIPT_EMAIL_CONFIRM_REQUIRED',400);
     if(!this.notificationService.adapters.EMAIL?.isConfigured())fail('RECEIPT_EMAIL_UNAVAILABLE');
-    let google='';try{google=await this.notificationService.adapters.EMAIL.googleReviewUrlProvider()}catch{}
+    const google=await this.reviewUrl();
     const conn=await this.pool.getConnection();let id;
     try{
       await conn.beginTransaction();
       const {row,history}=await this.context(number,conn,true);
       const reason=this.eligibility(row,history);if(reason)fail(reason);
       const doc=await this.document(row,parsed,google);if(!input.previewHash||input.previewHash!==doc.previewHash)fail('RECEIPT_EMAIL_PREVIEW_CHANGED');
-      const key=createHash('sha256').update('ADMIN_RECEIPT_EMAIL:'+row.id).digest('hex');
+      const approval=this.approval(row);
+      const key=createHash('sha256').update(approval.key+':'+row.id).digest('hex');
       if(await this.notifications.findByIdempotencyKey(conn,key))fail('RECEIPT_EMAIL_ALREADY_APPROVED');
       id=await this.notifications.insertEmailOnly(conn,{recipientType:'GUEST_BOOKING',bookingId:row.id,audienceRole:'CUSTOMER',
-        eventId:randomUUID(),eventName:'ADMIN_RECEIPT_EMAIL_APPROVED',idempotencyKey:key,notificationType:'TRIP_ENDED',
+        eventId:randomUUID(),eventName:approval.event,idempotencyKey:key,notificationType:approval.type,
         title:doc.subject,body:'Administrator-approved trip document',payload:{adminReceipt:true,locale:parsed.locale,approvedEmail:encrypt(JSON.stringify({to:parsed.email,subject:doc.subject,text:doc.text,html:doc.html,attachments:doc.attachments}))}});
       const deliveryId=await this.notifications.insertDelivery(conn,{notificationId:id,channel:'EMAIL',deliveryStatus:'PENDING'});
-      // Supersede old missing-address email rows before the entered address becomes visible.
-      await this.repo.approve(conn,row,parsed.email,{approvedAt:this.now().toISOString(),actorUserId:actor.id,
-        locale:parsed.locale,notificationId:id,deliveryId});
-      await this.bookings.insertActivityLog(conn,row.id,{activityType:'RECEIPT_EMAIL_APPROVED',actorUserId:actor.id,
-        actorRole:actor.role,description:'Administrator approved first trip document email',
+      const record={approvedAt:this.now().toISOString(),actorUserId:actor.id,
+        locale:parsed.locale,notificationId:id,deliveryId};
+      if (approval.invoiceKey) await this.repo.approveInvoice(conn,row,approval.invoiceKey,record);
+      else await this.repo.approve(conn,row,parsed.email,record);
+      await this.bookings.insertActivityLog(conn,row.id,{activityType:approval.activity,actorUserId:actor.id,
+        actorRole:actor.role,description:approval.description,
         payload:{notificationId:id,deliveryId,recipientMasked:mask(parsed.email),locale:parsed.locale}});
       await conn.commit();
     }catch(e){await conn.rollback();throw e}finally{conn.release()}

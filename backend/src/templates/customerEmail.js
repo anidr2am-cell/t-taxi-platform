@@ -106,4 +106,4 @@ function renderCustomerEmail(notification, { origin = 'https://trider.taxi', goo
   return { ...(document?{receiptPdfModel:{locale,kind:document.kind,title:document.title,bookingNumber:number,rows:document.rows,note:document.note,statusNote:document.statusNote}}:{}),subject, text,
     html: `<!doctype html><html lang="${locale}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${escapeHtml(subject)}</title></head><body${document ? ' style="margin:0;background:#f3f7f6;font-family:Arial,sans-serif;color:#243936"' : ''}><main${document ? ' style="max-width:640px;margin:24px auto;background:white;padding:20px;overflow-wrap:anywhere"' : ''}>${document ? '' : `<h1>${escapeHtml(subject)}</h1>`}${documentHtml}</main></body></html>` };
 }
-module.exports = { copy, CUSTOMER_TYPES, normalizeLocale, resolveEmailLocale, isCustomerEmail, bangkokDateTime, renderCustomerEmail };
+module.exports = { escapeHtml, copy, CUSTOMER_TYPES, normalizeLocale, resolveEmailLocale, isCustomerEmail, bangkokDateTime, renderCustomerEmail };

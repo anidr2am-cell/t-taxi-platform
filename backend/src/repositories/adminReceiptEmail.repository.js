@@ -17,7 +17,7 @@ class AdminReceiptEmailRepository {
       (SELECT COUNT(*) FROM notification_email_reviews r WHERE r.delivery_id=d.id AND r.action='ACCEPTED_CONFIRMED') accepted_confirmed
       FROM notification_deliveries d JOIN notifications n ON n.id=d.notification_id
       LEFT JOIN users u ON u.id=n.user_id
-      WHERE n.booking_id=? AND d.channel='EMAIL'
+      WHERE n.booking_id=? AND n.type<>'ADMIN_INVOICE' AND d.channel='EMAIL'
         AND COALESCE(n.audience_role,IF(n.recipient_type='GUEST_BOOKING','CUSTOMER',u.role))='CUSTOMER'
         ${includeResends ? '' : 'AND COALESCE(n.event_name, \'\') <> ?'}
       ORDER BY d.id DESC`,includeResends ? [id] : [id,ADMIN_BOOKING_EMAIL_RESEND]);
@@ -33,6 +33,16 @@ class AdminReceiptEmailRepository {
       metadata=JSON_SET(COALESCE(metadata,JSON_OBJECT()),'$.driverCollectionDecision',JSON_EXTRACT(?,'$')),
       updated_by=?,updated_at=CURRENT_TIMESTAMP WHERE id=?`,
       [record.choice==='PAID'?'PAID':row.payment_status,JSON.stringify(record),actorId,row.id]);
+  }
+  async invoiceHistory(conn,id,deliveryId) {
+    const [rows] = await (conn||this.pool).query(`SELECT d.delivery_status FROM notification_deliveries d
+      JOIN notifications n ON n.id=d.notification_id WHERE n.booking_id=? AND n.type='ADMIN_INVOICE'
+      AND d.id=? AND d.channel='EMAIL'`,[id,deliveryId]);
+    return rows;
+  }
+  async approveInvoice(conn,row,key,record) {
+    await conn.query(`UPDATE bookings SET metadata=JSON_SET(COALESCE(metadata,JSON_OBJECT()),
+      ?,JSON_EXTRACT(?,'$')) WHERE id=?`,['$.'+key,JSON.stringify(record),row.id]);
   }
   async approveBookingEmailResend(conn,row,record) {
     await conn.query(`UPDATE bookings SET metadata=JSON_SET(COALESCE(metadata,JSON_OBJECT()),
@@ -57,7 +67,7 @@ class AdminReceiptEmailRepository {
     await conn.query(`UPDATE notification_deliveries d JOIN notifications n ON n.id=d.notification_id
       LEFT JOIN users u ON u.id=n.user_id
       SET d.delivery_status='SKIPPED',d.last_error='EMAIL_POLICY_SUPERSEDED_BY_ADMIN_RECEIPT'
-      WHERE n.booking_id=? AND d.channel='EMAIL' AND d.delivery_status<>'DELIVERED' AND d.id<>?
+      WHERE n.booking_id=? AND n.type<>'ADMIN_INVOICE' AND d.channel='EMAIL' AND d.delivery_status<>'DELIVERED' AND d.id<>?
         AND (d.attempt_count=0 OR d.last_error IN ('PERMANENT_INVALID_RECIPIENT','CONFIG_MISSING') OR d.last_error LIKE 'EMAIL_POLICY_%')
         AND COALESCE(n.audience_role,IF(n.recipient_type='GUEST_BOOKING','CUSTOMER',u.role))='CUSTOMER'
         AND NOT EXISTS(SELECT 1 FROM notification_email_attempts a WHERE a.delivery_id=d.id)`,[row.id,record.deliveryId]);

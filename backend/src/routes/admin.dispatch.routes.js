@@ -106,6 +106,12 @@ router.post('/bookings/:bookingNumber/driver-collection',adminOnly,
 router.post('/bookings/:bookingNumber/customer-payment/confirm',adminOnly,
   validate({params:bookingNumberParamsSchema,body:Joi.object({confirmed:Joi.boolean().valid(true).required(),reason:Joi.string().trim().min(1).max(500).required(),expectedAmount:Joi.number().min(0).required(),expectedCurrency:Joi.string().valid('THB').required()}).unknown(false)}),
   asyncHandler(async(req,res)=>success(res,await container.get('adminReceiptEmailService').confirmPayment(req.params.bookingNumber,req.body,req.user))));
+router.get('/bookings/:bookingNumber/invoice-email',adminOnly,validate({params:bookingNumberParamsSchema}),
+  asyncHandler(async(req,res)=>success(res,await container.get('adminInvoiceEmailService').get(req.params.bookingNumber,req.user))));
+router.post('/bookings/:bookingNumber/invoice-email/preview',adminOnly,validate({params:bookingNumberParamsSchema,body:receiptEmailInput}),
+  asyncHandler(async(req,res)=>success(res,await container.get('adminInvoiceEmailService').preview(req.params.bookingNumber,req.body,req.user))));
+router.post('/bookings/:bookingNumber/invoice-email/send',adminOnly,validate({params:bookingNumberParamsSchema,body:receiptEmailInput.keys({previewHash:Joi.string().hex().length(64).required(),confirmed:Joi.boolean().valid(true).required()})}),
+  asyncHandler(async(req,res)=>success(res,await container.get('adminInvoiceEmailService').send(req.params.bookingNumber,req.body,req.user))));
 router.get('/bookings/:bookingNumber/receipt-email',adminOnly,validate({params:bookingNumberParamsSchema}),
   asyncHandler(async(req,res)=>success(res,await container.get('adminReceiptEmailService').get(req.params.bookingNumber,req.user))));
 router.post('/bookings/:bookingNumber/receipt-email/preview',adminOnly,validate({params:bookingNumberParamsSchema,body:receiptEmailInput}),
