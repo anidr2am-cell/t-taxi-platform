@@ -1,5 +1,7 @@
 {
   "ko": {
+    "invoice": "차량 예약 인보이스",
+    "invoicePending": "결제 확인 전입니다. 이미 결제하셨다면 다시 결제하지 마세요.",
     "receipt": "이동 서비스 영수증",
     "statement": "이동 서비스 이용명세",
     "issued": "발행 일시 (태국 시간)",
@@ -23,6 +25,8 @@
     "paidAt": "결제 확인 일시 (태국 시간)"
   },
   "en": {
+    "invoice": "Transfer invoice",
+    "invoicePending": "Payment is unconfirmed. If you have already paid, please do not pay again.",
     "receipt": "Transfer receipt",
     "statement": "Transfer statement",
     "issued": "Issued (Thailand time)",
@@ -46,6 +50,8 @@
     "paidAt": "Payment confirmed (Thailand time)"
   },
   "th": {
+    "invoice": "ใบแจ้งค่าบริการรถรับส่ง",
+    "invoicePending": "ยังไม่ได้ยืนยันการชำระเงิน หากชำระแล้วไม่ต้องชำระซ้ำ",
     "receipt": "ใบรับเงินค่าบริการรับส่ง",
     "statement": "รายละเอียดการใช้บริการรับส่ง",
     "issued": "วันเวลาออกเอกสาร (เวลาไทย)",
@@ -69,6 +75,8 @@
     "paidAt": "เวลายืนยันการชำระเงิน (เวลาไทย)"
   },
   "ja": {
+    "invoice": "送迎サービス請求書",
+    "invoicePending": "お支払いは未確認です。すでにお支払い済みの場合は再度のお支払いは不要です。",
     "receipt": "送迎サービス領収書",
     "statement": "送迎サービス利用明細",
     "issued": "発行日時（タイ時間）",
@@ -92,6 +100,8 @@
     "paidAt": "入金確認日時（タイ時間）"
   },
   "zh": {
+    "invoice": "接送服务账单",
+    "invoicePending": "付款尚未确认。如已付款，请勿重复支付。",
     "receipt": "接送服务收据",
     "statement": "接送服务使用明细",
     "issued": "出具时间（泰国时间）",

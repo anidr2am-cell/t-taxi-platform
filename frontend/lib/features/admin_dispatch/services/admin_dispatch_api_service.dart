@@ -104,6 +104,9 @@ class AdminDispatchApiService {
   Future<Map<String,dynamic>> sendBookingEmail(String n,Map<String,dynamic> body) async => Map<String,dynamic>.from(await _request('POST','/admin/bookings/$n/booking-email/send',body:body) as Map);
   Future<Map<String,dynamic>> decideDriverCollection(String number,Map<String,dynamic> body) async => Map<String,dynamic>.from(await _request('POST','/admin/bookings/$number/driver-collection',body:body) as Map);
   Future<Map<String,dynamic>> confirmCustomerPayment(String number,Map<String,dynamic> body) async => Map<String,dynamic>.from(await _request('POST','/admin/bookings/$number/customer-payment/confirm',body:body) as Map);
+  Future<Map<String,dynamic>> getInvoiceEmailState(String number) async => Map<String,dynamic>.from(await _request('GET','/admin/bookings/$number/invoice-email') as Map);
+  Future<Map<String,dynamic>> previewInvoiceEmail(String number,Map<String,dynamic> body) async => Map<String,dynamic>.from(await _request('POST','/admin/bookings/$number/invoice-email/preview',body:body) as Map);
+  Future<Map<String,dynamic>> sendInvoiceEmail(String number,Map<String,dynamic> body) async => Map<String,dynamic>.from(await _request('POST','/admin/bookings/$number/invoice-email/send',body:body) as Map);
   Future<Map<String,dynamic>> getReceiptEmailState(String number) async => Map<String,dynamic>.from(await _request('GET','/admin/bookings/$number/receipt-email') as Map);
   Future<Map<String,dynamic>> previewReceiptEmail(String number,Map<String,dynamic> body) async => Map<String,dynamic>.from(await _request('POST','/admin/bookings/$number/receipt-email/preview',body:body) as Map);
   Future<Map<String,dynamic>> sendReceiptEmail(String number,Map<String,dynamic> body) async => Map<String,dynamic>.from(await _request('POST','/admin/bookings/$number/receipt-email/send',body:body) as Map);

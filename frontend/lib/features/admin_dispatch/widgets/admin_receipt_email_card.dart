@@ -15,10 +15,12 @@ class AdminReceiptEmailCard extends StatefulWidget {
     this.onChanged,
     this.onPaymentConfirmed,
     this.bookingConfirmation = false,
+    this.invoice = false,
     this.showTitle = true,
   });
   final bool showTitle;
   final bool bookingConfirmation;
+  final bool invoice;
   final String bookingNumber;
   final AdminDispatchApiService api;
   final VoidCallback? onChanged;
@@ -51,6 +53,8 @@ class _AdminReceiptEmailCardState extends State<AdminReceiptEmailCard> {
     try {
       final d = await (widget.bookingConfirmation
           ? widget.api.getBookingEmailState(widget.bookingNumber)
+          : widget.invoice
+          ? widget.api.getInvoiceEmailState(widget.bookingNumber)
           : widget.api.getReceiptEmailState(widget.bookingNumber));
       if (!mounted) return;
       setState(() {
@@ -74,7 +78,9 @@ class _AdminReceiptEmailCardState extends State<AdminReceiptEmailCard> {
       if (e.errorCode == 'RECEIPT_EMAIL_UNAVAILABLE')
         return 'admin_receipt_unavailable';
       if (e.errorCode?.startsWith('RECEIPT_EMAIL_') == true)
-        return 'admin_receipt_blocked';
+        return widget.invoice
+            ? 'admin_invoice_blocked'
+            : 'admin_receipt_blocked';
     }
     return 'admin_receipt_failed';
   }
@@ -93,6 +99,8 @@ class _AdminReceiptEmailCardState extends State<AdminReceiptEmailCard> {
       final body = {'email': _email.text.trim(), 'locale': _locale};
       final p = await (widget.bookingConfirmation
           ? widget.api.previewBookingEmail(widget.bookingNumber, body)
+          : widget.invoice
+          ? widget.api.previewInvoiceEmail(widget.bookingNumber, body)
           : widget.api.previewReceiptEmail(widget.bookingNumber, body));
       if (mounted) setState(() => _preview = p);
     } catch (e) {
@@ -220,6 +228,8 @@ class _AdminReceiptEmailCardState extends State<AdminReceiptEmailCard> {
                     ? 'admin_booking_email_resend_confirm'
                     : widget.bookingConfirmation
                     ? 'admin_booking_email_confirm_body'
+                    : widget.invoice
+                    ? 'admin_invoice_confirm_body'
                     : 'admin_receipt_confirm_body',
               )
               .replaceAll('{email}', _email.text.trim()),
@@ -254,13 +264,15 @@ class _AdminReceiptEmailCardState extends State<AdminReceiptEmailCard> {
       };
       final s = await (widget.bookingConfirmation
           ? widget.api.sendBookingEmail(widget.bookingNumber, body)
+          : widget.invoice
+          ? widget.api.sendInvoiceEmail(widget.bookingNumber, body)
           : widget.api.sendReceiptEmail(widget.bookingNumber, body));
       if (!mounted) return;
       setState(() {
         _state = s;
         _preview = null;
       });
-      if (widget.bookingConfirmation) {
+      if (widget.bookingConfirmation || widget.invoice) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
@@ -305,6 +317,8 @@ class _AdminReceiptEmailCardState extends State<AdminReceiptEmailCard> {
                 l.t(
                   widget.bookingConfirmation
                       ? 'admin_booking_email_title'
+                      : widget.invoice
+                      ? 'admin_invoice_title'
                       : 'admin_receipt_title',
                 ),
                 style: Theme.of(context).textTheme.titleMedium,
@@ -316,10 +330,14 @@ class _AdminReceiptEmailCardState extends State<AdminReceiptEmailCard> {
                     ? 'admin_booking_email_resend_intro'
                     : widget.bookingConfirmation
                     ? 'admin_booking_email_intro'
+                    : widget.invoice
+                    ? 'admin_invoice_intro'
                     : 'admin_receipt_intro',
               ),
             ),
-            if (!widget.bookingConfirmation && state?['payment'] is Map) ...[
+            if (!widget.invoice &&
+                !widget.bookingConfirmation &&
+                state?['payment'] is Map) ...[
               const SizedBox(height: AppTokens.spaceSm),
               Text(
                 l.t(
@@ -355,6 +373,8 @@ class _AdminReceiptEmailCardState extends State<AdminReceiptEmailCard> {
                         ? 'admin_receipt_accepted'
                         : widget.bookingConfirmation
                         ? 'admin_booking_email_blocked'
+                        : widget.invoice
+                        ? 'admin_invoice_blocked'
                         : 'admin_receipt_blocked',
                   ),
                 ),
@@ -408,7 +428,13 @@ class _AdminReceiptEmailCardState extends State<AdminReceiptEmailCard> {
                     (_preview!['attachments'] as List).isNotEmpty)
                   OutlinedButton.icon(
                     icon: const Icon(Icons.picture_as_pdf),
-                    label: Text(l.t('admin_receipt_pdf_download')),
+                    label: Text(
+                      l.t(
+                        widget.invoice
+                            ? 'admin_invoice_pdf_download'
+                            : 'admin_receipt_pdf_download',
+                      ),
+                    ),
                     onPressed: () {
                       try {
                         final a =

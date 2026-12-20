@@ -62,7 +62,7 @@ async function withReceiptPdf(message){
  if(!message?.receiptPdfModel)return message;
  const {receiptPdfModel:model,...body}=message;
  const pdf=await createReceiptPdf(model),number=String(model.bookingNumber||'booking').replace(/[^A-Za-z0-9_-]/g,'_');
- return {...body,attachments:[{filename:'T-Rider-'+(model.kind==='RECEIPT'?'Receipt':'Statement')+'-'+number+'-'+model.locale+'.pdf',content:pdf.toString('base64'),encoding:'base64',contentType:'application/pdf',contentDisposition:'attachment'}]};
+ return {...body,attachments:[{filename:'T-Rider-'+(model.kind==='INVOICE'?'Invoice':model.kind==='RECEIPT'?'Receipt':'Statement')+'-'+number+'-'+model.locale+'.pdf',content:pdf.toString('base64'),encoding:'base64',contentType:'application/pdf',contentDisposition:'attachment'}]};
 }
 function withoutPdfModel(message){if(!message)return message;const {receiptPdfModel,...rest}=message;return rest;}
 module.exports={createReceiptPdf,withReceiptPdf,withoutPdfModel,PDF_TEMPLATE_VERSION};
