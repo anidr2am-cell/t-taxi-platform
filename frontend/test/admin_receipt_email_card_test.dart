@@ -6,11 +6,13 @@ import 'package:frontend/features/admin_dispatch/services/admin_dispatch_api_ser
 import 'package:frontend/l10n/app_localizations.dart';
 
 class Api extends AdminDispatchApiService {
+  String invoiceEmail = "qa@example.invalid";
+  String? previewAddress;
   @override
   Future<Map<String, dynamic>> getInvoiceEmailState(String n) async => {
     'eligible': true,
     'configured': true,
-    'email': 'qa@example.invalid',
+    'email': invoiceEmail,
     'locale': 'ko',
   };
   @override
@@ -57,6 +59,7 @@ class Api extends AdminDispatchApiService {
     String n,
     Map<String, dynamic> body,
   ) async {
+    previewAddress = body['email'] as String?;
     previews++;
     return {
       'subject': 'QA 영수증',
@@ -101,19 +104,65 @@ Widget host(Api api, {String locale = 'ko', bool invoice = false}) =>
       ],
       home: Scaffold(
         body: SingleChildScrollView(
-          child: AdminReceiptEmailCard(
-            key: ValueKey(api),
-            invoice: invoice,
-            bookingNumber: 'TX209901010201',
-            api: api,
-          ),
+          child: invoice
+              ? ExpansionTile(
+                  key: const PageStorageKey('invoice_QA_OPEN'),
+                  title: const Text('Invoice'),
+                  children: [
+                    AdminReceiptEmailCard(
+                      invoice: true,
+                      bookingNumber: 'TX209901010201',
+                      api: api,
+                    ),
+                  ],
+                )
+              : AdminReceiptEmailCard(
+                  key: ValueKey(api),
+                  invoice: invoice,
+                  bookingNumber: 'TX209901010201',
+                  api: api,
+                ),
         ),
       ),
     );
 void main() {
+  testWidgets(
+    'empty invoice email in expanded booking detail allows PDF without sending',
+    (t) async {
+      final a = Api()..invoiceEmail = '';
+      await t.pumpWidget(host(a, invoice: true));
+      await t.pumpAndSettle();
+      await t.tap(find.text('Invoice'));
+      await t.pumpAndSettle();
+      expect(t.takeException(), isNull);
+      final field = find.byType(TextField);
+      expect(t.widget<TextField>(field).controller!.text, isEmpty);
+      await t.enterText(field, 'invalid');
+      await t.tap(find.text('미리보기'));
+      await t.pumpAndSettle();
+      expect(a.previews, 0);
+      await t.enterText(field, 'manual@example.invalid');
+      await t.tap(find.text('미리보기'));
+      await t.pumpAndSettle();
+      expect(a.previewAddress, 'manual@example.invalid');
+      expect(a.previews, 1);
+      final pdf = find.text('인보이스 PDF 다운로드');
+      await t.ensureVisible(pdf);
+      await t.tap(pdf);
+      await t.pumpAndSettle();
+      expect(t.takeException(), isNull);
+      await t.enterText(field, 'other@example.invalid');
+      await t.pumpAndSettle();
+      expect(pdf, findsNothing);
+      expect(a.sends, 0);
+      expect(a.confirmations, 0);
+    },
+  );
   testWidgets('invoice previews PDF and requires explicit approval', (t) async {
     final a = Api();
     await t.pumpWidget(host(a, invoice: true));
+    await t.pumpAndSettle();
+    await t.tap(find.text('Invoice'));
     await t.pumpAndSettle();
     expect(find.text('인보이스 이메일'), findsOneWidget);
     expect(find.text('고객 결제 확인'), findsNothing);

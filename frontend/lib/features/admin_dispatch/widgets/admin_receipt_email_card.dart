@@ -473,7 +473,8 @@ class _AdminReceiptEmailCardState extends State<AdminReceiptEmailCard> {
         ),
       ),
     );
-    return widget.bookingConfirmation
+    // Keep the field's scroll offset separate from the parent ExpansionTile's bool.
+    return (widget.bookingConfirmation || widget.invoice)
         ? PageStorage(bucket: _emailStorage, child: content)
         : content;
   }
