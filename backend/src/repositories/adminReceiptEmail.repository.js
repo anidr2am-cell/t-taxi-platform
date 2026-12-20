@@ -34,10 +34,13 @@ class AdminReceiptEmailRepository {
       updated_by=?,updated_at=CURRENT_TIMESTAMP WHERE id=?`,
       [record.choice==='PAID'?'PAID':row.payment_status,JSON.stringify(record),actorId,row.id]);
   }
-  async invoiceHistory(conn,id,deliveryId) {
-    const [rows] = await (conn||this.pool).query(`SELECT d.delivery_status FROM notification_deliveries d
+  async invoiceHistory(conn,id) {
+    const [rows] = await (conn||this.pool).query(`SELECT d.id,d.delivery_status,
+      (SELECT a.outcome FROM notification_email_attempts a WHERE a.delivery_id=d.id ORDER BY a.id DESC LIMIT 1) outcome,
+      EXISTS(SELECT 1 FROM notification_email_reviews r WHERE r.delivery_id=d.id AND r.action='ACCEPTED_CONFIRMED') accepted_confirmed
+      FROM notification_deliveries d
       JOIN notifications n ON n.id=d.notification_id WHERE n.booking_id=? AND n.type='ADMIN_INVOICE'
-      AND d.id=? AND d.channel='EMAIL'`,[id,deliveryId]);
+      AND n.audience_role='CUSTOMER' AND d.channel='EMAIL' ORDER BY d.id DESC`,[id]);
     return rows;
   }
   async approveInvoice(conn,row,key,record) {

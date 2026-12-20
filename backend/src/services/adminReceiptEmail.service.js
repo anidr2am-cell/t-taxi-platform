@@ -18,6 +18,9 @@ class AdminReceiptEmailService {
     if(!locale)fail('RECEIPT_EMAIL_LOCALE_REQUIRED',400);
     return {email,locale};
   }
+  isAccepted(delivery){
+    return delivery.delivery_status==='DELIVERED'||Number(delivery.accepted_confirmed)>0||delivery.outcome==='ACCEPTED';
+  }
   eligibility(row,history){
     if(!['SETTLEMENT_PENDING','COMPLETED'].includes(row.status))return 'RECEIPT_EMAIL_TRIP_NOT_ENDED';
     if(meta(row.metadata).adminReceiptEmail?.approvedAt)return 'RECEIPT_EMAIL_ALREADY_APPROVED';
@@ -132,6 +135,7 @@ class AdminReceiptEmailService {
       const reason=this.eligibility(row,history);if(reason)fail(reason);
       const doc=await this.document(row,parsed,google);if(!input.previewHash||input.previewHash!==doc.previewHash)fail('RECEIPT_EMAIL_PREVIEW_CHANGED');
       const approval=this.approval(row);
+      if(approval.invoiceKey && Boolean(approval.sourceDeliveryId)!==(input.resend===true))fail('RECEIPT_EMAIL_PREVIEW_CHANGED');
       const key=createHash('sha256').update(approval.key+':'+row.id).digest('hex');
       if(await this.notifications.findByIdempotencyKey(conn,key))fail('RECEIPT_EMAIL_ALREADY_APPROVED');
       id=await this.notifications.insertEmailOnly(conn,{recipientType:'GUEST_BOOKING',bookingId:row.id,audienceRole:'CUSTOMER',

@@ -11,9 +11,9 @@ function harness({status='COMPLETED',history=[],configured=true,outcome='ACCEPTE
  const h={row:{id:1,booking_number:'TX209901010201',status,customer_email:null,total_amount:'1100',currency:'THB',payment_status:'PAID',payment_method:'ADMIN_COLLECTED',metadata:{locale:'ko'},vehicle_type_code:'SEDAN',scheduled_pickup_at:'2026-11-06 23:40:00',origin_address:'QA BKK',destination_address:'QA Hotel'},history:structuredClone(history),smtp:0,activities:[],notifications:[],queries:[]};let tail=Promise.resolve();
  const pool={async getConnection(){let release,snapshot;return {async beginTransaction(){const previous=tail;tail=new Promise(r=>{release=r});await previous;snapshot=structuredClone({row:h.row,history:h.history,notifications:h.notifications,activities:h.activities})},async commit(){release();release=null},async rollback(){Object.assign(h,snapshot);release?.();release=null},release(){},async query(sql,args){h.queries.push(sql);if(sql.includes("SET delivery_status='PENDING'")){const row=h.history.find(x=>x.id===args[0]);row.delivery_status='PENDING';row.last_error=null;}return [{}]}}}};
  const repo={async decideDriverCollection(_c,row,record){h.row.payment_status=record.choice==='PAID'?'PAID':row.payment_status;h.row.metadata={...h.row.metadata,driverCollectionDecision:record}},async confirmPayment(_c,row,record){h.row.payment_status='PAID';h.row.metadata={...h.row.metadata,customerPaymentConfirmation:record}},async booking(){return structuredClone(h.row)},async history(){return structuredClone(h.history)},async approve(_c,row,email,record){h.row.customer_email=email;h.row.metadata={...h.row.metadata,adminReceiptEmail:record};for(const x of h.history)if(x.id!==record.deliveryId&&!x.smtp_attempts&&x.delivery_status!=='DELIVERED'){x.delivery_status='SKIPPED';x.last_error='EMAIL_POLICY_SUPERSEDED_BY_ADMIN_RECEIPT'}}};
- const notifications={async findByIdempotencyKey(_c,key){return h.notifications.find(x=>x.idempotencyKey===key)},async insertEmailOnly(_c,n){h.notifications.push({...n,id:101,channel:'EMAIL'});return 101},async insertDelivery(_c,d){h.history.push({id:201,notification_id:d.notificationId,type:'TRIP_ENDED',delivery_status:'PENDING',smtp_attempts:0,attempt_count:0});return 201}};
+ const notifications={async findByIdempotencyKey(_c,key){return h.notifications.find(x=>x.idempotencyKey===key)},async insertEmailOnly(_c,n){h.notifications.push({...n,id:101+h.notifications.length,channel:'EMAIL'});return h.notifications.at(-1).id},async insertDelivery(_c,d){h.history.push({id:200+h.notifications.length,notification_id:d.notificationId,type:'TRIP_ENDED',delivery_status:'PENDING',smtp_attempts:0,attempt_count:0});return h.history.at(-1).id}};
  const booking={async insertActivityLog(_c,_id,a){h.activities.push(a)}};
- const notificationService={adapters:{EMAIL:{isConfigured:()=>configured,googleReviewUrlProvider:async()=>'',customerWebOrigin:'https://trider.taxi'}},async processDeliveries(id){const d=h.history.find(x=>x.notification_id===id);if(d.delivery_status!=='PENDING')return;h.smtp++;d.smtp_attempts=1;d.outcome=outcome;d.delivery_status=outcome==='ACCEPTED'?'DELIVERED':'FAILED';d.last_error=outcome==='UNKNOWN'?'PERMANENT_EMAIL_SEND_UNCERTAIN':null}};
+ const notificationService={adapters:{EMAIL:{isConfigured:()=>configured,googleReviewUrlProvider:async()=>'',customerWebOrigin:'https://trider.taxi'}},async processDeliveries(id){await tail;const d=h.history.find(x=>x.notification_id===id);if(d.delivery_status!=='PENDING')return;h.smtp++;d.smtp_attempts=1;d.outcome=outcome;d.delivery_status=outcome==='ACCEPTED'?'DELIVERED':'FAILED';d.last_error=outcome==='UNKNOWN'?'PERMANENT_EMAIL_SEND_UNCERTAIN':null}};
  h.service=new Service(pool,repo,notifications,booking,notificationService,()=>new Date('2026-10-31T02:00:00Z'));return h;
 }
 const input={email:'late@example.invalid',locale:'ja'};
@@ -61,7 +61,7 @@ function invoiceHarness(status) {
   const Invoice = require('../src/services/adminInvoiceEmail.service');
   const {pool,repo,notifications,bookings,notificationService,now} = h.service;
   repo.approveInvoice = async (_,row,key,record) => {h.row.metadata[key]=record;};
-  repo.invoiceHistory = async (_,id,deliveryId) => h.history.filter(d=>d.id===deliveryId);
+  repo.invoiceHistory = async () => h.history;
   h.invoice = new Invoice(pool,repo,notifications,bookings,notificationService,now);
   return h;
 }
@@ -101,17 +101,31 @@ test('manual PDF invoice before assignment and after receipt uses separate appro
   assert.match(envelope.attachments[0].filename,/Invoice/);
   assert.equal(Buffer.from(envelope.attachments[0].content,'base64').subarray(0,4).toString(),'%PDF');
   h.row.status='DRIVER_ASSIGNED';
-  await assert.rejects(preview(),/ALREADY_APPROVED/);
+  const resendPreview=await preview();
+  const resend={...params,confirmed:true,resend:true,previewHash:resendPreview.previewHash};
+  await assert.rejects(send(resendPreview),/PREVIEW_CHANGED/);
+  const again=()=>h.invoice.send(n,resend,actor);
+  const repeated=await Promise.allSettled([again(),again()]);
+  assert.equal(repeated.filter(r=>r.status==='fulfilled').length,1);
+  assert.equal((await h.invoice.get(n,actor)).sentCount,2);
+  await assert.rejects(again(),/PREVIEW_CHANGED/);
   h.row.status='SETTLEMENT_PENDING';
   h.row.metadata.adminReceiptEmail={approvedAt:'2026-12-19'};
   h.row.payment_status='PAID';
   const after=await preview();
   assert.match(after.text,/do not pay/i);
   await send(after);
-  assert.equal(h.notifications.length,2);
+  assert.equal(h.notifications.length,3);
   assert.notEqual(h.notifications[0].idempotencyKey,h.notifications[1].idempotencyKey);
   h.row.status='COMPLETED';
-  await assert.rejects(preview(),/ALREADY_APPROVED/);
+  const finalPreview=await preview();
+  const final=await h.invoice.send(n,{...resend,previewHash:finalPreview.previewHash},actor);
+  assert.equal(final.sentCount,4);
+  assert.equal(new Set(h.notifications.map(x=>x.idempotencyKey)).size,4);
+  assert.equal(h.row.customer_email,null);
+  h.history.at(-1).delivery_status='PENDING';h.history.at(-1).outcome='UNKNOWN';
+  await assert.rejects(preview(),/EXISTING_ATTEMPT/);
+  assert.equal((await h.invoice.get(n,actor)).sentCount,3);
 });
 test('invoice availability is independent of driver, excludes cancelled and in-trip bookings',async()=>{
   for(const status of ['PENDING','OPEN','CONFIRMED','DRIVER_ASSIGNED','ON_ROUTE','DRIVER_ARRIVED','SETTLEMENT_PENDING','COMPLETED','PICKED_UP','NO_SHOW','CANCELLED']){

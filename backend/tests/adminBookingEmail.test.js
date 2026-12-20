@@ -7,7 +7,7 @@ function harness({status='CONFIRMED',history=[],configured=true,outcome='ACCEPTE
  const repo={async approveBookingEmailResend(_c,row,record){h.row.metadata={...h.row.metadata,adminBookingEmailResend:record}},async approveBookingEmail(_c,row,email,record){h.row.customer_email=email;h.row.metadata={...h.row.metadata,adminBookingConfirmationEmail:record};for(const x of h.history)if(x.type==='BOOKING_CREATED'&&x.id!==record.deliveryId&&!x.smtp_attempts)x.delivery_status='SKIPPED'},async decideDriverCollection(_c,row,record){h.row.payment_status=record.choice==='PAID'?'PAID':row.payment_status;h.row.metadata={...h.row.metadata,driverCollectionDecision:record}},async confirmPayment(_c,row,record){h.row.payment_status='PAID';h.row.metadata={...h.row.metadata,customerPaymentConfirmation:record}},async booking(){return structuredClone(h.row)},async history(){return structuredClone(h.history)},async approve(_c,row,email,record){h.row.customer_email=email;h.row.metadata={...h.row.metadata,adminReceiptEmail:record};for(const x of h.history)if(x.id!==record.deliveryId&&!x.smtp_attempts&&x.delivery_status!=='DELIVERED'){x.delivery_status='SKIPPED';x.last_error='EMAIL_POLICY_SUPERSEDED_BY_ADMIN_RECEIPT'}}};
  const notifications={async findByIdempotencyKey(_c,key){return h.notifications.find(x=>x.idempotencyKey===key)},async insertEmailOnly(_c,n){h.notifications.push({...n,id:101+h.notifications.length,channel:'EMAIL'});return h.notifications.at(-1).id},async insertDelivery(_c,d){h.history.push({id:201+h.notifications.length-1,notification_id:d.notificationId,event_name:h.notifications.at(-1).eventName,type:'BOOKING_CREATED',delivery_status:'PENDING',smtp_attempts:0,attempt_count:0});return h.history.at(-1).id}};
  const booking={async insertActivityLog(_c,_id,a){h.activities.push(a)}};
- const notificationService={adapters:{EMAIL:{isConfigured:()=>configured,googleReviewUrlProvider:async()=>'',customerWebOrigin:'https://trider.taxi'}},async processDeliveries(id){const d=h.history.find(x=>x.notification_id===id);if(d.delivery_status!=='PENDING')return;h.smtp++;d.smtp_attempts=1;d.outcome=outcome;d.delivery_status=outcome==='ACCEPTED'?'DELIVERED':'FAILED';d.last_error=outcome==='UNKNOWN'?'PERMANENT_EMAIL_SEND_UNCERTAIN':null}};
+ const notificationService={adapters:{EMAIL:{isConfigured:()=>configured,googleReviewUrlProvider:async()=>'',customerWebOrigin:'https://trider.taxi'}},async processDeliveries(id){await tail;const d=h.history.find(x=>x.notification_id===id);if(d.delivery_status!=='PENDING')return;h.smtp++;d.smtp_attempts=1;d.outcome=outcome;d.delivery_status=outcome==='ACCEPTED'?'DELIVERED':'FAILED';d.last_error=outcome==='UNKNOWN'?'PERMANENT_EMAIL_SEND_UNCERTAIN':null}};
  h.service=new Service(pool,repo,notifications,booking,notificationService,()=>new Date('2026-10-31T02:00:00Z'));return h;
 }
 
@@ -59,7 +59,7 @@ test('approved booking mail uses frozen address and content with a mock transpor
 });
 
 
-test('confirmed booking email can be resent once with a new approval and without changing the stored address',async()=>{
+test('confirmed booking email can be resent repeatedly with a new approval and without changing the stored address',async()=>{
  const h=harness({history:[{id:8,type:'BOOKING_CREATED',delivery_status:'DELIVERED',smtp_attempts:1}]});
  h.row.customer_email='original@example.invalid';
  const state=await h.service.get(h.row.booking_number,actor);assert(state.eligible);assert(state.resend);
@@ -72,7 +72,29 @@ test('confirmed booking email can be resent once with a new approval and without
  assert.equal(h.notifications[0].eventName,'ADMIN_BOOKING_EMAIL_RESEND');
  assert.equal(h.activities[0].activityType,'BOOKING_EMAIL_RESEND_APPROVED');
  assert.equal(h.history[0].delivery_status,'DELIVERED');
- assert.equal((await h.service.get(h.row.booking_number,actor)).eligible,false);
+ assert.equal((await h.service.get(h.row.booking_number,actor)).sentCount,2);
+ await assert.rejects(h.service.send(h.row.booking_number,request,actor),/PREVIEW_CHANGED/);
+ const next=await h.service.preview(h.row.booking_number,input,actor);
+ const state3=await h.service.send(h.row.booking_number,{...request,previewHash:next.previewHash},actor);
+ assert.equal(state3.sentCount,3);
+ assert.equal(h.row.customer_email,'original@example.invalid');
+ h.history.at(-1).delivery_status='FAILED';h.history.at(-1).outcome='UNKNOWN';
+ const blocked=await h.service.get(h.row.booking_number,actor);
+ assert.equal(blocked.sentCount,2);assert.equal(blocked.eligible,false);
+});
+
+test('booking count includes reviewed acceptance once and excludes other notices',async()=>{
+ const h=harness({history:[
+   {id:1,type:'BOOKING_CREATED',delivery_status:'DELIVERED',outcome:'ACCEPTED'},
+   {id:2,type:'BOOKING_CREATED',event_name:'ADMIN_BOOKING_EMAIL_RESEND',accepted_confirmed:1},
+   {id:3,type:'DRIVER_ASSIGNED',delivery_status:'DELIVERED'},
+   {id:4,type:'BOOKING_CREATED',delivery_status:'SKIPPED'}
+ ]});
+ h.row.metadata.adminBookingEmailResend={deliveryId:2};
+ const state=await h.service.get(h.row.booking_number,actor);
+ assert.equal(state.sentCount,2);
+ assert.equal(state.resend,true);
+ assert.equal(h.smtp,0);
 });
 
 test('claim permits only the recorded resend and reserves a fresh SMTP attempt',async()=>{
