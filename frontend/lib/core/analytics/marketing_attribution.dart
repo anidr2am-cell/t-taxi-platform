@@ -46,6 +46,50 @@ abstract final class MarketingAttributionSanitizer {
     }
   }
 
+  // Exact hosts only. A referrer cannot establish organic or paid traffic.
+  static const referrals = <String, String>{
+    'com.google.android.googlequicksearchbox': 'google_app',
+    'com.google.android.apps.maps': 'google_maps',
+    'maps.google.com': 'google_maps',
+    'google.com': 'google',
+    'www.google.com': 'google',
+    'www.google.co.kr': 'google',
+    'www.google.co.th': 'google',
+    'www.google.co.jp': 'google',
+    'www.google.com.tw': 'google',
+    'www.google.co.uk': 'google',
+    'www.google.com.au': 'google',
+    'www.google.de': 'google',
+    'www.google.fr': 'google',
+    'www.google.ca': 'google',
+    'www.google.com.sg': 'google',
+    'naver.com': 'naver',
+    'www.naver.com': 'naver',
+    'm.naver.com': 'naver',
+    'search.naver.com': 'naver',
+    'm.search.naver.com': 'naver',
+    'blog.naver.com': 'naver',
+    'm.blog.naver.com': 'naver',
+    'cafe.naver.com': 'naver',
+    'm.cafe.naver.com': 'naver',
+    'facebook.com': 'facebook',
+    'www.facebook.com': 'facebook',
+    'l.facebook.com': 'facebook',
+    'lm.facebook.com': 'facebook',
+    'm.facebook.com': 'facebook',
+    'l.instagram.com': 'instagram',
+    'www.instagram.com': 'instagram',
+    'instagram.com': 'instagram',
+    'youtube.com': 'youtube',
+    'www.youtube.com': 'youtube',
+    'm.youtube.com': 'youtube',
+    'youtu.be': 'youtube',
+    'www.bing.com': 'bing',
+    'bing.com': 'bing',
+    'yandex.ru': 'yandex',
+    'yandex.com': 'yandex',
+  };
+
   static bool _looksLikePii(String value) {
     final lower = value.toLowerCase();
     if (_emailPattern.hasMatch(lower)) return true;
@@ -147,6 +191,11 @@ class MarketingTouch {
   };
 
   Map<String, dynamic> toApiJson() => {
+    if (!hasCampaignSignal &&
+        MarketingAttributionSanitizer.referrals.containsKey(referrerHost)) ...{
+      'source': MarketingAttributionSanitizer.referrals[referrerHost],
+      'medium': 'referral',
+    },
     if (source != null) 'source': source,
     if (medium != null) 'medium': medium,
     if (campaign != null) 'campaign': campaign,
@@ -324,6 +373,9 @@ class MarketingAttributionService {
         ? null
         : rawReferrerHost;
     final hasUtm = utmParams.values.any((value) => value != null);
+    final referral = hasUtm
+        ? null
+        : MarketingAttributionSanitizer.referrals[referrerHost];
 
     if (!hasUtm && referrerHost == null && landingPage == null) {
       return null;
@@ -331,8 +383,8 @@ class MarketingAttributionService {
 
     final capturedAt = (now ?? DateTime.now()).toUtc().toIso8601String();
     return MarketingTouch(
-      source: utmParams['utm_source'],
-      medium: utmParams['utm_medium'],
+      source: utmParams['utm_source'] ?? referral,
+      medium: referral == null ? utmParams['utm_medium'] : 'referral',
       campaign: utmParams['utm_campaign'],
       content: utmParams['utm_content'],
       term: utmParams['utm_term'],

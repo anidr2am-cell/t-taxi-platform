@@ -116,3 +116,36 @@ test('GA4 skips staff entry, events and in-app routes while keeping booking view
     assert.equal(w.dataLayer.filter(e=>e[0]==='event').length,pathname === '/booking'?1:0);
   }
 });
+
+test('untagged Google app referral reaches booking after consent without inferring an ad', () => {
+  const referrer = 'android-app://com.google.android.googlequicksearchbox/private?secret=1';
+  const storage = new Map();
+  page('https://trider.taxi/', {storage, referrer});
+  assert.equal(storage.size,0);
+  storage.set('tride_analytics_consent','granted');
+  const entry = page('https://trider.taxi/', {storage, referrer});
+  assert.equal(Object.keys(entry.api.campaignParams()).length,0);
+  page('https://trider.taxi/booking',{storage,referrer:'https://trider.taxi/'});
+  for(const key of [first,last]) {
+    const t=JSON.parse(storage.get(key));
+    assert.equal(t.source,'google_app');
+    assert.equal(t.medium,'referral');
+    assert.equal(t.campaign,undefined);
+    assert.equal(storage.get(key).includes('private'),false);
+  }
+  storage.set('tride_analytics_consent','denied');
+  page('https://trider.taxi/',{storage,referrer});
+  assert.equal(storage.has(first)||storage.has(last),false);
+});
+
+test('only known hosts qualify and explicit tags win', () => {
+  for (const [host,expected] of [['www.google.co.th','google'],['blog.naver.com','naver'],['google.com.fake.org',undefined],['accounts.google.com',undefined],['trider.taxi',undefined],['',undefined]]) {
+    const storage=new Map([['tride_analytics_consent','granted']]);
+    page('https://trider.taxi/',{storage,referrer:host?'https://'+host+'/':''});
+    assert.equal(JSON.parse(storage.get(first)).source,expected);
+    assert.equal(storage.has(last),Boolean(expected));
+    page('https://trider.taxi/?utm_source=paid_test',{storage,referrer:'https://www.google.com/'});
+    assert.equal(JSON.parse(storage.get(last)).source,'paid_test');
+    assert.equal(JSON.parse(storage.get(first)).source,expected);
+  }
+});

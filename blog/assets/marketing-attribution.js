@@ -23,6 +23,49 @@
     for (const field of fields) { const value = valid(params.get('utm_' + field)); if (value) touch[field] = value; }
     return touch;
   }
+  // Keep in sync with MarketingAttributionSanitizer. No search/ad inference.
+  const referrals = new Map(Object.entries({
+    'com.google.android.googlequicksearchbox': 'google_app',
+    'com.google.android.apps.maps': 'google_maps',
+    'maps.google.com': 'google_maps',
+    'google.com': 'google',
+    'www.google.com': 'google',
+    'www.google.co.kr': 'google',
+    'www.google.co.th': 'google',
+    'www.google.co.jp': 'google',
+    'www.google.com.tw': 'google',
+    'www.google.co.uk': 'google',
+    'www.google.com.au': 'google',
+    'www.google.de': 'google',
+    'www.google.fr': 'google',
+    'www.google.ca': 'google',
+    'www.google.com.sg': 'google',
+    'naver.com': 'naver',
+    'www.naver.com': 'naver',
+    'm.naver.com': 'naver',
+    'search.naver.com': 'naver',
+    'm.search.naver.com': 'naver',
+    'blog.naver.com': 'naver',
+    'm.blog.naver.com': 'naver',
+    'cafe.naver.com': 'naver',
+    'm.cafe.naver.com': 'naver',
+    'facebook.com': 'facebook',
+    'www.facebook.com': 'facebook',
+    'l.facebook.com': 'facebook',
+    'lm.facebook.com': 'facebook',
+    'm.facebook.com': 'facebook',
+    'l.instagram.com': 'instagram',
+    'www.instagram.com': 'instagram',
+    'instagram.com': 'instagram',
+    'youtube.com': 'youtube',
+    'www.youtube.com': 'youtube',
+    'm.youtube.com': 'youtube',
+    'youtu.be': 'youtube',
+    'www.bing.com': 'bing',
+    'bing.com': 'bing',
+    'yandex.ru': 'yandex',
+    'yandex.com': 'yandex',
+  }));
   function capture() {
     if (read(consentKey) === 'denied') { keys.forEach(remove); return; }
     if (read(consentKey) !== 'granted' || !customerPath(location.pathname)) return;
@@ -36,6 +79,11 @@
           && !['kauth.kakao.com', 'access.line.me', 'accounts.google.com'].includes(ref.hostname)) touch.referrer_host = ref.hostname;
     } catch {}
     try {
+      const referral = referrals.get(touch.referrer_host);
+      if (referral && !fields.some(f => touch[f])) {
+        touch.source = referral;
+        touch.medium = 'referral';
+      }
       const first = stored(keys[0]), last = stored(keys[1]);
       if (!first) localStorage.setItem(keys[0], JSON.stringify(touch));
       // Same-site article/locale navigation must not replace an external campaign.
