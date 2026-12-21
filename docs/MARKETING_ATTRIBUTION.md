@@ -48,3 +48,14 @@ payload, 서버 createBooking→repository metadata 검증. 운영 확인은 실
 정적 자산과 예약 화면·서비스 응답을 검사한다.
 
 GA4 설정 근거: https://developers.google.com/analytics/devguides/collection/ga4/reference/config
+
+## 2026-12-21 출처 누락 진단
+
+마지막 source 단독 조회는 캠페인 확인용으로도 medium 및 campaign과 함께 사용한다.
+출처 누락 집계는 docs/bkk-source-coverage.sql의 기간을 바꿔 사용한다. 마지막 출처,
+최초 출처만 존재, 과거 최초 참조 호스트만 존재, 미상은 분리한다. 신규 허용 목록의
+외부 참조는 UTM 신호가 전혀 없을 때만 medium=referral로 기록한다. last_touch는
+최근 식별 가능한 외부 유입을 포함하며 이전 캠페인과 다를 수 있다. 이전 데이터의
+최초 참조를 마지막 접점으로 간주하지 않는다. google_app은 Google 앱 참조 단서다.
+검색·광고·추천을 구별하지 못한다. 출처 없음은 직접 방문이나 거부를 뜻하지 않는다.
+동의 전 저장·전송하지 않으며 동의 전에 페이지가 전환되면 참조 단서가 사라질 수 있다.

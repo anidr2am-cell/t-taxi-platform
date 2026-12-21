@@ -3,6 +3,50 @@ import 'package:frontend/core/analytics/analytics_consent.dart';
 import 'package:frontend/core/analytics/marketing_attribution.dart';
 
 void main() {
+  test('consented app referrer reaches API without inventing a campaign', () {
+    final storage = InMemoryMarketingAttributionStorage();
+    final coordinator = MarketingAttributionCoordinator(
+      service: MarketingAttributionService(storage),
+    );
+    coordinator.captureLanding(
+      uri: Uri.parse('https://trider.taxi/booking'),
+      documentReferrer: 'android-app://com.google.android.googlequicksearchbox/',
+      analyticsGranted: false,
+      analyticsDenied: false,
+    );
+    expect(coordinator.snapshotForBooking(), isNull);
+    coordinator.onAnalyticsGranted();
+    final payload = coordinator.snapshotForBooking()!.toApiJson();
+    for (final key in ['firstTouch', 'lastTouch']) {
+      expect(payload[key]['source'], 'google_app');
+      expect(payload[key]['medium'], 'referral');
+      expect(payload[key]['campaign'], isNull);
+    }
+    coordinator.onAnalyticsDenied();
+    expect(coordinator.snapshotForBooking(), isNull);
+  });
+
+  test('legacy referral and explicit tags stay distinct', () {
+    final touch = MarketingTouch.fromJson({
+      'referrer_host': 'blog.naver.com',
+      'landing_page': '/',
+    });
+    expect(touch.toApiJson()['source'], 'naver');
+    final tagged = MarketingAttributionService.touchFromUri(
+      uri: Uri.parse('https://trider.taxi/?utm_source=partner'),
+      documentReferrer: 'https://www.google.com/',
+    );
+    expect(tagged!.source, 'partner');
+    expect(tagged.medium, isNull);
+    for (final host in ['accounts.google.com', 'google.com.evil.org', 'trider.taxi']) {
+      final other = MarketingAttributionService.touchFromUri(
+        uri: Uri.parse('https://trider.taxi/booking'),
+        documentReferrer: 'https://$host/',
+      );
+      expect(other?.source, isNull);
+    }
+  });
+
   group('MarketingAttributionSanitizer', () {
     test('round trips stored hostname and accepts full referrer URL', () {
       expect(
