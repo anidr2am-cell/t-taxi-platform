@@ -16,6 +16,7 @@ import '../services/booking_contact_connection_service.dart';
 import '../utils/contact_channel_url.dart';
 import '../widgets/airport_meeting_guide_card.dart';
 import '../widgets/booking_review_form.dart';
+import '../utils/customer_booking_format.dart';
 import 'booking_complete_page.dart';
 import 'urgent_booking_flow_page.dart';
 
@@ -212,7 +213,12 @@ class _BookingContactConnectPageState extends State<BookingContactConnectPage>
     final ref = BookingContactConnectPage.bookingRefMessage(
       widget.bookingNumber,
     );
-    await writeClipboardText(ref);
+    try {
+      await writeClipboardText(ref);
+    } catch (_) {
+      if (mounted) _showPageSnackBar(context.l10n.t('ux_booking_copy_failed'));
+      return;
+    }
     if (!mounted) return;
     _showPageSnackBar(l10n.t('contact_connect_ref_copied'));
   }
@@ -224,7 +230,14 @@ class _BookingContactConnectPageState extends State<BookingContactConnectPage>
     final ref = BookingContactConnectPage.bookingRefMessage(
       widget.bookingNumber,
     );
-    await writeClipboardText(ref);
+    var copied = true;
+    try {
+      await writeClipboardText(ref);
+    } catch (_) {
+      copied = false;
+      if (mounted) _showPageSnackBar(context.l10n.t('ux_booking_copy_failed'));
+    }
+    if (!mounted) return;
 
     if (channel.code == 'WECHAT') {
       setState(() {
@@ -254,7 +267,8 @@ class _BookingContactConnectPageState extends State<BookingContactConnectPage>
             channel.code;
         _actionBusy = false;
       });
-      _showPageSnackBar(context.l10n.t('contact_connect_ref_copied'));
+      if (copied)
+        _showPageSnackBar(context.l10n.t('contact_connect_ref_copied'));
       _analytics.trackContactConnectStarted(
         bookingId: widget.bookingNumber,
         channel: channel.code,
@@ -474,10 +488,15 @@ class _BookingContactConnectPageState extends State<BookingContactConnectPage>
         key: const ValueKey('channels'),
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(
-            l10n.t('contact_connect_choose_channel'),
-            style: Theme.of(context).textTheme.titleSmall,
-          ),
+          if (!orderedChannels.any(
+            (c) =>
+                const {'KAKAO', 'LINE'}.contains(c.code) &&
+                c.code == widget.args?.preferredChannel,
+          ))
+            Text(
+              l10n.t('contact_connect_choose_channel'),
+              style: Theme.of(context).textTheme.titleSmall,
+            ),
           const SizedBox(height: 12),
           for (final channel in orderedChannels) ...[
             _ChannelButton(
@@ -489,6 +508,15 @@ class _BookingContactConnectPageState extends State<BookingContactConnectPage>
               onTap: () => _handleChannelTap(channel),
             ),
             const SizedBox(height: 8),
+            if (const {'KAKAO', 'LINE'}.contains(channel.code) &&
+                channel.code == widget.args?.preferredChannel)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 12),
+                child: Text(
+                  l10n.t('ux_send_number'),
+                  textAlign: TextAlign.center,
+                ),
+              ),
           ],
         ],
       );
@@ -549,12 +577,32 @@ class _BookingContactConnectPageState extends State<BookingContactConnectPage>
       orElse: () => null,
     );
 
+    final args = widget.args;
+    final showIntro =
+        args != null &&
+        !_hasStartedConnection &&
+        !_isConfirmRequested &&
+        _errorMessage == null &&
+        const {'PENDING', 'OPEN', 'REQUESTED'}.contains(args.result.status) &&
+        const {'KAKAO', 'LINE'}.contains(preferred) &&
+        orderedChannels.any((c) => c.code == preferred);
     return Scaffold(
+      backgroundColor: const Color(0xfff3f8ff),
       resizeToAvoidBottomInset: true,
       appBar: AppBar(
-        title: Text(l10n.t('contact_connect_title')),
+        backgroundColor: Colors.white,
+        foregroundColor: const Color(0xff102d4f),
+        title: showIntro
+            ? Image.asset(
+                'assets/images/logo.png',
+                width: 88,
+                height: 32,
+                fit: BoxFit.contain,
+                semanticLabel: 'T-Rider',
+              )
+            : Text(l10n.t('contact_connect_title')),
         automaticallyImplyLeading: false,
-        actions: const [LanguageSelector()],
+        actions: const [LanguageSelector(iconColor: AppTokens.textPrimary)],
       ),
       body: Stack(
         children: [
@@ -569,7 +617,35 @@ class _BookingContactConnectPageState extends State<BookingContactConnectPage>
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      _ProgressSteps(currentStep: _progressStep, l10n: l10n),
+                      if (showIntro) ...[
+                        const CircleAvatar(
+                          radius: 29,
+                          backgroundColor: Color(0xffcbf5ef),
+                          child: Icon(
+                            Icons.check_rounded,
+                            color: Color(0xff008577),
+                            size: 34,
+                          ),
+                        ),
+                        const SizedBox(height: 10),
+                        Text(
+                          l10n.t('ux_wait_confirmation'),
+                          textAlign: TextAlign.center,
+                          style: const TextStyle(
+                            color: Color(0xff1055d4),
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                        Text(
+                          l10n.t('ux_received'),
+                          textAlign: TextAlign.center,
+                          style: const TextStyle(
+                            fontSize: 23,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                      ] else
+                        _ProgressSteps(currentStep: _progressStep, l10n: l10n),
                       const SizedBox(height: AppTokens.spaceMd),
                       AppUi.surfaceCard(
                         child: Column(
@@ -600,14 +676,41 @@ class _BookingContactConnectPageState extends State<BookingContactConnectPage>
                                 ),
                               ],
                             ),
+                            if (showIntro) ...[
+                              const Divider(),
+                              if (args.origin != null &&
+                                  args.destination != null)
+                                Text(
+                                  '${args.origin!.displayName} → ${args.destination!.displayName}',
+                                  style: const TextStyle(
+                                    fontWeight: FontWeight.bold,
+                                    fontSize: 16,
+                                  ),
+                                ),
+                              if (args.scheduledPickupAt != null)
+                                Text(
+                                  CustomerBookingFormat.pickupDateTime(
+                                    l10n,
+                                    args.scheduledPickupAt,
+                                  ),
+                                ),
+                              if (args.selectedVehicle != null)
+                                Text(
+                                  CustomerBookingFormat.vehicle(
+                                    l10n,
+                                    args.selectedVehicle,
+                                  ),
+                                ),
+                            ],
                           ],
                         ),
                       ),
                       const SizedBox(height: AppTokens.spaceMd),
-                      Text(
-                        l10n.t('contact_connect_intro'),
-                        style: const TextStyle(height: 1.5),
-                      ),
+                      if (!showIntro)
+                        Text(
+                          l10n.t('contact_connect_intro'),
+                          style: const TextStyle(height: 1.5),
+                        ),
                       const SizedBox(height: AppTokens.spaceMd),
                       if (_errorMessage != null) ...[
                         AppUi.surfaceCard(
@@ -632,6 +735,24 @@ class _BookingContactConnectPageState extends State<BookingContactConnectPage>
                           ),
                         ),
                       ),
+                      if (showIntro) ...[
+                        const SizedBox(height: 20),
+                        AppUi.surfaceCard(
+                          backgroundColor: const Color(0xffe3efff),
+                          child: Text(l10n.t('booking_trust_message')),
+                        ),
+                        const SizedBox(height: 12),
+                        OutlinedButton.icon(
+                          style: OutlinedButton.styleFrom(
+                            textStyle: Theme.of(context).textTheme.titleMedium,
+                          ),
+                          onPressed: () => Navigator.of(
+                            context,
+                          ).pushNamed('/booking/lookup?lang=$locale'),
+                          icon: const Icon(Icons.search),
+                          label: Text(l10n.t('booking_complete_track_cta')),
+                        ),
+                      ],
                     ],
                   ),
                 ),
@@ -771,16 +892,28 @@ class _ChannelButton extends StatelessWidget {
       label: channel.displayName,
       child: SizedBox(
         width: double.infinity,
-        height: 48,
         child: preferred
-            ? FilledButton(
-                onPressed: busy ? null : onTap,
-                child: Text(
-                  context.l10n.t(
-                    channel.code == 'KAKAO'
-                        ? 'booking_contact_confirm_kakao'
-                        : 'booking_contact_confirm_line',
+            ? FilledButton.icon(
+                style: FilledButton.styleFrom(
+                  textStyle: Theme.of(context).textTheme.titleMedium,
+                  minimumSize: const Size(0, 54),
+                  backgroundColor: channel.code == 'KAKAO'
+                      ? const Color(0xfffee500)
+                      : const Color(0xff007840),
+                  foregroundColor: channel.code == 'KAKAO'
+                      ? const Color(0xff261800)
+                      : Colors.white,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
                   ),
+                ),
+                icon: const Icon(Icons.chat_bubble_rounded),
+                onPressed: busy ? null : onTap,
+                label: Text(
+                  context.l10n
+                      .t('ux_copy_open')
+                      .replaceAll('{channel}', channel.displayName),
+                  textAlign: TextAlign.center,
                 ),
               )
             : OutlinedButton(

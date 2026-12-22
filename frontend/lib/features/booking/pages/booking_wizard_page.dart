@@ -660,7 +660,7 @@ class _BookingWizardPageState extends State<BookingWizardPage> {
                       context,
                     ).pushNamed('/booking/lookup?lang=$locale'),
                   ),
-                  const LanguageSelector(),
+                  const LanguageSelector(iconColor:AppTokens.textPrimary),
                 ],
               ),
               body: Center(
@@ -687,6 +687,7 @@ class _BookingWizardPageState extends State<BookingWizardPage> {
                             crossAxisAlignment: CrossAxisAlignment.stretch,
                             children: [
                               if (validationKey != null &&
+                                  (validationKey != 'pickup_datetime_required' || state.errorMessage != null) &&
                                   !isReviewStep &&
                                   !_controller.canProceedFromCurrentStep())
                                 Padding(

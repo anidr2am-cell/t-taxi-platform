@@ -36,6 +36,15 @@ class BookingProgressHeader extends StatelessWidget {
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
           ),
+          if (!showDesktopSteps && currentStep == BookingWizardSteps.schedule)
+            Padding(
+              padding: const EdgeInsets.only(top: 8, bottom: 6),
+              child: LinearProgressIndicator(
+                value: stepNumber / BookingWizardSteps.stepCount,
+                color: const Color(0xff1055d4),
+                backgroundColor: const Color(0xffd0dff4),
+              ),
+            ),
           if (showDesktopSteps) ...[
             const SizedBox(height: 10),
             _DesktopStepRow(currentStep: currentStep, l10n: l10n),

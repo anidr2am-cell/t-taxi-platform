@@ -187,51 +187,48 @@ class _StepFlightLookupState extends State<StepFlightLookup> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        AppUi.sectionHeader(
-          context,
-          title: l10n.t('flight_lookup_route_title'),
-          subtitle: l10n.t('flight_departure_date_help'),
+        Padding(
+          padding: const EdgeInsets.symmetric(vertical: 10),
+          child: Text(l10n.t('flight_departure_date_help')),
         ),
-        Text(l10n.t('ux_unknown_flight')),
-        const SizedBox(height: 8),
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Expanded(
-              child: TextField(
-                key: const Key('route_flight_number_field'),
-                controller: _flightController,
-                textCapitalization: TextCapitalization.characters,
-                decoration: WizardCompact.inputDecoration(
-                  label: l10n.t('flight_number'),
-                  hint: l10n.t('flight_number_hint'),
-                  prefixIcon: const Icon(Icons.flight_outlined, size: 20),
-                ),
-                onChanged: (value) {
-                  widget.controller.updateCustomerInfo(flightNumber: value);
-                  setState(_clearResult);
-                },
-              ),
-            ),
-            const SizedBox(width: AppTokens.spaceSm),
-            Expanded(
-              child: OutlinedButton.icon(
-                key: const Key('route_flight_date_button'),
-                onPressed: _pickFlightDate,
-                icon: const Icon(Icons.calendar_today_outlined, size: 18),
-                label: Text(
-                  widget.state.flightDate.isEmpty
-                      ? l10n.t('flight_departure_date')
-                      : widget.state.flightDate,
-                ),
-              ),
-            ),
-          ],
+        TextField(
+          key: const Key('route_flight_number_field'),
+          controller: _flightController,
+          textCapitalization: TextCapitalization.characters,
+          decoration: WizardCompact.inputDecoration(
+            label: l10n.t('flight_number'),
+            hint: l10n.t('flight_number_hint'),
+            prefixIcon: const Icon(Icons.flight_outlined, size: 20),
+          ),
+          onChanged: (value) {
+            widget.controller.updateCustomerInfo(flightNumber: value);
+            setState(_clearResult);
+          },
+        ),
+        const SizedBox(height: 10),
+        OutlinedButton.icon(
+          key: const Key('route_flight_date_button'),
+          style: OutlinedButton.styleFrom(
+            textStyle: Theme.of(context).textTheme.titleMedium,
+          ),
+          onPressed: _pickFlightDate,
+          icon: const Icon(Icons.calendar_today_outlined, size: 18),
+          label: Text(
+            widget.state.flightDate.isEmpty
+                ? l10n.t('flight_departure_date')
+                : '${l10n.t('flight_departure_date')} · ${widget.state.flightDate}',
+          ),
         ),
         const SizedBox(height: AppTokens.spaceSm),
         SizedBox(
           height: WizardCompact.minTouchHeight,
-          child: FilledButton.tonal(
+          child: FilledButton(
+            style: FilledButton.styleFrom(
+              backgroundColor: const Color(0xff1055d4),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(12),
+              ),
+            ),
             key: const Key('route_flight_lookup_button'),
             onPressed: canSearch ? () => _search() : null,
             child: _loading
@@ -240,7 +237,7 @@ class _StepFlightLookupState extends State<StepFlightLookup> {
                     height: 18,
                     child: CircularProgressIndicator(strokeWidth: 2),
                   )
-                : Text(l10n.t('flight_lookup_search')),
+                : Text(l10n.t('ux_find_flight')),
           ),
         ),
         if ((_loading || _errorKey != null) && widget.onManualFallback != null)

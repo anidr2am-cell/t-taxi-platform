@@ -36,9 +36,17 @@ if(out)fs.mkdirSync(out,{recursive:true});
     await page.click('#cookie-deny');
   }
   await page.selectOption('#airport-from','BKK');
+  const sample=page.locator('#fare-preview');
+  assert.ok(await sample.isVisible());
+  await page.selectOption('#airport-from','DMK');
+  assert.equal(await page.locator('#sample-price').textContent(),data.rows.find(r=>r.origin==='DMK'&&r.destination==='PATTAYA').prices.SEDAN.toLocaleString('en-US'));
+  await page.selectOption('#airport-from','BKK');
   await page.fill('#quick-to','Hilton');
+  assert.ok(await sample.isHidden());
   await page.click('#results-to button');
   await page.waitForSelector('#results-to button',{state:'hidden'});
+  assert.ok(await sample.isVisible());
+  assert.equal(await page.locator('#sample-price').textContent(),data.rows.find(r=>r.origin==='BKK'&&r.destination==='PATTAYA').prices.SEDAN.toLocaleString('en-US'));
   await page.evaluate(()=>window.scrollTo({top:0,behavior:'instant'}));
   for(const width of [390,360,430,1440]){
     await page.setViewportSize({width,height:width===1440?900:844});
