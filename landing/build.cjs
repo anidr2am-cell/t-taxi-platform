@@ -15,6 +15,9 @@ const assets={MAP:asset('transfer-map.svg'),HOME_CSS:asset('home.css'),DESIGN_CS
 const rows=snapshot.rows.filter(r=>!r.serviceTypeCode||r.serviceTypeCode==='AIRPORT_PICKUP').map(r=>({...r,airport:r.airport||r.origin}));
 const price=rows.find(r=>r.airport==='BKK'&&r.destination==='PATTAYA')?.prices.SEDAN;
 if(typeof price!=='number'||price<=0)throw Error('BKK → Pattaya sedan fare required');
+// Significant homepage edits (Bangkok), independent of the fare snapshot and rebuild time.
+const pageModified={ko:'2026-12-21',en:'2026-12-17',ja:'2026-12-17',zh:'2026-12-17',th:'2026-12-17','zh-TW':'2026-12-17'};
+for(const lang of Object.keys(locales))if(!pageModified[lang])throw Error('Missing homepage modification date: '+lang);
 const date=new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Bangkok'}).format(new Date(snapshot.capturedAt));
 const contactOrder=['WHATSAPP','LINE','KAKAO','WECHAT','TELEGRAM'];
 for(const [lang,t]of Object.entries(locales)){
@@ -36,7 +39,7 @@ for(const [lang,t]of Object.entries(locales)){
  if(/\{\{\w+\}\}/.test(html))throw Error('Unresolved template token');
  const dir=lang==='ko'?dist:path.join(dist,lang);fs.mkdirSync(dir,{recursive:true});fs.writeFileSync(path.join(dir,'index.html'),html);
 }
-fs.writeFileSync(path.join(dist,'sitemap-landing.xml'),`<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">${Object.keys(locales).map(lang=>`<url><loc>${origin+route(lang)}</loc><lastmod>${date}</lastmod>${Object.keys(locales).map(code=>`<xhtml:link rel="alternate" hreflang="${code}" href="${origin+route(code)}"/>`).join('')}<xhtml:link rel="alternate" hreflang="x-default" href="${origin}/"/></url>`).join('')}</urlset>`);
+fs.writeFileSync(path.join(dist,'sitemap-landing.xml'),`<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">${Object.keys(locales).map(lang=>`<url><loc>${origin+route(lang)}</loc><lastmod>${pageModified[lang]}</lastmod>${Object.keys(locales).map(code=>`<xhtml:link rel="alternate" hreflang="${code}" href="${origin+route(code)}"/>`).join('')}<xhtml:link rel="alternate" hreflang="x-default" href="${origin}/"/></url>`).join('')}</urlset>`);
 // Keep the independently generated blog sitemap discoverable after every blog build.
 fs.writeFileSync(path.join(dist,'sitemap.xml'),`<?xml version="1.0" encoding="UTF-8"?><sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><sitemap><loc>${origin}/sitemap-landing.xml</loc></sitemap><sitemap><loc>${origin}/sitemap-blog.xml</loc></sitemap></sitemapindex>`);
 fs.writeFileSync(path.join(dist,'robots.txt'),`User-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /driver\nDisallow: /api\nDisallow: /auth/\nDisallow: /account\nDisallow: /my-bookings\nDisallow: /booking/lookup\nDisallow: /booking/contact-connect\nSitemap: ${origin}/sitemap.xml\nSitemap: ${origin}/sitemap-blog.xml\n`);
