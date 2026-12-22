@@ -739,7 +739,13 @@ class _GuestBookingLookupPageState extends State<GuestBookingLookupPage> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const GuestBookingLookupInquiryBanner(),
+        GuestBookingLookupInquiryBanner(
+          key: ObjectKey(result),
+          number: result.bookingNumber,
+          status: result.status,
+          guestToken: result.guestAccessToken,
+          reassigning: result.reassignmentInProgress,
+        ),
         const SizedBox(height: AppTokens.spaceMd),
         BookingVoucher(
           result: result,
