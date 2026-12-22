@@ -89,3 +89,37 @@ body{background:white;color:var(--ink)}
   .transfer .hero-intro{width:66%}
   .hero:lang(ko) h1{font-size:6vw}
 }
+
+/* Selected route and reference fare */
+.hero .eyebrow{display:none}
+.hero .route-field :is(input,select):focus-visible{outline:none}
+.hero .route-field:focus-within{outline:2px solid var(--primary);outline-offset:2px}
+.hero .route-field[data-phase=selected]>.symbol{color:#00786a}
+.hero .route-field[data-phase=selected]:has(select[hidden])::after{content:"✓";position:absolute;right:15px;top:20px;color:#00786a;font-weight:bold}
+.hero .route-field[data-phase=selected] input{padding-right:26px}
+.hero .route-field[data-phase=selected]:has(select[hidden]):focus-within::after{display:none}
+#fare-preview:not([hidden])~.next-help{display:none}
+#fare-preview{font-size:14px;line-height:1.45;word-break:normal}
+#fare-preview b{display:block;color:#007366;margin:3px 0}
+.sample{display:flex;align-items:center;justify-content:space-between;gap:8px;font-weight:600}
+.sample>div:last-child{text-align:center;width:39%}
+.sample img{width:100%;height:auto;display:block;mix-blend-mode:multiply}
+#fare-preview small{display:block;color:#475e77;font-weight:500;font-size:14px}
+.sample strong{font:800 34px/1.2 Arial;letter-spacing:-1px}
+.transfer .hero{padding-top:26px}
+.hero h1{margin:0}
+@media(max-width:900px){
+ .transfer .map-art{display:none}
+ .transfer .hero-intro{width:100%;min-height:0;margin-bottom:14px}
+ .transfer .hero{padding-top:16px}
+ .hero:lang(ko) h1{font-size:26px}
+ .hero .service-grid .service{min-height:44px;padding:4px 0;border-radius:0}
+ .hero .service-grid .service[aria-current=true]{background:none;box-shadow:0 3px currentColor}
+ .hero .service-grid .service span{display:none}
+ .hero .service-grid{border-bottom:1px solid #dae4ef}
+ .hero .route-field{padding-block:5px}
+ .sample img{max-height:55px;object-fit:contain}
+ .sample strong{font-size:30px}
+ body .cookie-banner{padding:9px 14px calc(9px + env(safe-area-inset-bottom));gap:6px}
+ body .cookie-banner p{font-size:13px;line-height:1.35;margin:0}
+}

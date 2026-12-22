@@ -254,15 +254,17 @@ class _BookingCompletePageState extends State<BookingCompletePage> {
           enableCustomerTools: widget.enableCustomerTools,
         );
 
+    final waiting = const {'PENDING', 'OPEN', 'REQUESTED'}.contains(_status);
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.t('booking_complete'))),
+      backgroundColor: const Color(0xfff3f8ff),
+      appBar: AppBar(title: Text(l10n.t(waiting ? 'ux_received' : 'booking_complete'))),
       body: AppUi.centeredContent(
         child: SingleChildScrollView(
           padding: AppUi.pagePadding(context),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              _SuccessHero(l10n: l10n),
+              _SuccessHero(l10n: l10n, waiting: waiting),
               if (result.contactStatus == 'CONFIRM_REQUESTED') ...[
                 const SizedBox(height: AppTokens.spaceMd),
                 AppUi.surfaceCard(
@@ -298,6 +300,11 @@ class _BookingCompletePageState extends State<BookingCompletePage> {
                 ),
                 l10n: l10n,
                 onCopy: _copyBookingNumber,
+                handoff: result.contactStatus == 'CONFIRM_REQUESTED' && const {'KAKAO','LINE'}.contains(result.contactChannel) ? const SizedBox.shrink() : BookingMessengerHandoffSection(
+                  bookingNumber: result.bookingNumber,
+                  numberShown: true,
+                  contactChannel: result.contactChannel,
+                ),
                 statusTone: AppUi.toneForBookingStatus(_status),
               ),
               const SizedBox(height: AppTokens.spaceMd),
@@ -306,10 +313,6 @@ class _BookingCompletePageState extends State<BookingCompletePage> {
                 paymentCurrency:
                     result.paymentCurrency ?? widget.review?.paymentCurrency,
                 instructions: result.paymentInstructions,
-              ),
-              BookingMessengerHandoffSection(
-                bookingNumber: result.bookingNumber,
-                contactChannel: result.contactChannel,
               ),
               const SizedBox(height: AppTokens.spaceMd),
               AppUi.primaryButton(
@@ -374,7 +377,7 @@ class _BookingCompletePageState extends State<BookingCompletePage> {
               if (widget.enableCustomerTools) ...[
                 if (_isCompleted) ...[
                   AppUi.surfaceCard(
-                    backgroundColor: AppTokens.successLight,
+                    backgroundColor: const Color(0xffe7f4ff),
                     child: Row(
                       children: [
                         const Icon(
@@ -458,7 +461,8 @@ class _BookingCompletePageState extends State<BookingCompletePage> {
 }
 
 class _SuccessHero extends StatelessWidget {
-  const _SuccessHero({required this.l10n});
+  const _SuccessHero({required this.l10n, required this.waiting});
+  final bool waiting;
 
   final AppLocalizations l10n;
 
@@ -483,7 +487,7 @@ class _SuccessHero extends StatelessWidget {
           ),
           const SizedBox(height: AppTokens.spaceMd),
           Text(
-            l10n.t('booking_complete'),
+            l10n.t(waiting ? 'ux_wait_confirmation' : 'booking_complete'),
             style: Theme.of(context).textTheme.titleLarge?.copyWith(
               color: AppTokens.success,
               fontWeight: FontWeight.w700,
@@ -516,6 +520,7 @@ class _BookingNumberCard extends StatelessWidget {
     required this.nextAction,
     required this.l10n,
     required this.onCopy,
+    required this.handoff,
     required this.statusTone,
   });
 
@@ -530,13 +535,14 @@ class _BookingNumberCard extends StatelessWidget {
   final String paymentLabel;
   final String? nextAction;
   final AppLocalizations l10n;
+  final Widget handoff;
   final Future<void> Function() onCopy;
   final AppStatusTone statusTone;
 
   @override
   Widget build(BuildContext context) {
     return AppUi.surfaceCard(
-      backgroundColor: AppTokens.primaryLight,
+      backgroundColor: Colors.white,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -556,7 +562,7 @@ class _BookingNumberCard extends StatelessWidget {
                 child: SelectableText(
                   bookingNumber,
                   style: const TextStyle(
-                    fontSize: 26,
+                    fontSize: 22,
                     fontWeight: FontWeight.w800,
                     letterSpacing: 1.2,
                     color: AppTokens.primaryDark,
@@ -589,6 +595,8 @@ class _BookingNumberCard extends StatelessWidget {
             children: [AppUi.statusBadge(statusLabel, tone: statusTone)],
           ),
           const SizedBox(height: AppTokens.spaceMd),
+          handoff,
+          const SizedBox(height: 12),
           const Divider(height: 1),
           const SizedBox(height: AppTokens.spaceMd),
           AppUi.summaryRow(

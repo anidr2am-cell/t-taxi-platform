@@ -26,7 +26,35 @@
  let savedForm=null;try{const raw=JSON.parse(sessionStorage.getItem('tride_landing_form_v1'));if(raw?.expiresAt>Date.now())savedForm=raw;else sessionStorage.removeItem('tride_landing_form_v1');}catch{}
  const explicitService=new URL(location.href).searchParams.get('service');
  let service=explicitService||savedForm?.service||'AIRPORT_PICKUP';
- function phase(side,value){phases[side]=value;const busy=Object.values(phases).some(p=>p==='searching'||p==='selecting');form.setAttribute('aria-busy',String(busy));for(const button of document.querySelectorAll('.primary-action,#mobile-booking-bar button')){button.disabled=busy;button.textContent=busy?data.ux.loading:(service==='GOLF_TRANSFER'?data.ux.continue:data.ux.check);}}
+ // Illustrative only. Never write prices or inferred regions to the booking.
+ function refreshExample(){
+  const panel=document.getElementById('fare-preview');
+  if(!panel)return;
+  panel.hidden=true;
+  if(service!=='AIRPORT_PICKUP'||!panel.dataset.live)return;
+  const airport=document.getElementById('airport-from').value;
+  const input=document.getElementById('quick-to');
+  if(input.value.trim()&&!airport)return;
+  const rows=[...document.querySelectorAll('tbody tr[data-airport-row]')]
+    .filter(row=>row.dataset.airportRow===(airport||'BKK'));
+  const destination=endpoints.to;
+  const label=destination?[destination.name,destination.address].join(' ').toLowerCase():input.value.trim().toLowerCase();
+  const matches=rows.filter(row=>{
+   const code=row.dataset.destination;
+   if(!label)return code==='PATTAYA';
+   const names=[data.places[code],code.replaceAll('_',' '),...(code==='PATTAYA'?['芭達雅','芭提雅','芭堤雅','พัทยา']:[])];
+   return names.some(n=>n&&(destination?label.includes(n.toLowerCase()):label===n.toLowerCase()));
+  });
+  if(matches.length!==1)return;
+  const row=matches[0],price=row.querySelector('[data-price="SEDAN"]')?.textContent.trim();
+  if(!price)return;
+  document.getElementById('sample-route').textContent=(airport||'BKK')+' → '+row.querySelector('th').textContent;
+  document.getElementById('sample-price').textContent=price;
+  panel.hidden=false;
+ }
+ function phase(side,value){
+  document.getElementById('quick-'+side).closest('.route-field').dataset.phase=value;
+  refreshExample();phases[side]=value;const busy=Object.values(phases).some(p=>p==='searching'||p==='selecting');form.setAttribute('aria-busy',String(busy));for(const button of document.querySelectorAll('.primary-action,#mobile-booking-bar button')){button.disabled=busy;button.textContent=busy?data.ux.loading:(service==='GOLF_TRANSFER'?data.ux.continue:data.ux.check);}}
  function validEndpoint(value){return value&&typeof value.name==='string'&&value.name.trim()&&Number.isFinite(value.latitude)&&Math.abs(value.latitude)<=90&&Number.isFinite(value.longitude)&&Math.abs(value.longitude)<=180;}
  function saveQuickForm(){try{sessionStorage.setItem('tride_landing_form_v1',JSON.stringify({service,endpoints,inputs:{from:document.querySelector('#quick-from').value,to:document.querySelector('#quick-to').value},expiresAt:Date.now()+4*60*60*1000}));}catch{}}
  if(!['AIRPORT_PICKUP','AIRPORT_DROPOFF','CITY_TRANSFER','GOLF_TRANSFER'].includes(service))service='AIRPORT_PICKUP';
@@ -41,7 +69,7 @@
   const input=document.querySelector('#quick-'+side),results=document.querySelector('#results-'+side),retry=document.querySelector('#retry-'+side);retry.addEventListener('click',()=>input.dispatchEvent(new Event('input',{bubbles:true})));
   input.addEventListener('blur',saveQuickForm);
   input.addEventListener('keydown',e=>{if(e.key==='ArrowDown'){const first=results.querySelector('button');if(first){e.preventDefault();first.focus();}}if(e.key==='Escape'){results.replaceChildren();generations[side]++;clearTimeout(timers[side]);phase(side,'editing');status.textContent='';}});
-  input.addEventListener('input',()=>{input.removeAttribute('aria-invalid');document.querySelector('#error-'+side).hidden=true;retry.hidden=true;phase(side,'editing');endpoints[side]=null;saveQuickForm();const generation=++generations[side];clearTimeout(timers[side]);results.replaceChildren();const query=input.value.trim();if(query.length<2)return;timers[side]=setTimeout(async()=>{phase(side,'searching');status.textContent=data.ux.loading;try{const r=await fetch('/api/v1/places/autocomplete?'+new URLSearchParams({input:query,language:data.lang}),{signal:AbortSignal.timeout(8000)});const body=await r.json();if(!r.ok||body.success===false)throw Error();if(generation!==generations[side])return;phase(side,'editing');const rows=body.data?.predictions||body.predictions||[];if(!Array.isArray(rows))throw Error();status.textContent=rows.length?'':data.ux.empty;if(!rows.length){phase(side,'error');retry.hidden=false;}for(const row of rows.slice(0,5)){const id=row.placeId||row.place_id;if(!id)continue;const button=document.createElement('button');button.type='button';button.textContent=row.mainText||row.structured_formatting?.main_text||row.description;const detail=document.createElement('small');detail.textContent=row.secondaryText||row.structured_formatting?.secondary_text||'';button.append(detail);button.addEventListener('click',async()=>{const selection=++generations[side];phase(side,'selecting');document.querySelector('#error-'+side).hidden=true;input.value=row.mainText||row.structured_formatting?.main_text||row.description;status.textContent=data.ux.loading;try{const r=await fetch('/api/v1/places/details?'+new URLSearchParams({placeId:id,language:data.lang}),{signal:AbortSignal.timeout(8000)});const body=await r.json();if(!r.ok||body.success===false)throw Error();if(selection!==generations[side])return;const d=body.data?.place||body.data||body.place||body;const lat=Number(d.lat??d.latitude),lng=Number(d.lng??d.longitude);if(typeof d.name!=='string'||!d.name.trim()||!Number.isFinite(lat)||!Number.isFinite(lng)||Math.abs(lat)>90||Math.abs(lng)>180)throw Error();
+  input.addEventListener('input',()=>{input.removeAttribute('aria-invalid');document.querySelector('#error-'+side).hidden=true;retry.hidden=true;endpoints[side]=null;phase(side,'editing');saveQuickForm();const generation=++generations[side];clearTimeout(timers[side]);results.replaceChildren();const query=input.value.trim();if(query.length<2)return;timers[side]=setTimeout(async()=>{phase(side,'searching');status.textContent=data.ux.loading;try{const r=await fetch('/api/v1/places/autocomplete?'+new URLSearchParams({input:query,language:data.lang}),{signal:AbortSignal.timeout(8000)});const body=await r.json();if(!r.ok||body.success===false)throw Error();if(generation!==generations[side])return;phase(side,'editing');const rows=body.data?.predictions||body.predictions||[];if(!Array.isArray(rows))throw Error();status.textContent=rows.length?data.ux.select:data.ux.empty;if(!rows.length){phase(side,'error');retry.hidden=false;}for(const row of rows.slice(0,5)){const id=row.placeId||row.place_id;if(!id)continue;const button=document.createElement('button');button.type='button';button.textContent=row.mainText||row.structured_formatting?.main_text||row.description;const detail=document.createElement('small');detail.textContent=row.secondaryText||row.structured_formatting?.secondary_text||'';button.append(detail);button.addEventListener('click',async()=>{const selection=++generations[side];phase(side,'selecting');document.querySelector('#error-'+side).hidden=true;input.value=row.mainText||row.structured_formatting?.main_text||row.description;status.textContent=data.ux.loading;try{const r=await fetch('/api/v1/places/details?'+new URLSearchParams({placeId:id,language:data.lang}),{signal:AbortSignal.timeout(8000)});const body=await r.json();if(!r.ok||body.success===false)throw Error();if(selection!==generations[side])return;const d=body.data?.place||body.data||body.place||body;const lat=Number(d.lat??d.latitude),lng=Number(d.lng??d.longitude);if(typeof d.name!=='string'||!d.name.trim()||!Number.isFinite(lat)||!Number.isFinite(lng)||Math.abs(lat)>90||Math.abs(lng)>180)throw Error();
 // Keep the selected Traditional Chinese label when details return another language.
 const selectedName=row.mainText||row.structured_formatting?.main_text||'';
 const displayName=data.lang==='zh-TW'&&/\p{Script=Han}/u.test(selectedName)&&(!d.placeId||d.placeId===id)
@@ -72,7 +100,7 @@ endpoints[side]=place('place:'+id,displayName,d.formattedAddress||d.formatted_ad
    for(const row of rows){const tr=document.createElement('tr');tr.dataset.airportRow=row.origin;tr.dataset.destination=row.destination;tr.hidden=row.origin!==airport;
     const th=document.createElement('th');th.scope='row';th.textContent=data.places[row.destination]||row.label||row.destination;tr.append(th);
     for(const vehicle of ['SEDAN','SUV','VAN']){const td=document.createElement('td');td.dataset.price=vehicle;const button=document.createElement('button');button.type='button';button.className='route-fare';button.dataset.routeVehicle=vehicle;button.textContent=row.prices[vehicle].toLocaleString('en-US');button.setAttribute('aria-label',data.ux.design.route+' · '+row.origin+' → '+(data.places[row.destination]||row.label)+' · '+data.vehicles[['SEDAN','SUV','VAN'].indexOf(vehicle)]);td.append(button);tr.append(td);}tbody.append(tr);}
-   document.querySelector('tbody').replaceChildren(tbody);document.querySelector('.airport-tabs').replaceChildren(tabs);document.querySelector('#hero-price-amount').textContent=hero.prices.SEDAN.toLocaleString('en-US');
+   document.querySelector('tbody').replaceChildren(tbody);document.getElementById('fare-preview').dataset.live='true';refreshExample();document.querySelector('.airport-tabs').replaceChildren(tabs);document.querySelector('#hero-price-amount').textContent=hero.prices.SEDAN.toLocaleString('en-US');
    const byCode=new Map(body.data.channels.map(c=>[c.code,c]));
    const channels=data.contactOrder.map(code=>byCode.get(code)).filter(Boolean);
    const links=channels.flatMap(c=>{if(!data.channels[c.code])return[];const digits=(c.phoneNumber||'').replace(/\D/g,'');const raw=c.code==='WHATSAPP'?(digits?`https://wa.me/${digits}`:null):(c.addUrl||`/support?lang=${data.lang}`);if(!raw)return[];const url=allowedContact(raw);if(!url)return[];const a=document.createElement('a');a.dataset.channel=c.code;a.dataset.preferred=String(c.code===data.preferredChannel);a.href=url;a.rel='noopener noreferrer';a.target='_blank';a.textContent=data.channels[c.code]+data.contactSuffix+(c.code===data.preferredChannel?' · '+data.ux.design.preferred:'');return[a];});
@@ -82,7 +110,7 @@ endpoints[side]=place('place:'+id,displayName,d.formattedAddress||d.formatted_ad
  }
 
  // A representative route is a search starting point, never a substituted hotel address.
- document.querySelector('tbody').addEventListener('click',e=>{const button=e.target.closest('[data-route-vehicle]');if(!button)return;const row=button.closest('tr');selectService('AIRPORT_PICKUP');const airport=document.querySelector('#airport-from');airport.value=row.dataset.airportRow;airport.dispatchEvent(new Event('change'));const destination=document.querySelector('#quick-to');destination.value=data.places[row.dataset.destination]||row.dataset.destination;saveQuickForm();status.textContent=data.ux.design.region;document.querySelector('#booking-start').scrollIntoView({block:'start'});destination.focus({preventScroll:true});});
+ document.querySelector('tbody').addEventListener('click',e=>{const button=e.target.closest('[data-route-vehicle]');if(!button)return;const row=button.closest('tr');selectService('AIRPORT_PICKUP');const airport=document.querySelector('#airport-from');airport.value=row.dataset.airportRow;airport.dispatchEvent(new Event('change'));const destination=document.querySelector('#quick-to');destination.value=data.places[row.dataset.destination]||row.dataset.destination;refreshExample();saveQuickForm();status.textContent=data.ux.design.region;document.querySelector('#booking-start').scrollIntoView({block:'start'});destination.focus({preventScroll:true});});
  function revealSection(){
   const target=document.getElementById(location.hash.slice(1));
   const section=target?.closest('details.home-block');

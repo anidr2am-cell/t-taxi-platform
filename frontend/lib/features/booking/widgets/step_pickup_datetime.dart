@@ -733,21 +733,38 @@ class _StepPickupDateTimeState extends State<StepPickupDateTime> {
             return Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                AppUi.sectionHeader(
-                  context,
-                  title: l10n.t('ux_schedule_method'),
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 12),
+                  child: Text(
+                    l10n.t('ux_arrival_question'),
+                    style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
                 ),
-                for (final flight in [true, false])
+                for (final flight in [true, false]) ...[
                   RadioListTile<bool>(
                     key: Key(
                       flight
                           ? 'schedule_method_flight'
                           : 'schedule_method_manual',
                     ),
+                    tileColor: Colors.white,
+                    selected: _flightMethod == flight,
+                    selectedTileColor: const Color(0xffedf4ff),
+                    controlAffinity: ListTileControlAffinity.trailing,
+                    activeColor: const Color(0xff1055d4),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(14),
+                    ),
                     value: flight,
                     groupValue: _flightMethod,
                     title: Text(
                       l10n.t(flight ? 'ux_flight_mode' : 'ux_manual_mode'),
+                      style: const TextStyle(
+                        fontWeight: FontWeight.bold,
+                        fontSize: 17,
+                      ),
                     ),
                     onChanged: (value) {
                       widget.controller.setPickupTimeInputValid(true);
@@ -755,28 +772,33 @@ class _StepPickupDateTimeState extends State<StepPickupDateTime> {
                       widget.controller.updateScheduleInputUi(byFlight: value);
                     },
                   ),
-                Visibility(
-                  visible: _flightMethod,
-                  maintainState: true,
-                  child: StepFlightLookup(
-                    state: widget.state,
-                    controller: widget.controller,
-                    flightLookupApi: widget.flightLookupApi,
-                    onFlightConfirmed: widget.onFlightConfirmed,
-                    onManualFallback: () {
-                      widget.controller.setPickupTimeInputValid(true);
-                      setState(() => _flightMethod = false);
-                      widget.controller.updateScheduleInputUi(byFlight: false);
-                    },
-                  ),
-                ),
-                if (_flightMethod && widget.state.pickupDate != null)
-                  Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 8),
-                    child: Text(
-                      '${widget.state.pickupDate} · ${_timeDisplayValue(l10n, selected)} · ${l10n.t('ux_thailand_time')}',
+                  if (flight) ...[
+                    Visibility(
+                      visible: _flightMethod,
+                      maintainState: true,
+                      child: StepFlightLookup(
+                        state: widget.state,
+                        controller: widget.controller,
+                        flightLookupApi: widget.flightLookupApi,
+                        onFlightConfirmed: widget.onFlightConfirmed,
+                        onManualFallback: () {
+                          widget.controller.setPickupTimeInputValid(true);
+                          setState(() => _flightMethod = false);
+                          widget.controller.updateScheduleInputUi(
+                            byFlight: false,
+                          );
+                        },
+                      ),
                     ),
-                  ),
+                    if (_flightMethod && widget.state.pickupDate != null)
+                      Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 8),
+                        child: Text(
+                          '${widget.state.pickupDate} · ${_timeDisplayValue(l10n, selected)} · ${l10n.t('ux_thailand_time')}',
+                        ),
+                      ),
+                  ],
+                ],
                 if (!_flightMethod) ...[
                   Text(l10n.t('flight_first_manual_help')),
                   const SizedBox(height: AppTokens.spaceSm),
@@ -796,6 +818,14 @@ class _StepPickupDateTimeState extends State<StepPickupDateTime> {
                     children: [manualTimeField],
                   ),
                 ],
+                const SizedBox(height: 12),
+                AppUi.surfaceCard(
+                  backgroundColor: const Color(0xffe3efff),
+                  child: Text(
+                    l10n.t('ux_overnight'),
+                    style: const TextStyle(height: 1.5),
+                  ),
+                ),
               ],
             );
           },

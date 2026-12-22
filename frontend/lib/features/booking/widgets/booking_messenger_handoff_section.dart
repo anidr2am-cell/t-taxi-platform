@@ -43,8 +43,10 @@ class BookingMessengerHandoffSection extends StatefulWidget {
     this.contactChannel,
     this.clipboardWriter,
     this.channelLauncher,
+    this.numberShown = false,
   });
 
+  final bool numberShown;
   final String bookingNumber;
   final String? contactChannel;
   final BookingContactConnectionService? service;
@@ -215,6 +217,52 @@ class _BookingMessengerHandoffSectionState
         ? ordered
         : ordered.where((c) => c.code == widget.contactChannel).toList();
 
+    if (channels.length == 1 &&
+        const {'KAKAO', 'LINE'}.contains(widget.contactChannel)) {
+      final channel = channels.single;
+      final kakao = channel.code == 'KAKAO';
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          const SizedBox(height: 12),
+          FilledButton.icon(
+            key: Key(kakao ? 'booking_handoff_kakao' : 'booking_handoff_line'),
+            style: FilledButton.styleFrom(
+              textStyle: Theme.of(context).textTheme.titleMedium,
+              backgroundColor: kakao
+                  ? const Color(0xfffee500)
+                  : const Color(0xff007840),
+              foregroundColor: kakao ? const Color(0xff261800) : Colors.white,
+              minimumSize: const Size(0, 54),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(12),
+              ),
+            ),
+            onPressed: _opening ? null : () => _openChannel(channel),
+            icon: const Icon(Icons.chat_bubble_rounded),
+            label: Text(
+              l10n
+                  .t('ux_copy_open')
+                  .replaceAll('{channel}', channel.displayName),
+              textAlign: TextAlign.center,
+            ),
+          ),
+          const SizedBox(height: 8),
+          Text(
+            l10n.t('ux_send_number'),
+            textAlign: TextAlign.center,
+            style: const TextStyle(height: 1.5),
+          ),
+          if (_copyFailed || !widget.numberShown) ...[
+            if (_copyFailed) Text(l10n.t('ux_booking_copy_failed')),
+            SelectableText(
+              bookingMessengerHandoffMessage(widget.bookingNumber),
+              key: const Key('booking_handoff_number'),
+            ),
+          ],
+        ],
+      );
+    }
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [

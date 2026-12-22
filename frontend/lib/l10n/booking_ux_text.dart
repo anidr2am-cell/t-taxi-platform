@@ -1,5 +1,12 @@
 const Map<String, Map<String, String>> bookingUxText = {
   "zh-TW": {
+    "ux_find_flight": "查詢航班",
+    "ux_arrival_question": "您何時抵達泰國？",
+    "ux_overnight": "若27日晚間出發、28日凌晨抵達，查詢航班請選27日，手動輸入泰國抵達日期請選28日。",
+    "ux_received": "已收到預約申請",
+    "ux_wait_confirmation": "等待確認",
+    "ux_copy_open": "複製預約編號並開啟{channel}",
+    "ux_send_number": "請在聊天室貼上預約編號並送出。服務人員核對後會通知您預約是否成立。",
     "ux_cta_vehicle_price": "{vehicle} · {price} · 下一步",
     "ux_line_id_optional": "LINE ID（選填）",
     "ux_line_no_id_help": "不知道LINE ID也能預約。預約後請在官方LINE對話中傳送預約編號。電話號碼仍為必填。",
@@ -21,12 +28,24 @@ const Map<String, Map<String, String>> bookingUxText = {
     "ux_calculating": "正在計算車資…",
   },
   "en": {
+    "ux_find_flight": "Find flight",
+    "ux_arrival_question": "When will you arrive in Thailand?",
+    "ux_overnight":
+        "Leaving on the 27th and landing after midnight? Search flights for the 27th or enter the 28th for arrival in Thailand.",
+    "ux_received": "Request received",
+    "ux_wait_confirmation": "Awaiting confirmation",
+    "ux_copy_open": "Copy booking number and open {channel}",
+    "ux_send_number":
+        "Paste the number in the chat and send it. Our team will check and let you know whether your booking is confirmed.",
     "ux_cta_vehicle_price": "{vehicle} · {price} · Next",
     "ux_line_id_optional": "LINE ID (optional)",
-    "ux_line_no_id_help": "No LINE ID? Leave this blank. After booking, open our official LINE and send your booking number. Your phone number is still required.",
+    "ux_line_no_id_help":
+        "No LINE ID? Leave this blank. After booking, open our official LINE and send your booking number. Your phone number is still required.",
     "ux_booking_copy": "Copy booking number",
-    "ux_booking_copy_failed": "Could not copy. Select and copy the booking number below, then paste and send it in the official chat.",
-    "ux_booking_send_help": "Open the official chat, paste your booking number and send it. Opening chat does not send a message.",
+    "ux_booking_copy_failed":
+        "Could not copy. Select and copy the booking number below, then paste and send it in the official chat.",
+    "ux_booking_send_help":
+        "Open the official chat, paste your booking number and send it. Opening chat does not send a message.",
     "ux_schedule_method": "How would you enter arrival time?",
     "ux_flight_mode": "Find arrival date and time by flight",
     "ux_manual_mode": "Enter Thailand arrival date and time",
@@ -62,12 +81,23 @@ const Map<String, Map<String, String>> bookingUxText = {
     "ux_recommendation_reason": "Recommended for your passengers and luggage",
   },
   "ko": {
+    "ux_find_flight": "항공편 조회",
+    "ux_arrival_question": "태국에 언제 도착하시나요?",
+    "ux_overnight":
+        "27일 밤 출발해 28일 새벽에 도착한다면 항공편 조회는 27일, 태국 도착 직접 입력은 28일을 선택하세요.",
+    "ux_received": "예약 신청을 받았습니다",
+    "ux_wait_confirmation": "예약 확정 대기",
+    "ux_copy_open": "예약번호 복사 후 {channel} 열기",
+    "ux_send_number": "채팅창에 예약번호를 붙여넣고 보내 주세요. 담당자가 확인 후 확정 여부를 안내해 드려요.",
     "ux_cta_vehicle_price": "{vehicle} · {price} · 다음",
     "ux_line_id_optional": "LINE ID (선택)",
-    "ux_line_no_id_help": "LINE ID를 몰라도 예약할 수 있습니다. 예약 후 공식 LINE 채팅에 예약번호를 보내주세요. 전화번호는 필수입니다.",
+    "ux_line_no_id_help":
+        "LINE ID를 몰라도 예약할 수 있습니다. 예약 후 공식 LINE 채팅에 예약번호를 보내주세요. 전화번호는 필수입니다.",
     "ux_booking_copy": "예약번호 복사",
-    "ux_booking_copy_failed": "복사하지 못했습니다. 아래 예약번호를 직접 선택해 복사한 후 공식 채팅에 붙여넣고 전송해 주세요.",
-    "ux_booking_send_help": "공식 채팅을 열고 예약번호를 붙여넣어 전송해 주세요. 채팅을 여는 것만으로 메시지가 전송되지는 않습니다.",
+    "ux_booking_copy_failed":
+        "복사하지 못했습니다. 아래 예약번호를 직접 선택해 복사한 후 공식 채팅에 붙여넣고 전송해 주세요.",
+    "ux_booking_send_help":
+        "공식 채팅을 열고 예약번호를 붙여넣어 전송해 주세요. 채팅을 여는 것만으로 메시지가 전송되지는 않습니다.",
     "ux_schedule_method": "도착 일시 입력 방법",
     "ux_flight_mode": "항공편으로 도착 일시 찾기",
     "ux_manual_mode": "태국 도착 날짜·시간 직접 입력",
@@ -100,11 +130,20 @@ const Map<String, Map<String, String>> bookingUxText = {
     "ux_recommendation_reason": "입력한 인원과 짐에 맞는 추천 차량입니다",
   },
   "ja": {
+    "ux_find_flight": "便名で検索",
+    "ux_arrival_question": "タイへの到着はいつですか？",
+    "ux_overnight": "27日夜に出発し28日未明に到着する場合、便名検索では27日、タイ到着日の直接入力では28日を選びます。",
+    "ux_received": "お申し込みを受け付けました",
+    "ux_wait_confirmation": "予約確定待ち",
+    "ux_copy_open": "予約番号をコピーして{channel}を開く",
+    "ux_send_number": "チャットに予約番号を貼り付けて送信してください。担当者が確認後、予約の可否をお知らせします。",
     "ux_cta_vehicle_price": "{vehicle} · {price} · 次へ",
     "ux_line_id_optional": "LINE ID（任意）",
-    "ux_line_no_id_help": "LINE IDが不明でも予約できます。予約後、公式LINEのトークで予約番号を送信してください。電話番号は必須です。",
+    "ux_line_no_id_help":
+        "LINE IDが不明でも予約できます。予約後、公式LINEのトークで予約番号を送信してください。電話番号は必須です。",
     "ux_booking_copy": "予約番号をコピー",
-    "ux_booking_copy_failed": "コピーできませんでした。下の予約番号を選択してコピーし、公式トークに貼り付けて送信してください。",
+    "ux_booking_copy_failed":
+        "コピーできませんでした。下の予約番号を選択してコピーし、公式トークに貼り付けて送信してください。",
     "ux_booking_send_help": "公式トークを開き、予約番号を貼り付けて送信してください。開くだけでは送信されません。",
     "ux_schedule_method": "到着日時の入力方法",
     "ux_flight_mode": "便名から到着日時を調べる",
@@ -143,6 +182,13 @@ const Map<String, Map<String, String>> bookingUxText = {
     "ui_next": "次へ",
   },
   "zh": {
+    "ux_find_flight": "查询航班",
+    "ux_arrival_question": "您何时抵达泰国？",
+    "ux_overnight": "如果27日晚出发、28日凌晨抵达，查询航班请选择27日，手动输入泰国抵达日期请选择28日。",
+    "ux_received": "已收到预约申请",
+    "ux_wait_confirmation": "等待确认",
+    "ux_copy_open": "复制预约号并打开{channel}",
+    "ux_send_number": "请将预约号粘贴到聊天窗口并发送。工作人员核实后会告知您预约是否成功。",
     "ux_cta_vehicle_price": "{vehicle} · {price} · 下一步",
     "ux_line_id_optional": "LINE ID（选填）",
     "ux_line_no_id_help": "不知道LINE ID也能预订。预订后请在官方LINE聊天中发送预订编号。电话号码仍为必填。",
@@ -178,12 +224,24 @@ const Map<String, Map<String, String>> bookingUxText = {
     "ux_recommendation_reason": "根据您输入的人数和行李推荐",
   },
   "th": {
+    "ux_find_flight": "ค้นหาเที่ยวบิน",
+    "ux_arrival_question": "จะถึงไทยเมื่อไหร่?",
+    "ux_overnight":
+        "ถ้าออกคืนวันที่ 27 ถึงไทยเช้ามืดวันที่ 28 ให้ใช้วันที่ 27 เมื่อค้นหาเที่ยวบิน หรือวันที่ 28 เมื่อกรอกวันถึงไทยเอง",
+    "ux_received": "ได้รับคำขอจองแล้ว",
+    "ux_wait_confirmation": "รอการยืนยัน",
+    "ux_copy_open": "คัดลอกเลขการจองและเปิด {channel}",
+    "ux_send_number":
+        "วางเลขการจองในแชตแล้วกดส่ง เจ้าหน้าที่จะตรวจสอบและแจ้งผลการจอง",
     "ux_cta_vehicle_price": "{vehicle} · {price} · ถัดไป",
     "ux_line_id_optional": "LINE ID (ไม่บังคับ)",
-    "ux_line_no_id_help": "ไม่ทราบ LINE ID ก็จองได้ หลังจองกรุณาส่งหมายเลขการจองในแชท LINE ทางการ ยังคงต้องระบุหมายเลขโทรศัพท์",
+    "ux_line_no_id_help":
+        "ไม่ทราบ LINE ID ก็จองได้ หลังจองกรุณาส่งหมายเลขการจองในแชท LINE ทางการ ยังคงต้องระบุหมายเลขโทรศัพท์",
     "ux_booking_copy": "คัดลอกหมายเลขการจอง",
-    "ux_booking_copy_failed": "คัดลอกไม่สำเร็จ กรุณาเลือกและคัดลอกหมายเลขการจองด้านล่าง แล้ววางและส่งในแชททางการ",
-    "ux_booking_send_help": "เปิดแชททางการ วางและส่งหมายเลขการจอง การเปิดแชทไม่ได้ส่งข้อความอัตโนมัติ",
+    "ux_booking_copy_failed":
+        "คัดลอกไม่สำเร็จ กรุณาเลือกและคัดลอกหมายเลขการจองด้านล่าง แล้ววางและส่งในแชททางการ",
+    "ux_booking_send_help":
+        "เปิดแชททางการ วางและส่งหมายเลขการจอง การเปิดแชทไม่ได้ส่งข้อความอัตโนมัติ",
     "ux_schedule_method": "เลือกวิธีระบุวันเวลาที่มาถึง",
     "ux_flight_mode": "ค้นหาวันเวลาถึงจากเที่ยวบิน",
     "ux_manual_mode": "กรอกวันเวลาถึงไทยด้วยตนเอง",
@@ -219,12 +277,24 @@ const Map<String, Map<String, String>> bookingUxText = {
     "ux_recommendation_reason": "รถที่แนะนำตามจำนวนผู้โดยสารและสัมภาระ",
   },
   "ru": {
+    "ux_find_flight": "Найти рейс",
+    "ux_arrival_question": "Когда вы прибудете в Таиланд?",
+    "ux_overnight":
+        "Если вылет вечером 27-го, а прилёт после полуночи, для поиска рейса выберите 27-е, при вводе даты прилёта вручную — 28-е.",
+    "ux_received": "Заявка получена",
+    "ux_wait_confirmation": "Ожидается подтверждение",
+    "ux_copy_open": "Скопировать номер и открыть {channel}",
+    "ux_send_number":
+        "Вставьте номер в чат и отправьте его. Мы проверим заявку и сообщим, подтверждена ли бронь.",
     "ux_cta_vehicle_price": "{vehicle} · {price} · Далее",
     "ux_line_id_optional": "LINE ID (необязательно)",
-    "ux_line_no_id_help": "Можно забронировать без LINE ID. После бронирования отправьте номер бронирования в официальный чат LINE. Номер телефона обязателен.",
+    "ux_line_no_id_help":
+        "Можно забронировать без LINE ID. После бронирования отправьте номер бронирования в официальный чат LINE. Номер телефона обязателен.",
     "ux_booking_copy": "Скопировать номер бронирования",
-    "ux_booking_copy_failed": "Не удалось скопировать. Выделите и скопируйте номер ниже, затем вставьте и отправьте его в официальный чат.",
-    "ux_booking_send_help": "Откройте официальный чат, вставьте и отправьте номер бронирования. Открытие чата не отправляет сообщение.",
+    "ux_booking_copy_failed":
+        "Не удалось скопировать. Выделите и скопируйте номер ниже, затем вставьте и отправьте его в официальный чат.",
+    "ux_booking_send_help":
+        "Откройте официальный чат, вставьте и отправьте номер бронирования. Открытие чата не отправляет сообщение.",
     "ux_schedule_method": "Как указать время прибытия?",
     "ux_flight_mode": "Найти дату и время по рейсу",
     "ux_manual_mode": "Ввести дату и время прибытия в Таиланд",

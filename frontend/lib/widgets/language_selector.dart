@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import '../l10n/app_localizations.dart';
 import '../providers/booking_provider.dart';
-import '../theme/app_fonts.dart';
 import '../utils/customer_language_url.dart';
 import 'language_name_label.dart';
 import 'package:provider/provider.dart';
@@ -9,9 +8,11 @@ import 'package:provider/provider.dart';
 class LanguageSelector extends StatelessWidget {
   const LanguageSelector({
     super.key,
+    this.iconColor = Colors.white,
     this.supportedLanguages = AppLocalizations.customerSupportedLanguages,
   });
 
+  final Color iconColor;
   final List<String> supportedLanguages;
 
   @override
@@ -19,7 +20,7 @@ class LanguageSelector extends StatelessWidget {
     final locale = context.watch<LocaleState>();
 
     return PopupMenuButton<String>(
-      icon: const Icon(Icons.language, color: Colors.white),
+      icon: Icon(Icons.language, color: iconColor),
       onSelected: (code) {
         updateCustomerLanguageUrl(code);
         context.read<LocaleState>().setLanguage(code);
