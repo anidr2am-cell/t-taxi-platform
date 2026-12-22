@@ -43,6 +43,8 @@ class BookingCompletePage extends StatefulWidget {
   final String? selectedVehicle;
   final bool enableCustomerTools;
   final GuestBookingLookupService? lookupService;
+  final bool contactReload;
+  final bool hasFare;
   final AuthController? authController;
   final AuthTokenStorage? tokenStorage;
 
@@ -63,6 +65,8 @@ class BookingCompletePage extends StatefulWidget {
     this.selectedVehicle,
     this.enableCustomerTools = false,
     this.lookupService,
+    this.contactReload = false,
+    this.hasFare = true,
     this.authController,
     this.tokenStorage,
   });
@@ -254,17 +258,64 @@ class _BookingCompletePageState extends State<BookingCompletePage> {
           enableCustomerTools: widget.enableCustomerTools,
         );
 
-    final waiting = const {'PENDING', 'OPEN', 'REQUESTED'}.contains(_status);
+    final contacted = const {
+      'CONFIRM_REQUESTED',
+      'VERIFIED',
+    }.contains(result.contactStatus);
+    final reentry = contacted && widget.contactReload;
+    final waiting =
+        result.contactStatus != 'VERIFIED' &&
+        const {'PENDING', 'OPEN', 'REQUESTED'}.contains(_status);
     return Scaffold(
       backgroundColor: const Color(0xfff3f8ff),
-      appBar: AppBar(title: Text(l10n.t(waiting ? 'ux_received' : 'booking_complete'))),
+      appBar: reentry
+          ? AppBar(
+              backgroundColor: Colors.white,
+              foregroundColor: AppTokens.textPrimary,
+              title: Image.asset(
+                'assets/images/logo.png',
+                width: 88,
+                height: 32,
+                fit: BoxFit.contain,
+                semanticLabel: 'T-Rider',
+              ),
+            )
+          : AppBar(
+              title: Text(l10n.t(waiting ? 'ux_received' : 'booking_complete')),
+            ),
       body: AppUi.centeredContent(
         child: SingleChildScrollView(
           padding: AppUi.pagePadding(context),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              _SuccessHero(l10n: l10n, waiting: waiting),
+              if (reentry)
+                AppUi.surfaceCard(
+                  backgroundColor: const Color(0xffe7f4ff),
+                  child: Column(
+                    children: [
+                      if (result.contactChannel != null)
+                        Text(
+                          result.contactChannel == 'KAKAO'
+                              ? 'KakaoTalk'
+                              : result.contactChannel!,
+                        ),
+                      Text(
+                        waiting
+                            ? l10n.t('ux_wait_confirmation')
+                            : BookingStatusDisplay.label(l10n, _status),
+                        textAlign: TextAlign.center,
+                        style: Theme.of(context).textTheme.titleLarge,
+                      ),
+                      Text(
+                        l10n.t('booking_trust_message'),
+                        textAlign: TextAlign.center,
+                      ),
+                    ],
+                  ),
+                )
+              else
+                _SuccessHero(l10n: l10n, waiting: waiting),
               if (result.contactStatus == 'CONFIRM_REQUESTED') ...[
                 const SizedBox(height: AppTokens.spaceMd),
                 AppUi.surfaceCard(
@@ -300,11 +351,15 @@ class _BookingCompletePageState extends State<BookingCompletePage> {
                 ),
                 l10n: l10n,
                 onCopy: _copyBookingNumber,
-                handoff: result.contactStatus == 'CONFIRM_REQUESTED' && const {'KAKAO','LINE'}.contains(result.contactChannel) ? const SizedBox.shrink() : BookingMessengerHandoffSection(
-                  bookingNumber: result.bookingNumber,
-                  numberShown: true,
-                  contactChannel: result.contactChannel,
-                ),
+                contactReload: reentry,
+                hasFare: widget.hasFare,
+                handoff: contacted
+                    ? const SizedBox.shrink()
+                    : BookingMessengerHandoffSection(
+                        bookingNumber: result.bookingNumber,
+                        numberShown: true,
+                        contactChannel: result.contactChannel,
+                      ),
                 statusTone: AppUi.toneForBookingStatus(_status),
               ),
               const SizedBox(height: AppTokens.spaceMd),
@@ -321,7 +376,13 @@ class _BookingCompletePageState extends State<BookingCompletePage> {
                 onPressed: _openBookingLookup,
               ),
 
-        ReturnTripCard(service:widget.serviceTypeCode, status:_status, number:result.bookingNumber, guest:result.guestAccessToken ?? "", customer:_customerAccessToken),
+              ReturnTripCard(
+                service: widget.serviceTypeCode,
+                status: _status,
+                number: result.bookingNumber,
+                guest: result.guestAccessToken ?? "",
+                customer: _customerAccessToken,
+              ),
               if (AirportMeetingGuideCard.shouldShow(
                 serviceTypeCode: widget.serviceTypeCode,
                 originAirportCode: widget.originAirportCode,
@@ -521,6 +582,8 @@ class _BookingNumberCard extends StatelessWidget {
     required this.l10n,
     required this.onCopy,
     required this.handoff,
+    required this.contactReload,
+    required this.hasFare,
     required this.statusTone,
   });
 
@@ -536,6 +599,8 @@ class _BookingNumberCard extends StatelessWidget {
   final String? nextAction;
   final AppLocalizations l10n;
   final Widget handoff;
+  final bool contactReload;
+  final bool hasFare;
   final Future<void> Function() onCopy;
   final AppStatusTone statusTone;
 
@@ -589,43 +654,51 @@ class _BookingNumberCard extends StatelessWidget {
             ),
           ),
           const SizedBox(height: AppTokens.spaceMd),
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            children: [AppUi.statusBadge(statusLabel, tone: statusTone)],
-          ),
+          if (!contactReload)
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [AppUi.statusBadge(statusLabel, tone: statusTone)],
+            ),
           const SizedBox(height: AppTokens.spaceMd),
           handoff,
           const SizedBox(height: 12),
           const Divider(height: 1),
           const SizedBox(height: AppTokens.spaceMd),
-          AppUi.summaryRow(
-            label: l10n.t('pickup_datetime'),
-            value: pickupDateTime,
-          ),
-          AppUi.summaryRow(label: l10n.t('service_type'), value: serviceLabel),
-          bookingLocationOptionSummaryRow(
-            label: l10n.t('origin'),
-            location: origin,
-          ),
-          bookingLocationOptionSummaryRow(
-            label: l10n.t('destination'),
-            location: destination,
-          ),
+          if (!contactReload) ...[
+            AppUi.summaryRow(
+              label: l10n.t('pickup_datetime'),
+              value: pickupDateTime,
+            ),
+            AppUi.summaryRow(
+              label: l10n.t('service_type'),
+              value: serviceLabel,
+            ),
+            bookingLocationOptionSummaryRow(
+              label: l10n.t('origin'),
+              location: origin,
+            ),
+            bookingLocationOptionSummaryRow(
+              label: l10n.t('destination'),
+              location: destination,
+            ),
+          ],
           if (vehicle?.trim().isNotEmpty == true)
             AppUi.summaryRow(
               label: l10n.t('vehicle'),
               value: CustomerBookingFormat.vehicle(l10n, vehicle),
             ),
-          AppUi.summaryRow(
-            label: l10n.t('total'),
-            value: total,
-            emphasize: true,
-          ),
-          AppUi.summaryRow(
-            label: l10n.t('payment_method'),
-            value: paymentLabel,
-          ),
+          if (hasFare) ...[
+            AppUi.summaryRow(
+              label: l10n.t('total'),
+              value: total,
+              emphasize: true,
+            ),
+            AppUi.summaryRow(
+              label: l10n.t('payment_method'),
+              value: paymentLabel,
+            ),
+          ],
           if (nextAction != null && nextAction!.trim().isNotEmpty) ...[
             const SizedBox(height: AppTokens.spaceSm),
             Text(

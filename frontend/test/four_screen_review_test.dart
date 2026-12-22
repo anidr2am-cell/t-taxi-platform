@@ -1,4 +1,6 @@
 import 'dart:io';
+import 'package:frontend/features/booking/widgets/booking_review_form.dart';
+import 'package:frontend/features/booking/utils/booking_status_display.dart';
 import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
@@ -25,8 +27,16 @@ const output = String.fromEnvironment('REVIEW_DIR');
 const number = 'TX202612270000';
 
 class _Channels extends BookingContactConnectionService {
-  _Channels(this.code) : super(baseUrl: 'https://test.invalid');
+  _Channels(
+    this.code, {
+    this.status,
+    this.started = false,
+    this.contact = 'PENDING',
+  }) : super(baseUrl: 'https://test.invalid');
   final String code;
+  final String? status;
+  final bool started;
+  final String contact;
   @override
   Future<List<ContactChannel>> getPublicChannels() async => [
     ContactChannel(code: code, displayName: code == 'KAKAO' ? '카카오톡' : 'LINE'),
@@ -37,7 +47,9 @@ class _Channels extends BookingContactConnectionService {
     required String guestAccessToken,
   }) async => ContactConnectionState(
     bookingNumber: number,
-    contactStatus: 'PENDING',
+    contactStatus: contact,
+    bookingStatus: status,
+    connectionChannel: started ? code : null,
     contactChannel: code,
     contactChannelManaged: true,
   );
@@ -109,7 +121,8 @@ void main() {
                   GlobalWidgetsLocalizations.delegate,
                   GlobalCupertinoLocalizations.delegate,
                 ],
-                home: AuthScope(controller: auth, child: page),
+                builder: (context, child) => AuthScope(controller: auth, child: child!),
+                home: page,
               ),
             ),
           ),
@@ -183,6 +196,78 @@ void main() {
       expect(find.text(l.t('ux_wait_confirmation')), findsOneWidget);
       expect(find.text(number), findsOneWidget);
       expect(find.text(l.t('ux_send_number')), findsOneWidget);
+      await BookingReviewApi().persistGuestToken(number, 'fixture');
+      for (final type in ['KAKAO', 'LINE']) {
+        for (final state in ['CONFIRM_REQUESTED', 'VERIFIED']) {
+          await show(
+            BookingContactConnectRouteLoader(
+              uri: Uri.parse('/booking/contact-connect?bookingNumber=$number'),
+              service: _Channels(
+                type,
+                status: 'DRIVER_ASSIGNED',
+                contact: state,
+                started: true,
+              ),
+            ),
+            '$type-$state',
+          );
+          expect(find.text(l.t('ux_send_number')), findsNothing);
+          expect(find.text(l.t('ux_wait_confirmation')), findsNothing);
+          expect(find.byKey(const Key('booking_handoff_kakao')), findsNothing);
+          expect(find.byKey(const Key('booking_handoff_line')), findsNothing);
+          expect(
+            find.text(BookingStatusDisplay.label(l, 'DRIVER_ASSIGNED')),
+            findsWidgets,
+          );
+        }
+        for (final status in [
+          'OPEN',
+          'DRIVER_ASSIGNED',
+          'COMPLETED',
+          'CANCELLED',
+          'NO_SHOW',
+        ]) {
+          await show(
+            BookingContactConnectRouteLoader(
+              uri: Uri.parse("/booking/contact-connect?bookingNumber=$number"),
+              service: _Channels(type, status: status),
+            ),
+            '$type-$status',
+          );
+          expect(
+            find.text(
+              status == 'OPEN'
+                  ? l.t('ux_wait_confirmation')
+                  : BookingStatusDisplay.label(l, status),
+            ),
+            findsOneWidget,
+          );
+          expect(
+            find.text(l.t('ux_send_number')),
+            status == 'OPEN' ? findsOneWidget : findsNothing,
+          );
+          final cta = l
+              .t('ux_copy_open')
+              .replaceAll('{channel}', type == 'KAKAO' ? '카카오톡' : 'LINE');
+          expect(
+            find.text(cta),
+            const {'OPEN', 'DRIVER_ASSIGNED'}.contains(status)
+                ? findsOneWidget
+                : findsNothing,
+          );
+        }
+        await show(
+          BookingContactConnectPage(
+            bookingNumber: number,
+            service: _Channels(type, status: 'OPEN', started: true),
+          ),
+          '$type-started',
+        );
+        expect(
+          find.byKey(const Key('contact_connect_cta_bar')),
+          findsOneWidget,
+        );
+      }
     });
   }
 }
