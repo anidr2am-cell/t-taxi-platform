@@ -17,6 +17,7 @@ import '../utils/contact_channel_url.dart';
 import '../widgets/airport_meeting_guide_card.dart';
 import '../widgets/booking_review_form.dart';
 import '../utils/customer_booking_format.dart';
+import '../utils/booking_status_display.dart';
 import 'booking_complete_page.dart';
 import 'urgent_booking_flow_page.dart';
 
@@ -61,6 +62,11 @@ class _BookingContactConnectPageState extends State<BookingContactConnectPage>
   bool _navigatingToCompletion = false;
 
   BookingCreateResult? get _result => widget.args?.result;
+
+  String? get _preferred =>
+      _connection?.contactChannel ??
+      _connection?.connectionChannel ??
+      widget.args?.preferredChannel;
 
   bool get _isVerified => _connection?.isVerified ?? false;
 
@@ -251,6 +257,8 @@ class _BookingContactConnectPageState extends State<BookingContactConnectPage>
       }
     }
 
+    // Reopening an existing chat must not start another connection.
+    if (!mounted || (_hasStartedConnection && channel.code != 'WECHAT')) return;
     setState(() => _actionBusy = true);
     try {
       final connection = await _service.startConnection(
@@ -428,6 +436,8 @@ class _BookingContactConnectPageState extends State<BookingContactConnectPage>
               builder: (_) => BookingCompletePage(
                 result: result,
                 serviceLabel: '',
+                contactReload: true,
+                hasFare: resolvedConnection?.totalAmount != null,
                 origin: null,
                 destination: null,
                 enableCustomerTools: true,
@@ -491,7 +501,7 @@ class _BookingContactConnectPageState extends State<BookingContactConnectPage>
           if (!orderedChannels.any(
             (c) =>
                 const {'KAKAO', 'LINE'}.contains(c.code) &&
-                c.code == widget.args?.preferredChannel,
+                c.code == _preferred,
           ))
             Text(
               l10n.t('contact_connect_choose_channel'),
@@ -503,17 +513,23 @@ class _BookingContactConnectPageState extends State<BookingContactConnectPage>
               channel: channel,
               preferred:
                   const {'KAKAO', 'LINE'}.contains(channel.code) &&
-                  channel.code == widget.args?.preferredChannel,
+                  channel.code == _preferred,
               busy: _actionBusy,
               onTap: () => _handleChannelTap(channel),
             ),
             const SizedBox(height: 8),
             if (const {'KAKAO', 'LINE'}.contains(channel.code) &&
-                channel.code == widget.args?.preferredChannel)
+                channel.code == _preferred)
               Padding(
                 padding: const EdgeInsets.only(bottom: 12),
                 child: Text(
-                  l10n.t('ux_send_number'),
+                  l10n.t(
+                    const {'OPEN', 'REQUESTED', 'PENDING'}.contains(
+                          _connection?.bookingStatus ?? _result?.status,
+                        )
+                        ? 'ux_send_number'
+                        : 'ux_booking_send_help',
+                  ),
                   textAlign: TextAlign.center,
                 ),
               ),
@@ -535,6 +551,25 @@ class _BookingContactConnectPageState extends State<BookingContactConnectPage>
         },
       );
     }
+    if (widget.args == null &&
+        selectedChannel != null &&
+        const {'KAKAO', 'LINE'}.contains(selectedChannel.code)) {
+      return Column(
+        children: [
+          _ChannelButton(
+            channel: selectedChannel,
+            preferred: true,
+            busy: _actionBusy,
+            onTap: () => _handleChannelTap(selectedChannel),
+          ),
+          const SizedBox(height: 12),
+          Text(
+            l10n.t('contact_connect_after_launch'),
+            textAlign: TextAlign.center,
+          ),
+        ],
+      );
+    }
     return KeyedSubtree(
       key: const ValueKey('connected'),
       child: AppUi.surfaceCard(
@@ -552,7 +587,16 @@ class _BookingContactConnectPageState extends State<BookingContactConnectPage>
     final l10n = context.l10n;
     final locale = context.watch<LocaleState>().languageCode;
     final keyboardVisible = MediaQuery.viewInsetsOf(context).bottom > 0;
+    final status = _connection?.bookingStatus ?? _result?.status;
+    final waiting = const {'PENDING', 'OPEN', 'REQUESTED'}.contains(status);
+    final finished = const {
+      'SETTLEMENT_PENDING',
+      'COMPLETED',
+      'CANCELLED',
+      'NO_SHOW',
+    }.contains(status);
     final showCtaBar =
+        !finished &&
         !_loading &&
         !_isConfirmRequested &&
         _hasStartedConnection &&
@@ -564,7 +608,7 @@ class _BookingContactConnectPageState extends State<BookingContactConnectPage>
               c.code == _connection?.contactChannel,
         )
         .toList();
-    final preferred = widget.args?.preferredChannel;
+    final preferred = _preferred;
     if (preferred != null) {
       orderedChannels.sort((a, b) {
         if (a.code == preferred) return -1;
@@ -579,13 +623,18 @@ class _BookingContactConnectPageState extends State<BookingContactConnectPage>
 
     final args = widget.args;
     final showIntro =
-        args != null &&
-        !_hasStartedConnection &&
-        !_isConfirmRequested &&
-        _errorMessage == null &&
-        const {'PENDING', 'OPEN', 'REQUESTED'}.contains(args.result.status) &&
-        const {'KAKAO', 'LINE'}.contains(preferred) &&
-        orderedChannels.any((c) => c.code == preferred);
+        _connection != null &&
+        !_loading &&
+        (finished ||
+            waiting ||
+            const {
+              'CONFIRMED',
+              'DRIVER_ASSIGNED',
+              'ON_ROUTE',
+              'DRIVER_ARRIVED',
+              'PICKED_UP',
+            }.contains(status)) &&
+        (finished || orderedChannels.any((c) => c.code == preferred));
     return Scaffold(
       backgroundColor: const Color(0xfff3f8ff),
       resizeToAvoidBottomInset: true,
@@ -618,18 +667,18 @@ class _BookingContactConnectPageState extends State<BookingContactConnectPage>
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       if (showIntro) ...[
-                        const CircleAvatar(
+                        CircleAvatar(
                           radius: 29,
                           backgroundColor: Color(0xffcbf5ef),
                           child: Icon(
-                            Icons.check_rounded,
+                            finished ? Icons.info_outline : Icons.check_rounded,
                             color: Color(0xff008577),
                             size: 34,
                           ),
                         ),
                         const SizedBox(height: 10),
                         Text(
-                          l10n.t('ux_wait_confirmation'),
+                          waiting ? l10n.t('ux_wait_confirmation') : 'TRider',
                           textAlign: TextAlign.center,
                           style: const TextStyle(
                             color: Color(0xff1055d4),
@@ -637,7 +686,9 @@ class _BookingContactConnectPageState extends State<BookingContactConnectPage>
                           ),
                         ),
                         Text(
-                          l10n.t('ux_received'),
+                          waiting
+                              ? l10n.t('ux_received')
+                              : BookingStatusDisplay.label(l10n, status!),
                           textAlign: TextAlign.center,
                           style: const TextStyle(
                             fontSize: 23,
@@ -676,7 +727,7 @@ class _BookingContactConnectPageState extends State<BookingContactConnectPage>
                                 ),
                               ],
                             ),
-                            if (showIntro) ...[
+                            if (showIntro && args != null) ...[
                               const Divider(),
                               if (args.origin != null &&
                                   args.destination != null)
@@ -722,19 +773,31 @@ class _BookingContactConnectPageState extends State<BookingContactConnectPage>
                         ),
                         const SizedBox(height: AppTokens.spaceMd),
                       ],
-                      AnimatedSwitcher(
-                        duration: const Duration(milliseconds: 220),
-                        switchInCurve: Curves.easeOut,
-                        switchOutCurve: Curves.easeIn,
-                        child: KeyedSubtree(
-                          key: ValueKey(_stepContentKey),
-                          child: _buildStepStatusSection(
-                            l10n: l10n,
-                            orderedChannels: orderedChannels,
-                            selectedChannel: selectedChannel,
+                      if (finished)
+                        Center(
+                          child: Text(
+                            orderedChannels
+                                    .where((c) => c.code == preferred)
+                                    .firstOrNull
+                                    ?.displayName ??
+                                '',
+                            style: Theme.of(context).textTheme.titleMedium,
+                          ),
+                        )
+                      else
+                        AnimatedSwitcher(
+                          duration: const Duration(milliseconds: 220),
+                          switchInCurve: Curves.easeOut,
+                          switchOutCurve: Curves.easeIn,
+                          child: KeyedSubtree(
+                            key: ValueKey(_stepContentKey),
+                            child: _buildStepStatusSection(
+                              l10n: l10n,
+                              orderedChannels: orderedChannels,
+                              selectedChannel: selectedChannel,
+                            ),
                           ),
                         ),
-                      ),
                       if (showIntro) ...[
                         const SizedBox(height: 20),
                         AppUi.surfaceCard(
@@ -788,8 +851,11 @@ class _BookingContactConnectPageState extends State<BookingContactConnectPage>
                   padding: const EdgeInsets.all(AppTokens.spaceMd),
                   child: SizedBox(
                     width: double.infinity,
-                    height: 48,
                     child: FilledButton(
+                      style: FilledButton.styleFrom(
+                        minimumSize: const Size(0, 52),
+                        textStyle: Theme.of(context).textTheme.titleMedium,
+                      ),
                       onPressed: _actionBusy ? null : _confirmSent,
                       child: _actionBusy
                           ? const SizedBox(
