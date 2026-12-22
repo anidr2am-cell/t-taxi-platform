@@ -1,5 +1,6 @@
 const Map<String, Map<String, String>> bookingUxText = {
   "zh-TW": {
+    "ux_contact_verified": "已確認通訊軟體連繫。",
     "ux_find_flight": "查詢航班",
     "ux_arrival_question": "您何時抵達泰國？",
     "ux_overnight": "若27日晚間出發、28日凌晨抵達，查詢航班請選27日，手動輸入泰國抵達日期請選28日。",
@@ -28,6 +29,7 @@ const Map<String, Map<String, String>> bookingUxText = {
     "ux_calculating": "正在計算車資…",
   },
   "en": {
+    "ux_contact_verified": "Messenger connection confirmed.",
     "ux_find_flight": "Find flight",
     "ux_arrival_question": "When will you arrive in Thailand?",
     "ux_overnight":
@@ -81,6 +83,7 @@ const Map<String, Map<String, String>> bookingUxText = {
     "ux_recommendation_reason": "Recommended for your passengers and luggage",
   },
   "ko": {
+    "ux_contact_verified": "메신저 연결이 확인되었습니다.",
     "ux_find_flight": "항공편 조회",
     "ux_arrival_question": "태국에 언제 도착하시나요?",
     "ux_overnight":
@@ -130,6 +133,7 @@ const Map<String, Map<String, String>> bookingUxText = {
     "ux_recommendation_reason": "입력한 인원과 짐에 맞는 추천 차량입니다",
   },
   "ja": {
+    "ux_contact_verified": "メッセージの確認が完了しました。",
     "ux_find_flight": "便名で検索",
     "ux_arrival_question": "タイへの到着はいつですか？",
     "ux_overnight": "27日夜に出発し28日未明に到着する場合、便名検索では27日、タイ到着日の直接入力では28日を選びます。",
@@ -182,6 +186,7 @@ const Map<String, Map<String, String>> bookingUxText = {
     "ui_next": "次へ",
   },
   "zh": {
+    "ux_contact_verified": "已确认消息联系。",
     "ux_find_flight": "查询航班",
     "ux_arrival_question": "您何时抵达泰国？",
     "ux_overnight": "如果27日晚出发、28日凌晨抵达，查询航班请选择27日，手动输入泰国抵达日期请选择28日。",
@@ -224,6 +229,7 @@ const Map<String, Map<String, String>> bookingUxText = {
     "ux_recommendation_reason": "根据您输入的人数和行李推荐",
   },
   "th": {
+    "ux_contact_verified": "ยืนยันการติดต่อทางแชตแล้ว",
     "ux_find_flight": "ค้นหาเที่ยวบิน",
     "ux_arrival_question": "จะถึงไทยเมื่อไหร่?",
     "ux_overnight":
@@ -277,6 +283,7 @@ const Map<String, Map<String, String>> bookingUxText = {
     "ux_recommendation_reason": "รถที่แนะนำตามจำนวนผู้โดยสารและสัมภาระ",
   },
   "ru": {
+    "ux_contact_verified": "Связь через мессенджер подтверждена.",
     "ux_find_flight": "Найти рейс",
     "ux_arrival_question": "Когда вы прибудете в Таиланд?",
     "ux_overnight":

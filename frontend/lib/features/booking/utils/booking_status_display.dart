@@ -54,6 +54,9 @@ class BookingStatusDisplay {
         (status == 'OPEN' || status == 'PENDING' || status == 'CONFIRMED')) {
       return l10n.t('status_reassignment_in_progress');
     }
+    if (audience == BookingStatusAudience.customer && status == 'OPEN') {
+      return l10n.t('ux_wait_confirmation');
+    }
     return l10n.t(statusLabelKey(status, audience: audience));
   }
 
@@ -67,10 +70,11 @@ class BookingStatusDisplay {
     }
     switch (status) {
       case 'PENDING':
-        return 'guest_status_guidance_pending';
       case 'OPEN':
       case 'CONFIRMED':
-        return 'guest_status_guidance_confirmed';
+        return status == 'CONFIRMED'
+            ? 'guest_status_guidance_confirmed'
+            : 'guest_status_guidance_pending';
       case 'DRIVER_ASSIGNED':
         return 'guest_status_guidance_driver_assigned';
       case 'ON_ROUTE':
