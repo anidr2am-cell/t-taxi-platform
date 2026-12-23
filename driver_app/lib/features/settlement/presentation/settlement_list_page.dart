@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../ride_ui.dart';
 import '../../../core/time/bangkok_datetime.dart';
 
 import '../../../l10n/app_localizations.dart';
@@ -95,7 +96,7 @@ class _SettlementListPageState extends State<SettlementListPage> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.settlementTitle)),
+      appBar: AppBar(title: RiderTitle(l10n.settlementTitle)),
       body: switch ((_loading, _items, _error)) {
         (true, _, _) => const Center(
           key: Key('settlementListLoading'),
@@ -133,11 +134,22 @@ class _SettlementListPageState extends State<SettlementListPage> {
           child: ListView.builder(
             key: const Key('settlementListSuccess'),
             physics: const AlwaysScrollableScrollPhysics(),
-            itemCount: items.length,
-            itemBuilder: (_, index) => _SettlementCard(
-              item: items[index],
-              onTap: () => _open(items[index]),
-            ),
+            itemCount: items.length + 1,
+            itemBuilder: (_, index) => index == 0
+                ? Earnings([
+                    for (final e in items)
+                      (
+                        at: e.completedAt,
+                        income: e.driverExpectedIncomeAmount,
+                        currency: e.currency,
+                        fare: e.customerTotalAmount,
+                        fee: e.commissionAmount,
+                      ),
+                  ])
+                : _SettlementCard(
+                    item: items[index - 1],
+                    onTap: () => _open(items[index - 1]),
+                  ),
           ),
         ),
         _ => const SizedBox.shrink(),
@@ -191,6 +203,20 @@ class _SettlementCard extends StatelessWidget {
                       item.bookingNumber,
                       style: Theme.of(context).textTheme.titleMedium,
                     ),
+                    if (item.canUploadReceipt &&
+                        item.commissionAmount != null) ...[
+                      pad,
+                      highlight(
+                        'ยอดที่ต้องโอน',
+                        baht(item.commissionAmount, item.currency),
+                        true,
+                      ),
+                      TextButton.icon(
+                        onPressed: onTap,
+                        icon: const Icon(Icons.upload_file),
+                        label: const Text('ส่งหลักฐานการโอน'),
+                      ),
+                    ],
                     const SizedBox(height: 10),
                     Row(
                       crossAxisAlignment: CrossAxisAlignment.start,

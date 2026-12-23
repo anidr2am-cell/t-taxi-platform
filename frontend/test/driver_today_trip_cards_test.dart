@@ -56,42 +56,36 @@ void main() {
     }
   });
 
-  testWidgets(
-    'current trip card shows pickup request time and route prefixes',
-    (tester) async {
-      await tester.pumpWidget(
-        MaterialApp(
-          home: Scaffold(
-            body: DriverTodayCurrentTripCard(
-              booking: _cardBooking(
-                pickupLocation: const DriverBookingLocation(
-                  name: 'Hilton Pattaya',
-                  nameTh: 'ฮิลตัน พัทยา',
-                ),
-                destinationLocation: const DriverBookingLocation(
-                  name: 'Suvarnabhumi Airport',
-                  nameTh: 'ท่าอากาศยานสุวรรณภูมิ',
-                ),
+  testWidgets('current trip card shows pickup request time and route markers', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: DriverTodayCurrentTripCard(
+            booking: _cardBooking(
+              pickupLocation: const DriverBookingLocation(
+                name: 'Hilton Pattaya',
+                nameTh: 'ฮิลตัน พัทยา',
               ),
-              onOpenPrimary: () {},
+              destinationLocation: const DriverBookingLocation(
+                name: 'Suvarnabhumi Airport',
+                nameTh: 'ท่าอากาศยานสุวรรณภูมิ',
+              ),
             ),
+            onOpenPrimary: () {},
           ),
         ),
-      );
+      ),
+    );
 
-      expect(
-        find.textContaining(
-          'เวลารับที่ลูกค้าขอ / 고객 픽업 요청 시간 29/07/2026 22:23 (เวลาไทย / 태국 시간)',
-        ),
-        findsOneWidget,
-      );
-      expect(find.textContaining('จุดรับ / 출발지 -'), findsOneWidget);
-      expect(find.textContaining('ฮิลตัน พัทยา'), findsOneWidget);
-      expect(find.textContaining('จุดส่ง / 도착지 -'), findsOneWidget);
-      expect(find.textContaining('ท่าอากาศยานสุวรรณภูมิ'), findsOneWidget);
-      expect(find.textContaining('지금 할 일'), findsNothing);
-      expect(find.textContaining('고객에게 전화'), findsNothing);
-      expect(find.text('길찾기 / นำทาง'), findsOneWidget);
-    },
-  );
+    expect(find.textContaining('2026-07-29  22:23'), findsOneWidget);
+    expect(find.byIcon(Icons.trip_origin), findsOneWidget);
+    expect(find.textContaining('ฮิลตัน พัทยา'), findsOneWidget);
+    expect(find.byIcon(Icons.location_on), findsOneWidget);
+    expect(find.textContaining('ท่าอากาศยานสุวรรณภูมิ'), findsOneWidget);
+    expect(find.textContaining('지금 할 일'), findsNothing);
+    expect(find.textContaining('고객에게 전화'), findsNothing);
+    expect(find.text('길찾기 / นำทาง'), findsOneWidget);
+  });
 }

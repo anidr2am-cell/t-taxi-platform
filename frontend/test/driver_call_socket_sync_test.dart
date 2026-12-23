@@ -44,44 +44,43 @@ void main() {
   });
 
   group('DriverShellPage open-call sync', () {
-    testWidgets(
-      'jobs tab shows new call after socket bridge refresh',
-      (tester) async {
-        _useTallViewport(tester);
-        final api = _OpenCallSyncFakeApi();
-        const bookingNumber = 'TX202607130001';
+    testWidgets('jobs tab shows new call after socket bridge refresh', (
+      tester,
+    ) async {
+      _useTallViewport(tester);
+      final api = _OpenCallSyncFakeApi();
+      const bookingNumber = 'TX202607130001';
 
-        await tester.pumpWidget(
-          MaterialApp(
-            home: DriverShellPage(
-              api: api,
-              settlementApi: _FakeSettlementApi(),
-              enableCallSocket: false,
-            ),
+      await tester.pumpWidget(
+        MaterialApp(
+          home: DriverShellPage(
+            api: api,
+            settlementApi: _FakeSettlementApi(),
+            enableCallSocket: false,
           ),
-        );
-        await tester.pumpAndSettle();
+        ),
+      );
+      await tester.pumpAndSettle();
 
-        expect(find.textContaining('배차 가능한 콜이 없습니다'), findsNothing);
+      expect(find.textContaining('배차 가능한 콜이 없습니다'), findsNothing);
 
-        api.releaseOpenCall();
-        DriverCallSocketBridge.instance.dispatchCall('new', {
-          'bookingNumber': bookingNumber,
-        });
-        await tester.pump();
-        await tester.pumpAndSettle();
+      api.releaseOpenCall();
+      DriverCallSocketBridge.instance.dispatchCall('new', {
+        'bookingNumber': bookingNumber,
+      });
+      await tester.pump();
+      await tester.pumpAndSettle();
 
-        await tester.tap(find.textContaining('업무'));
-        await tester.pumpAndSettle();
+      await tester.tap(find.text('งานใหม่'));
+      await tester.pumpAndSettle();
 
-        expect(find.textContaining('배차 가능한 콜이 없습니다'), findsNothing);
-        expect(find.textContaining('Pattaya Hotel'), findsOneWidget);
-        expect(
-          find.widgetWithText(FilledButton, '이 콜 수락 / รับงานนี้'),
-          findsOneWidget,
-        );
-      },
-    );
+      expect(find.textContaining('배차 가능한 콜이 없습니다'), findsNothing);
+      expect(find.textContaining('Pattaya Hotel'), findsOneWidget);
+      expect(
+        find.widgetWithText(FilledButton, 'ดูงานและรับงาน'),
+        findsOneWidget,
+      );
+    });
   });
 }
 

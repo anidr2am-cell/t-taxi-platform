@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../ride_ui.dart';
 
 import '../../../l10n/app_localizations.dart';
 import '../../../theme/app_tokens.dart';
@@ -14,7 +15,7 @@ import '../models/driver_status.dart';
 import '../services/driver_api_service.dart';
 import '../services/driver_call_socket_bridge.dart';
 import '../services/driver_urgent_negotiation_controller.dart';
-import '../widgets/driver_trip_confirm_dialog.dart';
+
 import '../widgets/driver_open_call_summary.dart';
 import '../widgets/driver_urgent_eta_dialog.dart';
 import '../widgets/driver_urgent_negotiation_banner.dart';
@@ -258,14 +259,6 @@ class _DriverJobsPageState extends State<DriverJobsPage>
   }
 
   Future<void> _confirmAndClaimOpenCall(DriverOpenCall call) async {
-    final confirmed = await confirmDriverTripAction(
-      context: context,
-      titleKey: 'driver_claim_confirm_title',
-      messageKey: 'driver_claim_confirm_message',
-      confirmKey: 'driver_claim_call',
-    );
-    if (!confirmed || !mounted) return;
-
     final vehicles = call.compatibleVehicles;
     int? selectedVehicleId;
     if (vehicles.length >= 2) {
@@ -275,6 +268,22 @@ class _DriverJobsPageState extends State<DriverJobsPage>
       selectedVehicleId = vehicles.first.driverVehicleId;
     }
 
+    final vehicle = vehicles
+        .where((v) => v.driverVehicleId == selectedVehicleId)
+        .firstOrNull;
+    final confirmed = await Navigator.of(context).push<bool>(
+      MaterialPageRoute(
+        builder: (_) => RideReview(
+          panel: DriverOpenCallSummary(call: call, detail: true),
+          vehicle: vehicle == null
+              ? ''
+              : '${vehicle.vehicleTypeName} · ${vehicle.plateNumber}',
+          cancel: 'ย้อนกลับ',
+          confirm: 'ยืนยันรับงาน',
+        ),
+      ),
+    );
+    if (!mounted || confirmed != true) return;
     await _claimOpenCall(call, driverVehicleId: selectedVehicleId);
   }
 
@@ -440,9 +449,9 @@ class _DriverJobsPageState extends State<DriverJobsPage>
                   TabBar(
                     controller: _tabController,
                     tabs: [
-                      Tab(text: l10n.t('driver_jobs_tab_new')),
-                      Tab(text: l10n.t('driver_jobs_tab_mine')),
-                      Tab(text: l10n.t('driver_jobs_tab_past')),
+                      const Tab(text: 'งานใหม่'),
+                      const Tab(text: 'งานของฉัน'),
+                      const Tab(text: 'งานที่ผ่านมา'),
                     ],
                   ),
                   Expanded(
@@ -752,89 +761,71 @@ class _OpenCallsSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = context.l10n;
     final buttonEnabled = online;
 
-    return AppUi.surfaceCard(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              const Icon(Icons.campaign_outlined, color: AppTokens.primary),
-              const SizedBox(width: AppTokens.spaceSm),
-              Expanded(
-                child: Text(
-                  l10n.t('driver_jobs_tab_new'),
-                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.w800,
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (showOnlineRequired)
+          Text(
+            onlineRequiredMessage,
+            style: const TextStyle(color: AppTokens.warning),
+          )
+        else if (showEmptyState)
+          Text(
+            emptyMessage,
+            style: const TextStyle(color: AppTokens.textSecondary),
+          )
+        else
+          ...calls.map((call) {
+            final claiming = claimingCalls.contains(call.bookingNumber);
+            return Padding(
+              padding: const EdgeInsets.only(top: AppTokens.spaceSm),
+              child: Container(
+                padding: const EdgeInsets.all(AppTokens.spaceMd),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(AppTokens.radiusMd),
+                  border: Border.all(
+                    color: AppTokens.primary.withValues(alpha: 0.16),
                   ),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    DriverOpenCallSummary(call: call),
+                    if (call.isAdminManualCall)
+                      DriverAdminManualCallNotice(
+                        isAdminManualCall: true,
+                        requiresBankAccountConfirmation:
+                            call.requiresBankAccountConfirmation,
+                      ),
+                    const SizedBox(height: AppTokens.spaceMd),
+                    SizedBox(
+                      width: double.infinity,
+                      height: 52,
+                      child: FilledButton.icon(
+                        onPressed: buttonEnabled && !claiming
+                            ? () => onClaim(call)
+                            : null,
+                        icon: claiming
+                            ? const SizedBox(
+                                width: 18,
+                                height: 18,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2,
+                                ),
+                              )
+                            : const Icon(Icons.touch_app_outlined),
+                        label: const Text('ดูงานและรับงาน'),
+                      ),
+                    ),
+                  ],
                 ),
               ),
-            ],
-          ),
-          const SizedBox(height: AppTokens.spaceSm),
-          if (showOnlineRequired)
-            Text(
-              onlineRequiredMessage,
-              style: const TextStyle(color: AppTokens.warning),
-            )
-          else if (showEmptyState)
-            Text(
-              emptyMessage,
-              style: const TextStyle(color: AppTokens.textSecondary),
-            )
-          else
-            ...calls.map((call) {
-              final claiming = claimingCalls.contains(call.bookingNumber);
-              return Padding(
-                padding: const EdgeInsets.only(top: AppTokens.spaceSm),
-                child: Container(
-                  padding: const EdgeInsets.all(AppTokens.spaceMd),
-                  decoration: BoxDecoration(
-                    color: AppTokens.primary.withValues(alpha: 0.06),
-                    borderRadius: BorderRadius.circular(AppTokens.radiusMd),
-                    border: Border.all(
-                      color: AppTokens.primary.withValues(alpha: 0.16),
-                    ),
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      DriverOpenCallSummary(call: call),
-                      if (call.isAdminManualCall)
-                        DriverAdminManualCallNotice(
-                          isAdminManualCall: true,
-                          requiresBankAccountConfirmation:
-                              call.requiresBankAccountConfirmation,
-                        ),
-                      const SizedBox(height: AppTokens.spaceMd),
-                      SizedBox(
-                        width: double.infinity,
-                        height: 52,
-                        child: FilledButton.icon(
-                          onPressed: buttonEnabled && !claiming
-                              ? () => onClaim(call)
-                              : null,
-                          icon: claiming
-                              ? const SizedBox(
-                                  width: 18,
-                                  height: 18,
-                                  child: CircularProgressIndicator(
-                                    strokeWidth: 2,
-                                  ),
-                                )
-                              : const Icon(Icons.touch_app_outlined),
-                          label: Text(l10n.t('driver_claim_call')),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              );
-            }),
-        ],
-      ),
+            );
+          }),
+      ],
     );
   }
 }

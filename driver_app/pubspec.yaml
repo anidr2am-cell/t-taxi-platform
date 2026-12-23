@@ -18,6 +18,8 @@ dependencies:
   http_parser: ^4.1.2
   image_picker: ^1.2.3
   socket_io_client: ^3.1.6
+  flutter_map: ^8.3.0
+  latlong2: ^0.9.1
   url_launcher: ^6.3.2
   firebase_core: ^4.12.1
   firebase_messaging: ^16.4.3
@@ -31,4 +33,5 @@ dev_dependencies:
 flutter:
   uses-material-design: true
   assets:
+    - assets/images/driver_brand.png
     - assets/images/driver_line_group_qr.png

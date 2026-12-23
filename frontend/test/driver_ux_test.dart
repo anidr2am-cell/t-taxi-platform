@@ -370,9 +370,9 @@ void main() {
     await tester.pumpWidget(MaterialApp(home: _driverTestShell(api: api)));
     await tester.pumpAndSettle();
 
-    expect(find.textContaining('หน้าหลัก'), findsWidgets);
+    expect(find.textContaining('งานของฉัน'), findsWidgets);
     expect(find.textContaining('งาน'), findsWidgets);
-    expect(find.textContaining('การเงิน'), findsOneWidget);
+    expect(find.textContaining('รายได้'), findsOneWidget);
     expect(find.textContaining('บัญชี'), findsOneWidget);
     expect(find.textContaining('운행 기록'), findsNothing);
   });
@@ -849,7 +849,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    final claimButton = find.widgetWithText(FilledButton, '이 콜 수락 / รับงานนี้');
+    final claimButton = find.widgetWithText(FilledButton, 'ดูงานและรับงาน');
     await tester.scrollUntilVisible(
       claimButton,
       400,
@@ -858,12 +858,7 @@ void main() {
     await tester.ensureVisible(claimButton);
     await tester.tap(claimButton);
     await tester.pumpAndSettle();
-    await tester.tap(
-      find.descendant(
-        of: find.byType(AlertDialog),
-        matching: find.widgetWithText(FilledButton, '이 콜 수락 / รับงานนี้'),
-      ),
-    );
+    await tester.tap(find.byKey(const Key('claimConfirmButton')));
     await tester.pumpAndSettle();
 
     expect(api.claimCalls, 1);
@@ -891,7 +886,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    final claimButton = find.widgetWithText(FilledButton, '이 콜 수락 / รับงานนี้');
+    final claimButton = find.widgetWithText(FilledButton, 'ดูงานและรับงาน');
     await tester.scrollUntilVisible(
       claimButton,
       400,
@@ -900,12 +895,7 @@ void main() {
     await tester.ensureVisible(claimButton);
     await tester.tap(claimButton);
     await tester.pumpAndSettle();
-    await tester.tap(
-      find.descendant(
-        of: find.byType(AlertDialog),
-        matching: find.widgetWithText(FilledButton, '이 콜 수락 / รับงานนี้'),
-      ),
-    );
+    await tester.tap(find.byKey(const Key('claimConfirmButton')));
     await tester.pumpAndSettle();
 
     expect(api.claimCalls, 1);

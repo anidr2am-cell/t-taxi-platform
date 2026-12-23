@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../ride_ui.dart';
 
 import '../../../l10n/app_localizations.dart';
 import '../../driver_settlement/pages/driver_settlement_list_page.dart';
@@ -141,7 +142,13 @@ class _DriverShellPageState extends State<DriverShellPage> {
     return PopScope(
       canPop: false,
       child: Scaffold(
-        appBar: AppBar(title: Text(_titleForIndex(l10n))),
+        appBar: AppBar(
+          title: RiderTitle(
+            _suspended
+                ? _titleForIndex(l10n)
+                : const ['งานของฉัน', 'งานใหม่', 'รายได้', 'บัญชี'][_index],
+          ),
+        ),
         body: Column(
           children: [
             if (!_suspended)
@@ -181,33 +188,34 @@ class _DriverShellPageState extends State<DriverShellPage> {
           ],
         ),
         bottomNavigationBar: NavigationBar(
-          selectedIndex: _index,
+          selectedIndex: !_suspended && _index < 2 ? 1 - _index : _index,
           height: 72,
           labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
-          onDestinationSelected: _switchTab,
+          onDestinationSelected: (i) =>
+              _switchTab(!_suspended && i < 2 ? 1 - i : i),
           destinations: _suspended
               ? [
                   NavigationDestination(
                     icon: const Icon(Icons.payments_outlined),
                     selectedIcon: const Icon(Icons.payments),
-                    label: l10n.t('driver_nav_settlement'),
+                    label: 'รายได้',
                   ),
                   NavigationDestination(
                     icon: const Icon(Icons.person_outline),
                     selectedIcon: const Icon(Icons.person),
-                    label: l10n.t('driver_nav_profile'),
+                    label: 'บัญชี',
                   ),
                 ]
               : [
-                  NavigationDestination(
-                    icon: const Icon(Icons.home_outlined),
-                    selectedIcon: const Icon(Icons.home),
-                    label: l10n.t('driver_nav_home'),
+                  const NavigationDestination(
+                    icon: Icon(Icons.assignment_outlined),
+                    selectedIcon: Icon(Icons.assignment),
+                    label: 'งานใหม่',
                   ),
-                  NavigationDestination(
-                    icon: const Icon(Icons.work_outline),
-                    selectedIcon: const Icon(Icons.work),
-                    label: l10n.t('driver_nav_jobs'),
+                  const NavigationDestination(
+                    icon: Icon(Icons.directions_car_outlined),
+                    selectedIcon: Icon(Icons.directions_car),
+                    label: 'งานของฉัน',
                   ),
                   NavigationDestination(
                     icon: Badge(
@@ -220,12 +228,12 @@ class _DriverShellPageState extends State<DriverShellPage> {
                       label: Text('$_settlementBadge'),
                       child: const Icon(Icons.payments),
                     ),
-                    label: l10n.t('driver_nav_settlement'),
+                    label: 'รายได้',
                   ),
                   NavigationDestination(
                     icon: const Icon(Icons.person_outline),
                     selectedIcon: const Icon(Icons.person),
-                    label: l10n.t('driver_nav_profile'),
+                    label: 'บัญชี',
                   ),
                 ],
         ),
