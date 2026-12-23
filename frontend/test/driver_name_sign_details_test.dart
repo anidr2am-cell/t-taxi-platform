@@ -26,7 +26,7 @@ void main() {
       null,
       '   ',
     ]) {
-      testWidgets('bilingual sign and missing fallback 375 $lang $name', (
+      testWidgets('localized sign and missing fallback 375 $lang $name', (
         tester,
       ) async {
         tester.view.physicalSize = const Size(375, 812);
@@ -48,14 +48,20 @@ void main() {
         );
         await tester.pumpAndSettle();
         expect(
-          find.text('피켓에 적을 이름\n(ชื่อที่ต้องเขียนบนป้าย)'),
+          find.text(lang == 'ko' ? '피켓에 적을 이름' : 'ชื่อที่ต้องเขียนบนป้าย'),
           findsOneWidget,
         );
         if (name != null && name.trim().isNotEmpty) {
           expect(find.text(name), findsOneWidget);
         } else {
-          expect(find.textContaining('관리자에게 확인하세요'), findsOneWidget);
-          expect(find.textContaining('กรุณาสอบถามผู้ดูแล'), findsOneWidget);
+          expect(
+            find.textContaining('관리자에게 확인하세요'),
+            lang == 'ko' ? findsOneWidget : findsNothing,
+          );
+          expect(
+            find.textContaining('กรุณาสอบถามผู้ดูแล'),
+            lang == 'ko' ? findsNothing : findsOneWidget,
+          );
         }
         expect(tester.takeException(), isNull);
       });

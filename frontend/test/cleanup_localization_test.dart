@@ -20,7 +20,11 @@ void main() {
     for (final entry in cases.entries) {
       final message = driverLoginError(l10n, entry.key);
       expect(message, l10n.t(entry.value));
-      expect(message, contains('\n'));
+      expect(message, matches(RegExp('[가-힣]')));
+      expect(message, isNot(matches(RegExp('[ก-๛]'))));
+      final thai = driverLoginError(AppLocalizations('th'), entry.key);
+      expect(thai, matches(RegExp('[ก-๛]')));
+      expect(thai, isNot(matches(RegExp('[가-힣]'))));
       expect(message, isNot(contains('ApiException')));
       expect(message, isNot(contains('internal details')));
       expect(message, isNot(contains('<html>')));

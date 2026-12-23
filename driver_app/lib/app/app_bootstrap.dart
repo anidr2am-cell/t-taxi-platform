@@ -48,10 +48,12 @@ Future<void> runDriverApp(AppEnvironment environment) async {
   );
   final notificationApi = NotificationApi(client: apiClient, storage: storage);
   final fcmTokenService = FcmTokenService(
+    languageCode: () => localeController.locale.languageCode,
     messaging: FirebaseFcmMessagingClient(),
     notificationApi: notificationApi,
     storage: storage,
   );
+  localeController.addListener(fcmTokenService.syncLanguage);
   final fcmMessageService = FcmMessageService(
     messaging: FirebaseFcmMessageStreams(),
   );

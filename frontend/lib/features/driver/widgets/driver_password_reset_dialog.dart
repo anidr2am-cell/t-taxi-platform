@@ -167,7 +167,7 @@ class _DriverPasswordResetDialogState
     actions: [
       TextButton(
         onPressed: _loading ? null : () => Navigator.pop(context),
-        child: Text(context.l10n.t('ui_cancel')),
+        child: Text(context.l10n.t('driver_cancel')),
       ),
       FilledButton(
         key: const Key('driverResetContinueButton'),

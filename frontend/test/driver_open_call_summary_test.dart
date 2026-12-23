@@ -61,7 +61,7 @@ void main() {
           ),
         );
         expect(find.textContaining('2026-12-24  00:05'), findsOneWidget);
-        expect(find.textContaining('Sedan'), findsOneWidget);
+        expect(find.textContaining('รถเก๋ง'), findsOneWidget);
         expect(find.textContaining('3 คน'), findsOneWidget);
         expect(find.textContaining('3 ใบ'), findsOneWidget);
         expect(find.textContaining('ถุงกอล์ฟ 1'), findsOneWidget);
@@ -83,8 +83,13 @@ void main() {
         ),
       );
       expect(find.textContaining('300'), findsOneWidget);
-      expect(find.textContaining('선납'), findsNothing);
-      expect(find.textContaining('피켓'), findsNothing);
+      expect(
+        find.textContaining(
+          'ผู้ดูแลสั่งงานเจ้าหน้าที่ถือป้ายโดยตรง คนขับไม่ต้องยื่นคำขอหรือสำรองจ่าย',
+        ),
+        findsNothing,
+      );
+      expect(find.textContaining('ชื่อที่ต้องเขียนบนป้าย'), findsNothing);
       expect(find.textContaining('ไม่ระบุ'), findsOneWidget);
     },
   );

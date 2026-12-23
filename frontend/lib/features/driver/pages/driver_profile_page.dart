@@ -253,10 +253,11 @@ class _DriverProfilePageState extends State<DriverProfilePage> {
     if (!mounted || result == null) return;
     if (result == DriverPasswordChangeResult.changed) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
+        SnackBar(
           content: Text(
-            '비밀번호를 변경했습니다. 다시 로그인해 주세요. / '
-            'เปลี่ยนรหัสผ่านแล้ว โปรดเข้าสู่ระบบใหม่',
+            (Localizations.localeOf(context).languageCode == 'ko'
+                ? '비밀번호를 변경했습니다. 다시 로그인해 주세요.'
+                : 'เปลี่ยนรหัสผ่านแล้ว โปรดเข้าสู่ระบบใหม่'),
           ),
         ),
       );
@@ -276,7 +277,11 @@ class _DriverProfilePageState extends State<DriverProfilePage> {
             key: const Key('openDriverPasswordChange'),
             onPressed: _changePassword,
             icon: const Icon(Icons.lock_outline),
-            label: const Text('비밀번호 변경 / เปลี่ยนรหัสผ่าน'),
+            label: Text(
+              (Localizations.localeOf(context).languageCode == 'ko'
+                  ? '비밀번호 변경'
+                  : 'เปลี่ยนรหัสผ่าน'),
+            ),
           ),
           const SizedBox(height: AppTokens.spaceMd),
           FutureBuilder<Map<String, dynamic>>(

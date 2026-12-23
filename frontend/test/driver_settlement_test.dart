@@ -1,3 +1,4 @@
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:frontend/features/driver_settlement/pages/driver_settlement_list_page.dart';
@@ -106,6 +107,8 @@ Widget _settlementDetailPage(
   Locale locale = const Locale('ko'),
 }) {
   return MaterialApp(
+    supportedLocales: const [Locale("ko")],
+    localizationsDelegates: GlobalMaterialLocalizations.delegates,
     locale: locale,
     home: DriverSettlementDetailPage(
       key: ValueKey(
@@ -168,6 +171,8 @@ void main() {
     SharedPreferences.setMockInitialValues({});
     await tester.pumpWidget(
       MaterialApp(
+        supportedLocales: const [Locale("ko")],
+        localizationsDelegates: GlobalMaterialLocalizations.delegates,
         home: app.DriverE2ESettlementDetailRoute(
           uri: Uri.parse(
             '/driver/e2e/settlement-detail?bookingNumber=TX202607180001',
@@ -190,6 +195,8 @@ void main() {
     });
     await tester.pumpWidget(
       MaterialApp(
+        supportedLocales: const [Locale("ko")],
+        localizationsDelegates: GlobalMaterialLocalizations.delegates,
         home: app.DriverE2ESettlementDetailRoute(
           uri: Uri.parse('/driver/e2e/settlement-detail?bookingNumber='),
           routesEnabled: true,
@@ -207,15 +214,21 @@ void main() {
 
   testWidgets('driver settlement shows empty state', (tester) async {
     await tester.pumpWidget(
-      MaterialApp(home: DriverSettlementListPage(api: _FakeSettlementApi())),
+      MaterialApp(
+        supportedLocales: const [Locale("ko")],
+        localizationsDelegates: GlobalMaterialLocalizations.delegates,
+        home: DriverSettlementListPage(api: _FakeSettlementApi()),
+      ),
     );
     await tester.pumpAndSettle();
-    expect(find.text('정산 내역이 없습니다\n(ยังไม่มีรายการชำระบัญชี)'), findsOneWidget);
+    expect(find.text('정산 내역이 없습니다'), findsOneWidget);
   });
 
   testWidgets('driver settlement shows error state', (tester) async {
     await tester.pumpWidget(
       MaterialApp(
+        supportedLocales: const [Locale("ko")],
+        localizationsDelegates: GlobalMaterialLocalizations.delegates,
         home: DriverSettlementListPage(
           api: _FakeSettlementApi(
             error: const DriverSettlementApiException('Network error'),
@@ -232,6 +245,8 @@ void main() {
   ) async {
     await tester.pumpWidget(
       MaterialApp(
+        supportedLocales: const [Locale("ko")],
+        localizationsDelegates: GlobalMaterialLocalizations.delegates,
         home: DriverSettlementDetailPage(
           bookingNumber: 'TX202607120002',
           api: _FakeSettlementApi(
@@ -246,10 +261,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Settlement not found'), findsNothing);
-    expect(
-      find.textContaining('We could not load the settlement information'),
-      findsOneWidget,
-    );
+    expect(find.textContaining('정산 정보를 불러오지 못했습니다'), findsOneWidget);
   });
 
   testWidgets('driver settlement detail selects file and uploads', (
@@ -258,6 +270,8 @@ void main() {
     final api = _FakeSettlementApi();
     await tester.pumpWidget(
       MaterialApp(
+        supportedLocales: const [Locale("ko")],
+        localizationsDelegates: GlobalMaterialLocalizations.delegates,
         home: DriverSettlementDetailPage(
           bookingNumber: 'TX202607010001',
           api: api,
@@ -272,14 +286,14 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byIcon(Icons.upload_file));
     await tester.pumpAndSettle();
-    expect(find.text('선택한 파일: receipt.pdf\n(ไฟล์ที่เลือก)'), findsOneWidget);
+    expect(find.text('선택한 파일: receipt.pdf'), findsOneWidget);
 
-    await tester.ensureVisible(find.text('송금증 업로드 / อัปโหลดสลิปโอนเงิน'));
+    await tester.ensureVisible(find.text('송금증 업로드').last);
     await tester.pumpAndSettle();
-    await tester.tap(find.text('송금증 업로드 / อัปโหลดสลิปโอนเงิน'));
+    await tester.tap(find.text('송금증 업로드').last);
     await tester.pumpAndSettle();
     expect(api.uploadCalls, 1);
-    expect(find.textContaining('RECEIPT_SUBMITTED'), findsOneWidget);
+    expect(find.text('영수증 검토 중'), findsWidgets);
     expect(find.text('THB 120'), findsOneWidget);
     expect(find.text('THB 1,080'), findsOneWidget);
     expect(find.text('THB 1,200'), findsOneWidget);
@@ -293,6 +307,8 @@ void main() {
     );
     await tester.pumpWidget(
       MaterialApp(
+        supportedLocales: const [Locale("ko")],
+        localizationsDelegates: GlobalMaterialLocalizations.delegates,
         home: DriverSettlementDetailPage(
           bookingNumber: 'TX202607010001',
           api: api,
@@ -307,13 +323,13 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byIcon(Icons.upload_file));
     await tester.pumpAndSettle();
-    await tester.ensureVisible(find.text('송금증 업로드 / อัปโหลดสลิปโอนเงิน'));
+    await tester.ensureVisible(find.text('송금증 업로드').last);
     await tester.pumpAndSettle();
-    await tester.tap(find.text('송금증 업로드 / อัปโหลดสลิปโอนเงิน'));
+    await tester.tap(find.text('송금증 업로드').last);
     await tester.pumpAndSettle();
 
     expect(find.textContaining('Upload failed'), findsOneWidget);
-    expect(find.text('업로드 재시도 / ลองอัปโหลดอีกครั้ง'), findsOneWidget);
+    expect(find.text('업로드 재시도'), findsOneWidget);
   });
 
   testWidgets('driver settlement detail rejects incomplete upload response', (
@@ -322,6 +338,8 @@ void main() {
     final api = _IncompleteUploadApi();
     await tester.pumpWidget(
       MaterialApp(
+        supportedLocales: const [Locale("ko")],
+        localizationsDelegates: GlobalMaterialLocalizations.delegates,
         home: DriverSettlementDetailPage(
           bookingNumber: 'TX202607010001',
           api: api,
@@ -336,13 +354,13 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byIcon(Icons.upload_file));
     await tester.pumpAndSettle();
-    await tester.ensureVisible(find.text('송금증 업로드 / อัปโหลดสลิปโอนเงิน'));
+    await tester.ensureVisible(find.text('송금증 업로드').last);
     await tester.pumpAndSettle();
-    await tester.tap(find.text('송금증 업로드 / อัปโหลดสลิปโอนเงิน'));
+    await tester.tap(find.text('송금증 업로드').last);
     await tester.pumpAndSettle();
 
-    expect(find.textContaining('DUE'), findsOneWidget);
-    expect(find.textContaining('RECEIPT_SUBMITTED'), findsNothing);
+    expect(find.text('납부 필요'), findsWidgets);
+    expect(find.text('영수증 검토 중'), findsNothing);
   });
 
   testWidgets('driver settlement detail shows manual approval notice', (
@@ -350,6 +368,8 @@ void main() {
   ) async {
     await tester.pumpWidget(
       MaterialApp(
+        supportedLocales: const [Locale("ko")],
+        localizationsDelegates: GlobalMaterialLocalizations.delegates,
         home: DriverSettlementDetailPage(
           bookingNumber: 'TX202607010001',
           api: _FakeSettlementApi(
@@ -373,11 +393,9 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('Settlement approved'), findsOneWidget);
+    expect(find.text('정산 승인 완료'), findsOneWidget);
     expect(
-      find.text(
-        'An administrator confirmed this settlement. If no other settlements are unresolved, you can receive new calls.',
-      ),
+      find.text('관리자가 정산을 승인했습니다. 다른 미정산 건이 없으면 신규 콜을 받을 수 있습니다.'),
       findsOneWidget,
     );
     expect(find.textContaining('Upload'), findsNothing);

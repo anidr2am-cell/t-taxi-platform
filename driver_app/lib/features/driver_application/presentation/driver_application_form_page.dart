@@ -103,7 +103,7 @@ class _DriverApplicationFormPageState extends State<DriverApplicationFormPage> {
 
   String _appLocaleCode(BuildContext context) {
     final code = Localizations.localeOf(context).languageCode;
-    return code == 'th' ? 'th' : 'ko';
+    return code == 'ko' ? 'ko' : 'th';
   }
 
   Future<void> _loadVehicleTypes() async {
@@ -153,10 +153,7 @@ class _DriverApplicationFormPageState extends State<DriverApplicationFormPage> {
     );
     final file = result?.files.singleOrNull;
     if (file?.bytes == null || file!.bytes!.isEmpty) return null;
-    return DriverApplicationUploadFile(
-      filename: file.name,
-      bytes: file.bytes!,
-    );
+    return DriverApplicationUploadFile(filename: file.name, bytes: file.bytes!);
   }
 
   List<String> _parseServiceAreas() {
@@ -186,11 +183,13 @@ class _DriverApplicationFormPageState extends State<DriverApplicationFormPage> {
       vehicleOwnershipType: 'OWNED',
       vehicleTypeCode: _vehicleTypeCode ?? '',
       vehicleMake: _vehicleMake.text.trim().isEmpty ? null : _vehicleMake.text,
-      vehicleModel:
-          _vehicleModel.text.trim().isEmpty ? null : _vehicleModel.text,
+      vehicleModel: _vehicleModel.text.trim().isEmpty
+          ? null
+          : _vehicleModel.text,
       vehicleYear: yearText.isEmpty ? null : int.tryParse(yearText),
-      vehicleColor:
-          _vehicleColor.text.trim().isEmpty ? null : _vehicleColor.text,
+      vehicleColor: _vehicleColor.text.trim().isEmpty
+          ? null
+          : _vehicleColor.text,
       vehiclePlateNumber: _vehiclePlate.text,
       serviceAreas: _parseServiceAreas(),
       languages: [locale],
@@ -219,9 +218,9 @@ class _DriverApplicationFormPageState extends State<DriverApplicationFormPage> {
     List<DriverApplicationValidationIssue> issues,
   ) {
     final message = issues.first.localizedMessage(l10n);
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(message)),
-    );
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(message)));
   }
 
   Future<void> _pickLicenseExpiry() async {
@@ -291,9 +290,9 @@ class _DriverApplicationFormPageState extends State<DriverApplicationFormPage> {
       await _handleSubmitSuccess(receipt);
     } on DriverApplicationApiException catch (error) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(error.localizedMessage(l10n))),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(error.localizedMessage(l10n))));
     } finally {
       if (mounted) setState(() => _submitting = false);
     }
@@ -302,10 +301,7 @@ class _DriverApplicationFormPageState extends State<DriverApplicationFormPage> {
   Widget _sectionTitle(String title) {
     return Padding(
       padding: const EdgeInsets.only(top: 8, bottom: 12),
-      child: Text(
-        title,
-        style: Theme.of(context).textTheme.titleMedium,
-      ),
+      child: Text(title, style: Theme.of(context).textTheme.titleMedium),
     );
   }
 

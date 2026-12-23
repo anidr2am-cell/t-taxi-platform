@@ -117,9 +117,21 @@ class _DriverApplicationFormPageState extends State<DriverApplicationFormPage> {
   Map<String, String> _fileErrors = const {};
   List<DriverApplicationVehicleType> _vehicleTypes = [];
   String? _vehicleTypeCode;
-  String _locale = 'ko';
+  late String _locale;
+  bool _initializedLocale = false;
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (!_initializedLocale) {
+      _locale = Localizations.localeOf(context).languageCode == 'ko'
+          ? 'ko'
+          : 'th';
+      _initializedLocale = true;
+    }
+  }
+
   final String _ownership = 'OWNED';
-  final Set<String> _languages = {'ko'};
+
   bool _personalConsent = false;
   bool _termsConsent = false;
   bool _showDocumentErrors = false;
@@ -796,7 +808,7 @@ class _DriverApplicationFormPageState extends State<DriverApplicationFormPage> {
       vehicleColor: _color.text,
       vehiclePlateNumber: _plate.text,
       serviceAreas: areas,
-      languages: _languages.toList(growable: false),
+      languages: [_locale],
       notes: _notes.text,
       bankName: _bankName.text,
       bankAccountNumber: _bankAccountNumber.text,
@@ -1023,7 +1035,7 @@ class _DriverApplicationFormPageState extends State<DriverApplicationFormPage> {
                           )
                           .toList(),
                       onChanged: (value) =>
-                          setState(() => _locale = value ?? 'ko'),
+                          setState(() => _locale = value ?? 'th'),
                     ),
                   ],
                 ),

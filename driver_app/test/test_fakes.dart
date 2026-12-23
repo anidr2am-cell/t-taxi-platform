@@ -192,6 +192,7 @@ class FakeFcmMessagingClient implements FcmMessagingClient {
 }
 
 class FakeNotificationDataSource implements NotificationDataSource {
+  String? lastDeviceName;
   FakeNotificationDataSource({
     this.registerResult = const RegisteredNotificationDevice(
       deviceId: 7,
@@ -224,6 +225,7 @@ class FakeNotificationDataSource implements NotificationDataSource {
     registerCount++;
     lastRegisteredToken = token;
     lastRegisteredAppVersion = appVersion;
+    lastDeviceName = deviceName;
     if (registerError case final error?) throw error;
     return registerResult;
   }

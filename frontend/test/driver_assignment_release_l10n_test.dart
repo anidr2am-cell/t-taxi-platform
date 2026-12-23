@@ -51,11 +51,13 @@ void main() {
     });
   }
 
-  test('driver release assignment uses bilingual driver UI override', () {
-    const expected = '배정 반납 / คืนงานที่ได้รับมอบหมาย';
+  test('driver release assignment uses selected language', () {
     for (final language in ['ko', 'th', 'en']) {
       final l10n = AppLocalizations(language);
-      expect(l10n.t('driver_release_assignment'), expected);
+      expect(
+        l10n.t('driver_release_assignment'),
+        language == 'ko' ? '배정 반납' : 'คืนงานที่ได้รับมอบหมาย',
+      );
     }
   });
 

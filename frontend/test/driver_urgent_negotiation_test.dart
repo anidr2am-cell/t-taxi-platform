@@ -1,3 +1,4 @@
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:frontend/features/driver/models/driver_booking.dart';
@@ -26,11 +27,15 @@ void main() {
       openCalls: [urgentOpenCall()],
     );
     await tester.pumpWidget(
-      MaterialApp(home: Scaffold(body: DriverJobsPage(api: api))),
+      MaterialApp(
+        supportedLocales: const [Locale("ko")],
+        localizationsDelegates: GlobalMaterialLocalizations.delegates,
+        home: Scaffold(body: DriverJobsPage(api: api)),
+      ),
     );
     await tester.pumpAndSettle();
 
-    await tester.tap(find.widgetWithText(FilledButton, '수락 / รับงาน'));
+    await tester.tap(find.widgetWithText(FilledButton, '수락'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 300));
 
@@ -53,11 +58,15 @@ void main() {
       openCalls: [urgentOpenCall(number: 'TX202607230099')],
     );
     await tester.pumpWidget(
-      MaterialApp(home: Scaffold(body: DriverJobsPage(api: api))),
+      MaterialApp(
+        supportedLocales: const [Locale("ko")],
+        localizationsDelegates: GlobalMaterialLocalizations.delegates,
+        home: Scaffold(body: DriverJobsPage(api: api)),
+      ),
     );
     await tester.pumpAndSettle();
 
-    await tester.tap(find.widgetWithText(FilledButton, '수락 / รับงาน'));
+    await tester.tap(find.widgetWithText(FilledButton, '수락'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 300));
 
@@ -67,116 +76,132 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('urgent lock with mysql naive lockExpiresAt renders ETA countdown', (
-    tester,
-  ) async {
-    _useTallViewport(tester);
-    final lockExpiresAt = _mysqlNaiveMinutesFromNow(3);
-    final api = FakeUrgentJobsApi(
-      initialToken: 'tok',
-      online: true,
-      lockExpiresAt: lockExpiresAt,
-      openCalls: [urgentOpenCall(number: 'TX202607230098')],
-    );
-    await tester.pumpWidget(
-      MaterialApp(home: Scaffold(body: DriverJobsPage(api: api))),
-    );
-    await tester.pumpAndSettle();
+  testWidgets(
+    'urgent lock with mysql naive lockExpiresAt renders ETA countdown',
+    (tester) async {
+      _useTallViewport(tester);
+      final lockExpiresAt = _mysqlNaiveMinutesFromNow(3);
+      final api = FakeUrgentJobsApi(
+        initialToken: 'tok',
+        online: true,
+        lockExpiresAt: lockExpiresAt,
+        openCalls: [urgentOpenCall(number: 'TX202607230098')],
+      );
+      await tester.pumpWidget(
+        MaterialApp(
+          supportedLocales: const [Locale("ko")],
+          localizationsDelegates: GlobalMaterialLocalizations.delegates,
+          home: Scaffold(body: DriverJobsPage(api: api)),
+        ),
+      );
+      await tester.pumpAndSettle();
 
-    await tester.tap(find.widgetWithText(FilledButton, '수락 / รับงาน'));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 300));
+      await tester.tap(find.widgetWithText(FilledButton, '수락'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
 
-    expect(find.byType(AlertDialog), findsOneWidget);
-    expect(find.textContaining('남은 시간'), findsOneWidget);
-    expect(find.textContaining('7:'), findsNothing);
-    expect(tester.takeException(), isNull);
-  });
+      expect(find.byType(AlertDialog), findsOneWidget);
+      expect(find.textContaining('남은 시간'), findsOneWidget);
+      expect(find.textContaining('7:'), findsNothing);
+      expect(tester.takeException(), isNull);
+    },
+  );
 
-  testWidgets('legacy mislabeled ISO Z lockExpiresAt does not crash ETA dialog', (
-    tester,
-  ) async {
-    _useTallViewport(tester);
-    final api = FakeUrgentJobsApi(
-      initialToken: 'tok',
-      online: true,
-      lockExpiresAt: _mislabeledIsoZMinutesFromNow(3),
-      openCalls: [urgentOpenCall(number: 'TX202607230097')],
-    );
-    await tester.pumpWidget(
-      MaterialApp(home: Scaffold(body: DriverJobsPage(api: api))),
-    );
-    await tester.pumpAndSettle();
+  testWidgets(
+    'legacy mislabeled ISO Z lockExpiresAt does not crash ETA dialog',
+    (tester) async {
+      _useTallViewport(tester);
+      final api = FakeUrgentJobsApi(
+        initialToken: 'tok',
+        online: true,
+        lockExpiresAt: _mislabeledIsoZMinutesFromNow(3),
+        openCalls: [urgentOpenCall(number: 'TX202607230097')],
+      );
+      await tester.pumpWidget(
+        MaterialApp(
+          supportedLocales: const [Locale("ko")],
+          localizationsDelegates: GlobalMaterialLocalizations.delegates,
+          home: Scaffold(body: DriverJobsPage(api: api)),
+        ),
+      );
+      await tester.pumpAndSettle();
 
-    await tester.tap(find.widgetWithText(FilledButton, '수락 / รับงาน'));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 300));
+      await tester.tap(find.widgetWithText(FilledButton, '수락'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
 
-    expect(find.byType(AlertDialog), findsOneWidget);
-    expect(tester.takeException(), isNull);
-  });
+      expect(find.byType(AlertDialog), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    },
+  );
 
-  testWidgets('urgent ETA submit with mysql naive customerDecisionExpiresAt shows banner', (
-    tester,
-  ) async {
-    _useTallViewport(tester);
-    final api = FakeUrgentJobsApi(
-      initialToken: 'tok',
-      online: true,
-      customerDecisionExpiresAt: _mysqlNaiveMinutesFromNow(2),
-      openCalls: [urgentOpenCall(number: 'TX202607230096')],
-    );
-    await tester.pumpWidget(
-      MaterialApp(
-        locale: const Locale('ko'),
-        home: Scaffold(body: DriverJobsPage(api: api)),
-      ),
-    );
-    await tester.pumpAndSettle();
+  testWidgets(
+    'urgent ETA submit with mysql naive customerDecisionExpiresAt shows banner',
+    (tester) async {
+      _useTallViewport(tester);
+      final api = FakeUrgentJobsApi(
+        initialToken: 'tok',
+        online: true,
+        customerDecisionExpiresAt: _mysqlNaiveMinutesFromNow(2),
+        openCalls: [urgentOpenCall(number: 'TX202607230096')],
+      );
+      await tester.pumpWidget(
+        MaterialApp(
+          supportedLocales: const [Locale("ko")],
+          localizationsDelegates: GlobalMaterialLocalizations.delegates,
+          locale: const Locale('ko'),
+          home: Scaffold(body: DriverJobsPage(api: api)),
+        ),
+      );
+      await tester.pumpAndSettle();
 
-    await tester.tap(find.widgetWithText(FilledButton, '수락 / รับงาน'));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 300));
+      await tester.tap(find.widgetWithText(FilledButton, '수락'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
 
-    await tester.enterText(find.byType(TextFormField), '25');
-    await tester.tap(find.widgetWithText(TextButton, '제출 / ส่ง'));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 300));
+      await tester.enterText(find.byType(TextFormField), '25');
+      await tester.tap(find.widgetWithText(TextButton, '제출'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
 
-    expect(find.textContaining('고객 확인 대기 중'), findsOneWidget);
-    expect(find.textContaining('7:'), findsNothing);
-  });
+      expect(find.textContaining('고객 확인 대기 중'), findsOneWidget);
+      expect(find.textContaining('7:'), findsNothing);
+    },
+  );
 
-  testWidgets('legacy mislabeled customerDecisionExpiresAt does not crash banner', (
-    tester,
-  ) async {
-    _useTallViewport(tester);
-    final api = FakeUrgentJobsApi(
-      initialToken: 'tok',
-      online: true,
-      customerDecisionExpiresAt: _mislabeledIsoZMinutesFromNow(2),
-      openCalls: [urgentOpenCall(number: 'TX202607230095')],
-    );
-    await tester.pumpWidget(
-      MaterialApp(
-        locale: const Locale('ko'),
-        home: Scaffold(body: DriverJobsPage(api: api)),
-      ),
-    );
-    await tester.pumpAndSettle();
+  testWidgets(
+    'legacy mislabeled customerDecisionExpiresAt does not crash banner',
+    (tester) async {
+      _useTallViewport(tester);
+      final api = FakeUrgentJobsApi(
+        initialToken: 'tok',
+        online: true,
+        customerDecisionExpiresAt: _mislabeledIsoZMinutesFromNow(2),
+        openCalls: [urgentOpenCall(number: 'TX202607230095')],
+      );
+      await tester.pumpWidget(
+        MaterialApp(
+          supportedLocales: const [Locale("ko")],
+          localizationsDelegates: GlobalMaterialLocalizations.delegates,
+          locale: const Locale('ko'),
+          home: Scaffold(body: DriverJobsPage(api: api)),
+        ),
+      );
+      await tester.pumpAndSettle();
 
-    await tester.tap(find.widgetWithText(FilledButton, '수락 / รับงาน'));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 300));
+      await tester.tap(find.widgetWithText(FilledButton, '수락'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
 
-    await tester.enterText(find.byType(TextFormField), '25');
-    await tester.tap(find.widgetWithText(TextButton, '제출 / ส่ง'));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 300));
+      await tester.enterText(find.byType(TextFormField), '25');
+      await tester.tap(find.widgetWithText(TextButton, '제출'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
 
-    expect(find.textContaining('고객 확인 대기 중'), findsOneWidget);
-    expect(tester.takeException(), isNull);
-  });
+      expect(find.textContaining('고객 확인 대기 중'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    },
+  );
 
   testWidgets('urgent lock 409 removes card and shows message', (tester) async {
     _useTallViewport(tester);
@@ -191,11 +216,15 @@ void main() {
       openCalls: [urgentOpenCall(number: 'TX202607130100')],
     );
     await tester.pumpWidget(
-      MaterialApp(home: Scaffold(body: DriverJobsPage(api: api))),
+      MaterialApp(
+        supportedLocales: const [Locale("ko")],
+        localizationsDelegates: GlobalMaterialLocalizations.delegates,
+        home: Scaffold(body: DriverJobsPage(api: api)),
+      ),
     );
     await tester.pumpAndSettle();
 
-    await tester.tap(find.widgetWithText(FilledButton, '수락 / รับงาน'));
+    await tester.tap(find.widgetWithText(FilledButton, '수락'));
     await tester.pumpAndSettle();
 
     expect(api.lockCalls, 1);
@@ -218,24 +247,25 @@ void main() {
       openCalls: [urgentOpenCall(number: 'TX202607130101')],
     );
     await tester.pumpWidget(
-      MaterialApp(home: Scaffold(body: DriverJobsPage(api: api))),
+      MaterialApp(
+        supportedLocales: const [Locale("ko")],
+        localizationsDelegates: GlobalMaterialLocalizations.delegates,
+        home: Scaffold(body: DriverJobsPage(api: api)),
+      ),
     );
     await tester.pumpAndSettle();
 
-    await tester.tap(find.widgetWithText(FilledButton, '수락 / รับงาน'));
+    await tester.tap(find.widgetWithText(FilledButton, '수락'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 300));
 
     await tester.enterText(find.byType(TextFormField), '30');
-    await tester.tap(find.widgetWithText(TextButton, '제출 / ส่ง'));
+    await tester.tap(find.widgetWithText(TextButton, '제출'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 300));
 
     expect(find.byType(AlertDialog), findsOneWidget);
-    expect(
-      find.textContaining('이전 거절보다 더 빠른 도착 예상 시간'),
-      findsOneWidget,
-    );
+    expect(find.textContaining('이전 거절보다 더 빠른 도착 예상 시간'), findsOneWidget);
   });
 
   testWidgets('urgent ETA lock timer expiry closes dialog and shows notice', (
@@ -248,19 +278,20 @@ void main() {
       openCalls: [urgentOpenCall(number: 'TX202607130102')],
     );
     await tester.pumpWidget(
-      MaterialApp(home: Scaffold(body: DriverJobsPage(api: api))),
+      MaterialApp(
+        supportedLocales: const [Locale("ko")],
+        localizationsDelegates: GlobalMaterialLocalizations.delegates,
+        home: Scaffold(body: DriverJobsPage(api: api)),
+      ),
     );
     await tester.pumpAndSettle();
 
-    await tester.tap(find.widgetWithText(FilledButton, '수락 / รับงาน'));
+    await tester.tap(find.widgetWithText(FilledButton, '수락'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 300));
 
     expect(find.byType(AlertDialog), findsNothing);
-    expect(
-      find.textContaining('도착 예상 시간 입력 시간이 만료되었습니다'),
-      findsOneWidget,
-    );
+    expect(find.textContaining('도착 예상 시간 입력 시간이 만료되었습니다'), findsOneWidget);
   });
 
   testWidgets('urgent confirmed socket shows confirmation banner', (
@@ -273,7 +304,11 @@ void main() {
       openCalls: const [],
     );
     await tester.pumpWidget(
-      MaterialApp(home: Scaffold(body: DriverJobsPage(api: api))),
+      MaterialApp(
+        supportedLocales: const [Locale("ko")],
+        localizationsDelegates: GlobalMaterialLocalizations.delegates,
+        home: Scaffold(body: DriverJobsPage(api: api)),
+      ),
     );
     await tester.pumpAndSettle();
 
@@ -283,10 +318,7 @@ void main() {
     });
     await tester.pump();
 
-    expect(
-      find.textContaining('고객이 수락했습니다. 예약이 배정되었습니다'),
-      findsOneWidget,
-    );
+    expect(find.textContaining('고객이 수락했습니다. 예약이 배정되었습니다'), findsOneWidget);
   });
 }
 

@@ -7,7 +7,9 @@ import 'package:frontend/features/driver/services/driver_api_service.dart';
 import 'package:frontend/l10n/app_localizations.dart';
 
 void main() {
-  testWidgets('shows vehicle cards with approval status badges', (tester) async {
+  testWidgets('shows vehicle cards with approval status badges', (
+    tester,
+  ) async {
     await tester.pumpWidget(
       MaterialApp(
         locale: const Locale('en'),
@@ -25,14 +27,14 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.textContaining('차량 관리'), findsWidgets);
+    expect(find.textContaining('จัดการรถ'), findsWidgets);
     expect(find.text('ABC-111'), findsOneWidget);
     expect(find.text('XYZ-222'), findsOneWidget);
-    expect(find.textContaining('승인됨'), findsOneWidget);
-    expect(find.textContaining('승인 대기'), findsOneWidget);
-    expect(find.textContaining('거절됨'), findsOneWidget);
+    expect(find.textContaining('อนุมัติแล้ว'), findsOneWidget);
+    expect(find.textContaining('รออนุมัติ'), findsOneWidget);
+    expect(find.textContaining('ถูกปฏิเสธ'), findsOneWidget);
     expect(find.textContaining('서류 미비'), findsOneWidget);
-    expect(find.textContaining('차량 추가'), findsOneWidget);
+    expect(find.textContaining('เพิ่มรถ'), findsOneWidget);
   });
 }
 

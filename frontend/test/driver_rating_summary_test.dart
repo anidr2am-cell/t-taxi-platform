@@ -52,10 +52,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(
-      find.text('평점을 불러올 수 없습니다\n(ไม่สามารถโหลดคะแนนได้)'),
-      findsOneWidget,
-    );
+    expect(find.text('ไม่สามารถโหลดคะแนนได้'), findsOneWidget);
     expect(find.text('average'), findsNothing);
   });
 

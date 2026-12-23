@@ -146,7 +146,20 @@ class _DriverShellPageState extends State<DriverShellPage> {
           title: RiderTitle(
             _suspended
                 ? _titleForIndex(l10n)
-                : const ['งานของฉัน', 'งานใหม่', 'รายได้', 'บัญชี'][_index],
+                : [
+                    (Localizations.localeOf(context).languageCode == 'ko'
+                        ? '내 운행'
+                        : 'งานของฉัน'),
+                    (Localizations.localeOf(context).languageCode == 'ko'
+                        ? '신규콜'
+                        : 'งานใหม่'),
+                    (Localizations.localeOf(context).languageCode == 'ko'
+                        ? '수입'
+                        : 'รายได้'),
+                    (Localizations.localeOf(context).languageCode == 'ko'
+                        ? '계정'
+                        : 'บัญชี'),
+                  ][_index],
           ),
         ),
         body: Column(
@@ -198,24 +211,32 @@ class _DriverShellPageState extends State<DriverShellPage> {
                   NavigationDestination(
                     icon: const Icon(Icons.payments_outlined),
                     selectedIcon: const Icon(Icons.payments),
-                    label: 'รายได้',
+                    label: (Localizations.localeOf(context).languageCode == 'ko'
+                        ? '수입'
+                        : 'รายได้'),
                   ),
                   NavigationDestination(
                     icon: const Icon(Icons.person_outline),
                     selectedIcon: const Icon(Icons.person),
-                    label: 'บัญชี',
+                    label: (Localizations.localeOf(context).languageCode == 'ko'
+                        ? '계정'
+                        : 'บัญชี'),
                   ),
                 ]
               : [
-                  const NavigationDestination(
+                  NavigationDestination(
                     icon: Icon(Icons.assignment_outlined),
                     selectedIcon: Icon(Icons.assignment),
-                    label: 'งานใหม่',
+                    label: (Localizations.localeOf(context).languageCode == 'ko'
+                        ? '신규콜'
+                        : 'งานใหม่'),
                   ),
-                  const NavigationDestination(
+                  NavigationDestination(
                     icon: Icon(Icons.directions_car_outlined),
                     selectedIcon: Icon(Icons.directions_car),
-                    label: 'งานของฉัน',
+                    label: (Localizations.localeOf(context).languageCode == 'ko'
+                        ? '내 운행'
+                        : 'งานของฉัน'),
                   ),
                   NavigationDestination(
                     icon: Badge(
@@ -228,12 +249,16 @@ class _DriverShellPageState extends State<DriverShellPage> {
                       label: Text('$_settlementBadge'),
                       child: const Icon(Icons.payments),
                     ),
-                    label: 'รายได้',
+                    label: (Localizations.localeOf(context).languageCode == 'ko'
+                        ? '수입'
+                        : 'รายได้'),
                   ),
                   NavigationDestination(
                     icon: const Icon(Icons.person_outline),
                     selectedIcon: const Icon(Icons.person),
-                    label: 'บัญชี',
+                    label: (Localizations.localeOf(context).languageCode == 'ko'
+                        ? '계정'
+                        : 'บัญชี'),
                   ),
                 ],
         ),

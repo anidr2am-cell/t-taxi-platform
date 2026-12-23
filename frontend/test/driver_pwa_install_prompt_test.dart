@@ -30,7 +30,7 @@ void main() {
     expect(find.text('ติดตั้งตอนนี้'), findsOneWidget);
   });
 
-  testWidgets('driver install prompt stays Thai when locale is Korean', (
+  testWidgets('driver install prompt uses Korean after selection', (
     tester,
   ) async {
     final service = _FakePwaInstallService(canPromptInstallValue: true);
@@ -40,9 +40,9 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('ติดตั้งแอป T-Ride Driver'), findsOneWidget);
-    expect(find.text('ติดตั้งตอนนี้'), findsOneWidget);
-    expect(find.text('T-Ride 기사 앱 설치'), findsNothing);
+    expect(find.text('ติดตั้งแอป T-Ride Driver'), findsNothing);
+    expect(find.text('지금 설치'), findsOneWidget);
+    expect(find.text('T-Ride 기사 앱 설치'), findsOneWidget);
   });
 
   testWidgets('driver install prompt stays Thai when locale is English', (

@@ -38,14 +38,27 @@ class FcmTokenService {
     required FcmMessagingClient messaging,
     required NotificationDataSource notificationApi,
     required TokenStorage storage,
+    this.languageCode,
     PackageInfoProvider? packageInfoProvider,
     Duration registrationRetryCooldown = const Duration(minutes: 5),
   }) : _messaging = messaging,
        _notificationApi = notificationApi,
        _storage = storage,
-       _packageInfoProvider =
-           packageInfoProvider ?? PackageInfo.fromPlatform,
+       _packageInfoProvider = packageInfoProvider ?? PackageInfo.fromPlatform,
        _registrationRetryCooldown = registrationRetryCooldown;
+
+  final String Function()? languageCode;
+  Future<void> syncLanguage() async {
+    try {
+      await _registerInFlight;
+      final token = _lastRegisteredToken;
+      if (token != null && await _storage.read() != null)
+        await _registerToken(token);
+    } catch (_) {
+      // Retry at the next normal registration.
+      _lastRegisteredToken = null;
+    }
+  }
 
   final FcmMessagingClient _messaging;
   final NotificationDataSource _notificationApi;
@@ -109,7 +122,11 @@ class FcmTokenService {
           _lastRegistrationAttemptAt = DateTime.now();
           await _registerToken(token);
         } catch (error, stackTrace) {
-          _logFailure('FCM token refresh registration failed', error, stackTrace);
+          _logFailure(
+            'FCM token refresh registration failed',
+            error,
+            stackTrace,
+          );
         }
       },
       onError: (Object error, StackTrace stackTrace) {
@@ -123,6 +140,11 @@ class FcmTokenService {
     final appVersion = packageInfo.version.trim();
     final registered = await _notificationApi.registerDevice(
       token: token,
+      deviceName: languageCode == null
+          ? null
+          : languageCode!() == 'ko'
+          ? 'TRider Driver Android (ko)'
+          : 'TRider Driver Android (th)',
       appVersion: appVersion.isEmpty ? null : appVersion,
     );
     await _storage.writeNotificationDeviceId(registered.deviceId);

@@ -1321,17 +1321,17 @@ class _SettlementPromptDialog extends StatelessWidget {
               const SizedBox(height: AppTokens.spaceSm),
               if ((payment['bankName'] as String? ?? '').isNotEmpty)
                 AppUi.summaryRow(
-                  label: l10n.t('admin_settings_bank_name'),
+                  label: l10n.t('driver_application_bank_name'),
                   value: payment['bankName'] as String,
                 ),
               if ((payment['accountName'] as String? ?? '').isNotEmpty)
                 AppUi.summaryRow(
-                  label: l10n.t('admin_settings_account_name'),
+                  label: l10n.t('driver_application_bank_account_holder'),
                   value: payment['accountName'] as String,
                 ),
               if ((payment['accountNumber'] as String? ?? '').isNotEmpty)
                 AppUi.summaryRow(
-                  label: l10n.t('admin_settings_account_number'),
+                  label: l10n.t('driver_application_bank_account_number'),
                   value: payment['accountNumber'] as String,
                 ),
               if ((payment['promptPayNumber'] as String? ?? '').isNotEmpty)

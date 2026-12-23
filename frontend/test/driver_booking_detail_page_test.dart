@@ -13,12 +13,12 @@ import 'package:frontend/features/driver_settlement/services/driver_settlement_a
 import 'package:frontend/l10n/app_localizations.dart';
 import 'package:geolocator/geolocator.dart';
 
-const _releaseAssignmentButtonLabel = '배정 반납 / คืนงานที่ได้รับมอบหมาย';
+const _releaseAssignmentButtonLabel = 'คืนงานที่ได้รับมอบหมาย';
 const _releaseAssignmentDialogTitle =
-    '이 예약의 배정을 반납하시겠습니까?\n(ต้องการคืนงานที่ได้รับมอบหมายสำหรับการจองนี้หรือไม่)';
-const _releaseAssignmentDialogCancel = '유지 / คงไว้';
-const _releaseReasonScheduleConflict = '일정 충돌 / ตารางงานซ้ำซ้อน';
-const _releaseReasonAccident = '사고 / อุบัติเหตุ';
+    'ต้องการคืนงานที่ได้รับมอบหมายสำหรับการจองนี้หรือไม่';
+const _releaseAssignmentDialogCancel = 'คงไว้';
+const _releaseReasonScheduleConflict = 'ตารางงานซ้ำซ้อน';
+const _releaseReasonAccident = 'อุบัติเหตุ';
 
 void main() {
   for (final requested in [true, false]) {
@@ -63,17 +63,14 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(
-      find.widgetWithText(FilledButton, '운행 준비 확인 / ยืนยันว่าพร้อมปฏิบัติงาน'),
+      find.widgetWithText(FilledButton, 'ยืนยันว่าพร้อมปฏิบัติงาน'),
       findsOneWidget,
     );
     expect(
       find.widgetWithText(OutlinedButton, _releaseAssignmentButtonLabel),
       findsOneWidget,
     );
-    expect(
-      find.widgetWithText(FilledButton, '픽업지 도착 / ถึงจุดรับแล้ว'),
-      findsNothing,
-    );
+    expect(find.widgetWithText(FilledButton, 'ถึงจุดรับแล้ว'), findsNothing);
   });
 
   testWidgets('shows confirmed trip time in Bangkok wall-clock format', (
@@ -111,26 +108,20 @@ void main() {
       await tester.pumpAndSettle();
 
       await tester.tap(
-        find.widgetWithText(FilledButton, '운행 준비 확인 / ยืนยันว่าพร้อมปฏิบัติงาน'),
+        find.widgetWithText(FilledButton, 'ยืนยันว่าพร้อมปฏิบัติงาน'),
       );
       await tester.pumpAndSettle();
       await tester.tap(
         find.descendant(
           of: find.byType(AlertDialog),
-          matching: find.widgetWithText(
-            FilledButton,
-            '운행 확정 / ยืนยัน',
-          ),
+          matching: find.widgetWithText(FilledButton, 'ยืนยัน'),
         ),
       );
       await tester.pumpAndSettle();
 
       expect(api.acceptCalls, 1);
       expect(
-        find.widgetWithText(
-          FilledButton,
-          '픽업지로 출발 / ออกเดินทางไปรับลูกค้า',
-        ),
+        find.widgetWithText(FilledButton, 'ออกเดินทางไปรับลูกค้า'),
         findsOneWidget,
       );
     },
@@ -163,11 +154,9 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    await tester.tap(
-      find.widgetWithText(FilledButton, '픽업지 도착 / ถึงจุดรับแล้ว'),
-    );
+    await tester.tap(find.widgetWithText(FilledButton, 'ถึงจุดรับแล้ว'));
     await tester.pumpAndSettle();
-    await tester.tap(find.widgetWithText(FilledButton, '도착 / ถึงแล้ว'));
+    await tester.tap(find.widgetWithText(FilledButton, 'ถึงแล้ว'));
     await tester.pumpAndSettle();
 
     expect(find.textContaining('current trip stage'), findsOneWidget);
@@ -188,16 +177,12 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    await tester.tap(
-      find
-          .widgetWithText(FilledButton, '운행 종료 / ยืนยันจบงาน')
-          .first,
-    );
+    await tester.tap(find.widgetWithText(FilledButton, 'ยืนยันจบงาน').first);
     await tester.pumpAndSettle();
     await tester.tap(
       find.descendant(
         of: find.byType(AlertDialog),
-        matching: find.widgetWithText(FilledButton, '운행 종료 / จบการเดินทาง'),
+        matching: find.widgetWithText(FilledButton, 'จบการเดินทาง'),
       ),
     );
     await tester.pumpAndSettle();
@@ -221,10 +206,7 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    expect(
-      find.widgetWithText(FilledButton, '픽업지 도착 / ถึงจุดรับแล้ว'),
-      findsOneWidget,
-    );
+    expect(find.widgetWithText(FilledButton, 'ถึงจุดรับแล้ว'), findsOneWidget);
   });
 
   testWidgets('shows customer onboard after arrival', (tester) async {
@@ -240,7 +222,7 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(
-      find.widgetWithText(FilledButton, '고객 탑승 확인 / รับลูกค้าขึ้นรถแล้ว'),
+      find.widgetWithText(FilledButton, 'รับลูกค้าขึ้นรถแล้ว'),
       findsOneWidget,
     );
   });
@@ -254,29 +236,34 @@ void main() {
     await tester.pumpWidget(_wrap(api));
     await tester.pumpAndSettle();
 
-    await tester.tap(
-      find.widgetWithText(FilledButton, '고객 탑승 확인 / รับลูกค้าขึ้นรถแล้ว'),
-    );
+    await tester.tap(find.widgetWithText(FilledButton, 'รับลูกค้าขึ้นรถแล้ว'));
     await tester.pumpAndSettle();
 
     expect(api.markPickedUpCalls, 0);
-    expect(find.text(AppLocalizations('th').t('driver_confirm_mark_picked_up_title')), findsOneWidget);
-    expect(find.text(AppLocalizations('th').t('driver_confirm_mark_picked_up_message')), findsOneWidget);
+    expect(
+      find.text(
+        AppLocalizations('th').t('driver_confirm_mark_picked_up_title'),
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.text(
+        AppLocalizations('th').t('driver_confirm_mark_picked_up_message'),
+      ),
+      findsOneWidget,
+    );
 
     await tester.tap(
       find.descendant(
         of: find.byType(AlertDialog),
-        matching: find.widgetWithText(FilledButton, '탑승 확인 / ยืนยันขึ้นรถ'),
+        matching: find.widgetWithText(FilledButton, 'ยืนยันขึ้นรถ'),
       ),
     );
     await tester.pumpAndSettle();
 
     expect(api.markPickedUpCalls, 1);
     expect(api.detailCalls, greaterThan(1));
-    expect(
-      find.widgetWithText(FilledButton, '운행 종료 / ยืนยันจบงาน'),
-      findsOneWidget,
-    );
+    expect(find.widgetWithText(FilledButton, 'ยืนยันจบงาน'), findsOneWidget);
   });
 
   testWidgets('shows end trip after pickup', (tester) async {
@@ -288,10 +275,7 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    expect(
-      find.widgetWithText(FilledButton, '운행 종료 / ยืนยันจบงาน'),
-      findsOneWidget,
-    );
+    expect(find.widgetWithText(FilledButton, 'ยืนยันจบงาน'), findsOneWidget);
   });
 
   testWidgets('detail direct entry starts location after online status loads', (
@@ -393,23 +377,21 @@ void main() {
       await tester.pumpWidget(_wrap(api, settlementApi: settlementApi));
       await tester.pumpAndSettle();
 
-      await tester.tap(
-        find.widgetWithText(
-          FilledButton,
-          '운행 종료 / ยืนยันจบงาน',
-        ),
-      );
+      await tester.tap(find.widgetWithText(FilledButton, 'ยืนยันจบงาน'));
       await tester.pumpAndSettle();
 
       expect(api.endTripCalls, 0);
-      expect(find.text(AppLocalizations('th').t('driver_confirm_end_trip_title')), findsOneWidget);
+      expect(
+        find.text(AppLocalizations('th').t('driver_confirm_end_trip_title')),
+        findsOneWidget,
+      );
       expect(find.text('THB 1,300'), findsWidgets);
-      expect(find.textContaining('기사에게 현장 결제'), findsOneWidget);
+      expect(find.textContaining('ชำระกับคนขับที่จุดหมาย'), findsOneWidget);
 
       await tester.tap(
         find.descendant(
           of: find.byType(AlertDialog),
-          matching: find.widgetWithText(FilledButton, '운행 종료 / จบการเดินทาง'),
+          matching: find.widgetWithText(FilledButton, 'จบการเดินทาง'),
         ),
       );
       await tester.pumpAndSettle();
@@ -417,15 +399,18 @@ void main() {
       expect(api.endTripCalls, 1);
       expect(api.detailCalls, greaterThan(1));
       expect(settlementApi.detailCalls, greaterThanOrEqualTo(1));
-      expect(find.text(AppLocalizations('th').t('driver_settlement_popup_title')), findsOneWidget);
+      expect(
+        find.text(AppLocalizations('th').t('driver_settlement_popup_title')),
+        findsOneWidget,
+      );
       expect(find.text('THB 200'), findsWidgets);
       expect(find.text('SCB'), findsOneWidget);
       expect(find.text('T-Ride'), findsOneWidget);
       expect(find.text('1234567890'), findsOneWidget);
       expect(find.text('0999999999'), findsOneWidget);
       expect(find.byType(Image), findsOneWidget);
-      expect(find.textContaining('송금증 업로드'), findsOneWidget);
-      expect(find.textContaining('신규 배차'), findsOneWidget);
+      expect(find.textContaining('อัปโหลดสลิปโอนเงิน'), findsOneWidget);
+      expect(find.textContaining('ก่อนรับงานถัดไป'), findsOneWidget);
     },
   );
 
@@ -441,20 +426,11 @@ void main() {
     await tester.pump(const Duration(milliseconds: 100));
 
     expect(
-      find.widgetWithText(
-        FilledButton,
-        '픽업지로 출발 / ออกเดินทางไปรับลูกค้า',
-      ),
+      find.widgetWithText(FilledButton, 'ออกเดินทางไปรับลูกค้า'),
       findsNothing,
     );
-    expect(
-      find.widgetWithText(FilledButton, '픽업지 도착 / ถึงจุดรับแล้ว'),
-      findsNothing,
-    );
-    expect(
-      find.widgetWithText(FilledButton, '운행 종료 / ยืนยันจบงาน'),
-      findsNothing,
-    );
+    expect(find.widgetWithText(FilledButton, 'ถึงจุดรับแล้ว'), findsNothing);
+    expect(find.widgetWithText(FilledButton, 'ยืนยันจบงาน'), findsNothing);
   });
 
   testWidgets(
@@ -478,11 +454,22 @@ void main() {
 
       expect(find.byKey(const Key('driverRouteMap')), findsOneWidget);
       expect(find.text('THB 1,300'), findsWidgets);
-      expect(find.textContaining('관리자가 피켓 직원에게 직접 지시'), findsOneWidget);
-      expect(find.textContaining('회사에 납부할 수수료'), findsOneWidget);
-      expect(find.textContaining('피켓 직원 비용 (관리자 지급)'), findsOneWidget);
+      expect(
+        find.textContaining(
+          'ผู้ดูแลสั่งงานเจ้าหน้าที่ถือป้ายโดยตรง คนขับไม่ต้องยื่นคำขอหรือสำรองจ่าย',
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.textContaining('ค่าคอมมิชชันที่ต้องชำระให้บริษัท'),
+        findsOneWidget,
+      );
+      expect(
+        find.textContaining('ค่าป้ายที่ผู้ดูแลจ่ายให้เจ้าหน้าที่'),
+        findsOneWidget,
+      );
       expect(find.text('THB 100'), findsOneWidget);
-      expect(find.textContaining('기사 예상 수입'), findsOneWidget);
+      expect(find.textContaining('รายได้โดยประมาณของคนขับ'), findsOneWidget);
     },
   );
 
@@ -529,41 +516,42 @@ void main() {
     expect(find.textContaining('Google Maps'), findsWidgets);
   });
 
-  testWidgets('detail prefers nameTh over English pickup and destination names', (
-    tester,
-  ) async {
-    _useTallViewport(tester);
-    await tester.pumpWidget(
-      _wrap(
-        _FakeDriverApi(
-          detail: _booking(
-            status: 'DRIVER_ASSIGNED',
-            actions: ['VIEW_DETAILS'],
-            pickupLocation: const DriverBookingLocation(
-              name: 'BKK — Suvarnabhumi Airport',
-              nameTh: 'ท่าอากาศยานสุวรรณภูมิ',
-              address: '999 Moo 1 Nong Prue, Bang Phli, Samut Prakan 10540',
-              latitude: 13.69,
-              longitude: 100.7501,
-            ),
-            destinationLocation: const DriverBookingLocation(
-              name: 'Hilton Pattaya',
-              nameTh: 'โรงแรมฮilton พัทยา',
-              address: '333/101 Beach Road, Pattaya City, Chon Buri 20260',
-              latitude: 12.934,
-              longitude: 100.883,
+  testWidgets(
+    'detail prefers nameTh over English pickup and destination names',
+    (tester) async {
+      _useTallViewport(tester);
+      await tester.pumpWidget(
+        _wrap(
+          _FakeDriverApi(
+            detail: _booking(
+              status: 'DRIVER_ASSIGNED',
+              actions: ['VIEW_DETAILS'],
+              pickupLocation: const DriverBookingLocation(
+                name: 'BKK — Suvarnabhumi Airport',
+                nameTh: 'ท่าอากาศยานสุวรรณภูมิ',
+                address: '999 Moo 1 Nong Prue, Bang Phli, Samut Prakan 10540',
+                latitude: 13.69,
+                longitude: 100.7501,
+              ),
+              destinationLocation: const DriverBookingLocation(
+                name: 'Hilton Pattaya',
+                nameTh: 'โรงแรมฮilton พัทยา',
+                address: '333/101 Beach Road, Pattaya City, Chon Buri 20260',
+                latitude: 12.934,
+                longitude: 100.883,
+              ),
             ),
           ),
         ),
-      ),
-    );
-    await tester.pumpAndSettle();
+      );
+      await tester.pumpAndSettle();
 
-    expect(find.text('ท่าอากาศยานสุวรรณภูมิ'), findsOneWidget);
-    expect(find.text('โรงแรมฮilton พัทยา'), findsOneWidget);
-    expect(find.text('BKK — Suvarnabhumi Airport'), findsNothing);
-    expect(find.text('Hilton Pattaya'), findsNothing);
-  });
+      expect(find.text('ท่าอากาศยานสุวรรณภูมิ'), findsOneWidget);
+      expect(find.text('โรงแรมฮilton พัทยา'), findsOneWidget);
+      expect(find.text('BKK — Suvarnabhumi Airport'), findsNothing);
+      expect(find.text('Hilton Pattaya'), findsNothing);
+    },
+  );
 
   testWidgets(
     'detail map still renders when only one endpoint has coordinates',
@@ -689,7 +677,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.textContaining('항공편 도착 기준 시각'), findsOneWidget);
+    expect(find.textContaining('เวลาอ้างอิงเที่ยวบินถึง'), findsOneWidget);
     expect(find.text('2026-07-01 10:15:00'), findsOneWidget);
     expect(find.text('2026-07-01T02:15:00.000Z'), findsOneWidget);
   });
@@ -711,7 +699,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.textContaining('차량 출발 기준 시각'), findsOneWidget);
+    expect(find.textContaining('เวลาอ้างอิงออกเดินทาง'), findsOneWidget);
     expect(find.text('2026-07-01 09:30:00'), findsWidgets);
   });
 
@@ -725,10 +713,7 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(
-      find.widgetWithText(
-        FilledButton,
-        '픽업지로 출발 / ออกเดินทางไปรับลูกค้า',
-      ),
+      find.widgetWithText(FilledButton, 'ออกเดินทางไปรับลูกค้า'),
       findsNothing,
     );
   });
@@ -758,10 +743,7 @@ void main() {
         find.widgetWithText(FilledButton, 'Confirm ready for job'),
         findsNothing,
       );
-      expect(
-        find.widgetWithText(FilledButton, 'Head to pickup'),
-        findsNothing,
-      );
+      expect(find.widgetWithText(FilledButton, 'Head to pickup'), findsNothing);
     },
   );
 
@@ -785,7 +767,9 @@ void main() {
 
     expect(find.text(_releaseAssignmentDialogTitle), findsOneWidget);
     expect(
-      find.textContaining('고객 예약은 유지되며'),
+      find.textContaining(
+        'การจองของลูกค้ายังคงอยู่ และจะมอบหมายให้คนขับท่านอื่น',
+      ),
       findsOneWidget,
     );
 
@@ -813,7 +797,9 @@ void main() {
       find.widgetWithText(OutlinedButton, _releaseAssignmentButtonLabel),
     );
     await tester.pumpAndSettle();
-    await tester.tap(find.widgetWithText(TextButton, _releaseAssignmentDialogCancel));
+    await tester.tap(
+      find.widgetWithText(TextButton, _releaseAssignmentDialogCancel),
+    );
     await tester.pumpAndSettle();
 
     expect(api.releaseCalls, 0);
@@ -892,7 +878,9 @@ void main() {
       findsOneWidget,
     );
     expect(
-      find.textContaining('픽업까지 2시간 이내'),
+      find.textContaining(
+        'ภายใน 2 ชั่วโมงก่อนรับลูกค้า จะคืนงานได้เฉพาะกรณีฉุกเฉินเท่านั้น',
+      ),
       findsWidgets,
     );
   });
@@ -910,8 +898,11 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    expect(find.text('Booking information could not be found.'), findsOneWidget);
-    expect(find.text('다시 시도 / ลองอีกครั้ง'), findsOneWidget);
+    expect(
+      find.text('Booking information could not be found.'),
+      findsOneWidget,
+    );
+    expect(find.text('ลองอีกครั้ง'), findsOneWidget);
   });
 
   testWidgets('customer cancel reason shows assignment ended guidance', (
@@ -965,12 +956,15 @@ void main() {
 
     await tester.drag(find.byType(ListView).first, const Offset(0, -1200));
     await tester.pumpAndSettle();
-    expect(find.text('고객에게 메시지 보내기 / ส่งข้อความหาลูกค้า'), findsNothing);
+    expect(find.text('ส่งข้อความหาลูกค้า'), findsNothing);
     expect(
       find.byKey(const ValueKey('driverCustomerContactAdminButton')),
       findsOneWidget,
     );
-    expect(find.textContaining('고객 연락은 관리자를 통해 진행합니다.'), findsOneWidget);
+    expect(
+      find.textContaining('การติดต่อลูกค้าดำเนินการผ่านผู้ดูแล'),
+      findsOneWidget,
+    );
   });
 }
 

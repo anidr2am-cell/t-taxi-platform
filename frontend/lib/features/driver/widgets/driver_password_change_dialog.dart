@@ -35,7 +35,8 @@ class _DriverPasswordChangeDialogState
     super.dispose();
   }
 
-  String _text(String ko, String th) => '$ko / $th';
+  String _text(String ko, String th) =>
+      Localizations.localeOf(context).languageCode == 'ko' ? ko : th;
 
   Future<void> _submit() async {
     if (_submitting || !_form.currentState!.validate()) return;

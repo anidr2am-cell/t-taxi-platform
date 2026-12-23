@@ -177,7 +177,7 @@ class AppLocalizations {
   String get negotiationCancelled =>
       _s('협상이 취소되었습니다.', 'การเจรจาถูกยกเลิกแล้ว');
   String get etaInputExpired =>
-      _s('ETA 입력 시간이 만료되었습니다.', 'หมดเวลากรอก ETA แล้ว');
+      _s('ETA 입력 시간이 만료되었습니다.', 'หมดเวลากรอก เวลาที่คาดว่าจะถึงจุดรับ แล้ว');
   String get requestPassedToOtherDriver =>
       _s('다른 기사에게 넘어간 요청입니다.', 'คำขอนี้ไปอยู่กับคนขับคนอื่นแล้ว');
   String get otherDriverAlreadyAcceptedCall =>
@@ -193,13 +193,13 @@ class AppLocalizations {
   String passengersCount(int count) => _s('$count명', '$count คน');
   String previousRejectionRequiresEtaUnder(int minimumMinutes) => _s(
         '이전 거절로 $minimumMinutes분 미만 ETA 필요',
-        'ถูกปฏิเสธก่อนหน้า ต้องใส่ ETA น้อยกว่า $minimumMinutes นาที',
+        'ถูกปฏิเสธก่อนหน้า ต้องใส่ เวลาที่คาดว่าจะถึงจุดรับ น้อยกว่า $minimumMinutes นาที',
       );
   String vehicleExactMatch(String vehicleMatchType) =>
-      _s('$vehicleMatchType · 정확 일치', '$vehicleMatchType · ตรงตามที่จอง');
+      _s('정확 일치', 'ตรงตามที่จอง');
   String vehicleCompatibleUpgrade(String vehicleMatchType) => _s(
-        '$vehicleMatchType · 호환 업그레이드',
-        '$vehicleMatchType · อัปเกรดที่ใช้ได้',
+        '호환 업그레이드',
+        'อัปเกรดที่ใช้ได้',
       );
   String vehicleTypeAndPassengers(String vehicleTypeName, int count) => _s(
         '$vehicleTypeName · $count명',
@@ -224,9 +224,9 @@ class AppLocalizations {
       _s('남은 시간 $countdown', 'เวลาเหลือ $countdown');
   String previousRejectionEtaRequiredFull(int minimumMinutes) => _s(
         '이전 거절로 $minimumMinutes분 미만 ETA가 필요합니다.',
-        'ถูกปฏิเสธก่อนหน้า ต้องใส่ ETA น้อยกว่า $minimumMinutes นาที',
+        'ถูกปฏิเสธก่อนหน้า ต้องใส่ เวลาที่คาดว่าจะถึงจุดรับ น้อยกว่า $minimumMinutes นาที',
       );
-  String get etaMinutesLabel => _s('ETA (분)', 'ETA (นาที)');
+  String get etaMinutesLabel => _s('ETA (분)', 'เวลาที่คาดว่าจะถึงจุดรับ (นาที)');
   String get etaMinimumIntegerError =>
       _s('1분 이상의 정수를 입력해 주세요.', 'กรุณากรอกตัวเลขเต็มอย่างน้อย 1 นาที');
   String etaMustBeUnderMinutes(int minimumMinutes) => _s(
@@ -240,7 +240,7 @@ class AppLocalizations {
             '서버의 잠금은 즉시 해제되지 않으며, ETA를 제출하지 않으면 '
             '3분 이내 자동으로 취소됩니다.',
         'กำลังเจรจางานด่วนอยู่ ต้องการออกจากหน้านี้หรือไม่?\n'
-            'ระบบยังไม่ปลดล็อกทันที หากไม่ส่ง ETA '
+            'ระบบยังไม่ปลดล็อกทันที หากไม่ส่ง เวลาที่คาดว่าจะถึงจุดรับ '
             'จะถูกยกเลิกอัตโนมัติภายใน 3 นาที',
       );
   String get continueNegotiation => _s('계속 진행', 'ดำเนินการต่อ');
@@ -1017,10 +1017,10 @@ class AppLocalizations {
   String get errorUrgentNotBroadcasting =>
       _s('더 이상 수락할 수 없는 긴급콜입니다.', 'งานด่วนนี้รับไม่ได้แล้ว');
   String get errorUrgentEtaInvalid =>
-      _s('ETA를 1분 이상의 정수로 입력해 주세요.', 'กรอก ETA เป็นตัวเลขเต็มอย่างน้อย 1 นาที');
+      _s('ETA를 1분 이상의 정수로 입력해 주세요.', 'กรอก เวลาที่คาดว่าจะถึงจุดรับ เป็นตัวเลขเต็มอย่างน้อย 1 นาที');
   String get errorUrgentEtaExceedsPickupWindow => _s(
         '픽업까지 남은 시간보다 짧은 ETA를 입력해 주세요.',
-        'ETA ต้องน้อยกว่าเวลาที่เหลือก่อนรับ',
+        'เวลาที่คาดว่าจะถึงจุดรับ ต้องน้อยกว่าเวลาที่เหลือก่อนรับ',
       );
   String get errorUrgentNotLockedDriver =>
       _s('다른 기사에게 넘어간 요청입니다.', 'คำขอนี้ไปอยู่กับคนขับคนอื่นแล้ว');
@@ -1031,10 +1031,10 @@ class AppLocalizations {
   String get errorUrgentNotLocked =>
       _s('긴급콜 잠금이 이미 종료되었습니다.', 'ล็อกงานด่วนหมดอายุแล้ว');
   String get errorUrgentEtaExpired =>
-      _s('ETA 입력 시간이 만료되었습니다.', 'หมดเวลากรอก ETA แล้ว');
+      _s('ETA 입력 시간이 만료되었습니다.', 'หมดเวลากรอก เวลาที่คาดว่าจะถึงจุดรับ แล้ว');
   String get errorUrgentEtaNotFastEnough => _s(
         '이전 제안보다 더 빠른 ETA를 입력해 주세요.',
-        'กรอก ETA ให้เร็วกว่าครั้งก่อน',
+        'กรอก เวลาที่คาดว่าจะถึงจุดรับ ให้เร็วกว่าครั้งก่อน',
       );
   String get errorConflict => _s(
         '예약 상태가 변경되었습니다. 최신 정보를 다시 확인해 주세요.',

@@ -34,12 +34,21 @@ class DriverOpenCallSummary extends StatelessWidget {
       origin: _place(from, fallbackAddress: call.origin),
       destination: _place(to, fallbackAddress: call.destination),
       vehicle: call.vehicleTypeName,
-      people: '${call.passengerCount} คน',
+      people: (Localizations.localeOf(context).languageCode == 'ko'
+          ? '${call.passengerCount}명'
+          : '${call.passengerCount} คน'),
       bags: luggage == null
-          ? 'ไม่ระบุ'
-          : '${count('carriers20Inch') + count('carriers24InchPlus')} ใบ',
+          ? (Localizations.localeOf(context).languageCode == 'ko'
+                ? '미입력'
+                : 'ไม่ระบุ')
+          : (Localizations.localeOf(context).languageCode == 'ko'
+                ? '${count('carriers20Inch') + count('carriers24InchPlus')}개'
+                : '${count('carriers20Inch') + count('carriers24InchPlus')} ใบ'),
       extra: [
-        if (golf > 0) 'ถุงกอล์ฟ $golf',
+        if (golf > 0)
+          (Localizations.localeOf(context).languageCode == 'ko'
+              ? '골프백 $golf'
+              : 'ถุงกอล์ฟ $golf'),
         if (detail && luggage != null)
           '20″ ${count('carriers20Inch')} · 24″+ ${count('carriers24InchPlus')}',
         luggage?['specialItems']?.toString() ?? '',

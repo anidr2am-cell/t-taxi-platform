@@ -526,7 +526,7 @@ class NotificationRepository {
     }
     const [rows] = await this.pool.query(
       `
-        SELECT id, fcm_token
+        SELECT id, fcm_token, device_name
         FROM notification_devices
         WHERE ${where.join(' AND ')}
         ORDER BY last_seen_at DESC, id DESC

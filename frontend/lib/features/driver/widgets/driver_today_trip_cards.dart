@@ -62,7 +62,7 @@ class _DriverTodayRouteEndpoint extends StatelessWidget {
 
     if (displayName == null || displayName.isEmpty) {
       return Text(
-        '$prefix - ${fallbackAddress.trim().isEmpty ? 'ไม่มีข้อมูลสถานที่ / 위치 정보 없음' : fallbackAddress.trim()}',
+        '$prefix - ${fallbackAddress.trim().isEmpty ? (Localizations.localeOf(context).languageCode == 'ko' ? '위치 정보 없음' : 'ไม่มีข้อมูลสถานที่') : fallbackAddress.trim()}',
         maxLines: 2,
         overflow: TextOverflow.ellipsis,
         style: labelStyle,
@@ -139,10 +139,22 @@ class DriverTodayCurrentTripCard extends StatelessWidget {
     }
 
     final status = switch (booking.status) {
-      'ON_ROUTE' => 'กำลังไปรับลูกค้า',
-      'DRIVER_ARRIVED' => 'ถึงจุดรับแล้ว',
-      'PICKED_UP' => 'กำลังเดินทางไปจุดส่ง',
-      'DRIVER_ASSIGNED' => 'ได้รับมอบหมายแล้ว',
+      'ON_ROUTE' =>
+        (Localizations.localeOf(context).languageCode == 'ko'
+            ? '픽업 이동 중'
+            : 'กำลังไปรับลูกค้า'),
+      'DRIVER_ARRIVED' =>
+        (Localizations.localeOf(context).languageCode == 'ko'
+            ? '픽업 장소 도착'
+            : 'ถึงจุดรับแล้ว'),
+      'PICKED_UP' =>
+        (Localizations.localeOf(context).languageCode == 'ko'
+            ? '목적지 이동 중'
+            : 'กำลังเดินทางไปจุดส่ง'),
+      'DRIVER_ASSIGNED' =>
+        (Localizations.localeOf(context).languageCode == 'ko'
+            ? '배정 완료'
+            : 'ได้รับมอบหมายแล้ว'),
       _ => l10n.t(DriverUx.statusLabelKey(booking.status)),
     };
     return AppUi.surfaceCard(
@@ -158,12 +170,21 @@ class DriverTodayCurrentTripCard extends StatelessWidget {
             origin: place(pickup, booking.origin),
             destination: place(drop, booking.destination),
             vehicle: booking.vehicleTypeName,
-            people: '${booking.passengerCount} คน',
+            people: (Localizations.localeOf(context).languageCode == 'ko'
+                ? '${booking.passengerCount}명'
+                : '${booking.passengerCount} คน'),
             bags: luggage == null
-                ? 'ไม่ระบุ'
-                : '${count('carriers20Inch') + count('carriers24InchPlus')} ใบ',
+                ? (Localizations.localeOf(context).languageCode == 'ko'
+                      ? '미입력'
+                      : 'ไม่ระบุ')
+                : (Localizations.localeOf(context).languageCode == 'ko'
+                      ? '${count('carriers20Inch') + count('carriers24InchPlus')}개'
+                      : '${count('carriers20Inch') + count('carriers24InchPlus')} ใบ'),
             extra: [
-              if (count('golfBags') > 0) 'ถุงกอล์ฟ ${count('golfBags')}',
+              if (count('golfBags') > 0)
+                (Localizations.localeOf(context).languageCode == 'ko'
+                    ? '골프백 ${count('golfBags')}'
+                    : 'ถุงกอล์ฟ ${count('golfBags')}'),
               if (booking.customerDisplayName != null)
                 booking.customerDisplayName!,
               if (booking.nameSignRequested)
@@ -272,13 +293,17 @@ class DriverTodayTripListTile extends StatelessWidget {
           const SizedBox(height: 6),
           _RouteLine(
             origin: _DriverTodayRouteEndpoint(
-              prefix: 'จุดรับ / 출발지',
+              prefix: (Localizations.localeOf(context).languageCode == 'ko'
+                  ? '출발지'
+                  : 'จุดรับ'),
               location: booking.pickupLocation,
               fallbackAddress: booking.origin,
               compact: true,
             ),
             destination: _DriverTodayRouteEndpoint(
-              prefix: 'จุดส่ง / 도착지',
+              prefix: (Localizations.localeOf(context).languageCode == 'ko'
+                  ? '도착지'
+                  : 'จุดส่ง'),
               location: booking.destinationLocation,
               fallbackAddress: booking.destination,
               compact: true,

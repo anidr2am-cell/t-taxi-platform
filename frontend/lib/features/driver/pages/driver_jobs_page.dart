@@ -278,8 +278,12 @@ class _DriverJobsPageState extends State<DriverJobsPage>
           vehicle: vehicle == null
               ? ''
               : '${vehicle.vehicleTypeName} · ${vehicle.plateNumber}',
-          cancel: 'ย้อนกลับ',
-          confirm: 'ยืนยันรับงาน',
+          cancel: (Localizations.localeOf(context).languageCode == 'ko'
+              ? '돌아가기'
+              : 'ย้อนกลับ'),
+          confirm: (Localizations.localeOf(context).languageCode == 'ko'
+              ? '수락 확정'
+              : 'ยืนยันรับงาน'),
         ),
       ),
     );
@@ -449,9 +453,27 @@ class _DriverJobsPageState extends State<DriverJobsPage>
                   TabBar(
                     controller: _tabController,
                     tabs: [
-                      const Tab(text: 'งานใหม่'),
-                      const Tab(text: 'งานของฉัน'),
-                      const Tab(text: 'งานที่ผ่านมา'),
+                      Tab(
+                        text:
+                            (Localizations.localeOf(context).languageCode ==
+                                'ko'
+                            ? '신규콜'
+                            : 'งานใหม่'),
+                      ),
+                      Tab(
+                        text:
+                            (Localizations.localeOf(context).languageCode ==
+                                'ko'
+                            ? '내 운행'
+                            : 'งานของฉัน'),
+                      ),
+                      Tab(
+                        text:
+                            (Localizations.localeOf(context).languageCode ==
+                                'ko'
+                            ? '지난 운행'
+                            : 'งานที่ผ่านมา'),
+                      ),
                     ],
                   ),
                   Expanded(
@@ -817,7 +839,11 @@ class _OpenCallsSection extends StatelessWidget {
                                 ),
                               )
                             : const Icon(Icons.touch_app_outlined),
-                        label: const Text('ดูงานและรับงาน'),
+                        label: Text(
+                          (Localizations.localeOf(context).languageCode == 'ko'
+                              ? '상세 보기 및 수락'
+                              : 'ดูงานและรับงาน'),
+                        ),
                       ),
                     ),
                   ],

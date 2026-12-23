@@ -893,14 +893,21 @@ class _DetailBody extends StatelessWidget {
                     destination:
                         drop.nameTh ?? drop.name ?? booking.destination,
                     vehicle: vehicle,
-                    people: '${booking.passengerCount ?? '—'} คน',
+                    people:
+                        (Localizations.localeOf(context).languageCode == 'ko'
+                        ? '${booking.passengerCount ?? '—'}명'
+                        : '${booking.passengerCount ?? '—'} คน'),
                     bags:
                         bags.carriers20Inch == null &&
                             bags.carriers24InchPlus == null
                         ? '—'
-                        : '${(bags.carriers20Inch ?? 0) + (bags.carriers24InchPlus ?? 0)} ใบ',
+                        : (Localizations.localeOf(context).languageCode == 'ko'
+                              ? '${(bags.carriers20Inch ?? 0) + (bags.carriers24InchPlus ?? 0)}개'
+                              : '${(bags.carriers20Inch ?? 0) + (bags.carriers24InchPlus ?? 0)} ใบ'),
                     extra: (bags.golfBags ?? 0) > 0
-                        ? 'ถุงกอล์ฟ ${bags.golfBags}'
+                        ? (Localizations.localeOf(context).languageCode == 'ko'
+                              ? '골프백 ${bags.golfBags}'
+                              : 'ถุงกอล์ฟ ${bags.golfBags}')
                         : '',
                     collection:
                         active &&

@@ -126,7 +126,7 @@ class _DriverAccountPageState extends State<DriverAccountPage> {
         'driver_notification_unconfigured',
       ),
       NotificationDeviceRegistrationStatus.failed =>
-        result.message ?? context.l10n.t('driver_notification_failed'),
+        context.l10n.t('driver_notification_failed'),
     };
     ScaffoldMessenger.of(
       context,
@@ -151,7 +151,7 @@ class _DriverAccountPageState extends State<DriverAccountPage> {
                 ),
               ),
             ),
-            ...AppLocalizations.supportedLanguages.map((code) {
+            ...const ['th', 'ko'].map((code) {
               final selected = locale.languageCode == code;
               return ListTile(
                 leading: selected
@@ -160,6 +160,7 @@ class _DriverAccountPageState extends State<DriverAccountPage> {
                 title: Text(AppLocalizations.languageNames[code] ?? code),
                 onTap: () {
                   context.read<LocaleState>().setLanguage(code);
+                  _deviceRegistration.syncDriverLanguage(_api.getSavedToken);
                   Navigator.pop(context);
                 },
               );

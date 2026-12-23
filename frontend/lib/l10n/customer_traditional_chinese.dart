@@ -359,7 +359,7 @@ const Map<String, String> customerTraditionalChinese = {
   "cx_vehicle_error": "無法載入價格，請重試。",
   "cx_voucher": "預訂憑證",
   "destination": "目的地",
-  "driver_retry": "다시 시도 / ลองอีกครั้ง",
+  "driver_retry": "重試",
   "email": "電子郵件",
   "fare_inquiry_title": "諮詢車費",
   "field_required": "（必填）",
