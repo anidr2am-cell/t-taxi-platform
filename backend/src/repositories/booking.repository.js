@@ -1,3 +1,4 @@
+const { followUpSql } = require('../utils/reviewFollowUp');
 const {calendarSql,missingSql}=require('../utils/adminBookingSchedule.util');
 const { pointForBooking, explicitAirport, airportFromRegions } = require('../utils/bookingAirport.util');
 const database = require('../config/database');
@@ -997,6 +998,12 @@ class BookingRepository {
     };
   }
 
+  async reviewFollowUp(conn, id) {
+    const [[row]] = await conn.query(
+      `SELECT ${followUpSql} AS follow_up FROM bookings b WHERE b.id=? AND b.deleted_at IS NULL`, [id]);
+    return row?.follow_up || 'HOLD';
+  }
+
   async findByBookingNumberForUpdate(conn, bookingNumber) {
     const [rows] = await conn.query(
       `
@@ -1932,7 +1939,8 @@ class BookingRepository {
           ORDER BY last_bda.updated_at DESC, last_bda.id DESC LIMIT 1)) IS NOT NULL
         AND JSON_EXTRACT(b.metadata, '$.reviewRequestEligibleAt') IS NOT NULL
         AND COALESCE(JSON_UNQUOTE(JSON_EXTRACT(b.metadata, '$.reviewRequest.optedOut')), 'false') <> 'true'
-        AND JSON_EXTRACT(b.metadata, '$.reviewRequest.sentAt') IS NULL`);
+        AND JSON_EXTRACT(b.metadata, '$.reviewRequest.sentAt') IS NULL
+        AND (${followUpSql}) = 'MANUAL'`);
       if (filters.exactBookingNumber) { where.push('b.booking_number = ?'); params.push(filters.exactBookingNumber); }
       else if (filters.search) { where.push('b.booking_number LIKE ?'); params.push(`%${filters.search}%`); }
       return { whereSql: where.join(' AND '), params };

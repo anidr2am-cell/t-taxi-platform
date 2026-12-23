@@ -12,6 +12,7 @@ function harness(overrides = {}) {
   const calls = [];
   const conn = { beginTransaction: async () => calls.push('begin'), commit: async () => calls.push('commit'), rollback: async () => calls.push('rollback'), release() {} };
   const repo = {
+    reviewFollowUp: async () => overrides.followUp || 'MANUAL',
     findByBookingNumberForUpdate: async () => booking,
     updateCommissionFields: async (_conn, _id, fields) => { booking.metadata = fields.metadata; },
     insertActivityLog: async (_conn, _id, log) => logs.push(log),
@@ -27,19 +28,17 @@ test('review eligibility includes both ended statuses and requires a driver; rat
   }
   for (const status of ['OPEN', 'ON_ROUTE', 'PICKED_UP', 'CANCELLED', 'NO_SHOW']) assert.equal(isBookingReviewEligible({ status, driver_id: 2 }), false);
 });
-test('manual copy, send, confirmed resend and opt-out are independent from contact_status and preserve metadata', async () => {
+test('manual copy, send, blocked resend and opt-out are independent from contact_status and preserve metadata', async () => {
   const h = harness();
   assert.equal((await h.service.get('TX202610140001')).status, 'NOT_REQUESTED');
   assert.equal((await h.service.update('TX202610140001', { action: 'COPY', locale: 'th' }, actor)).status, 'COPIED');
   assert.equal(h.booking.metadata.messengerType, 'KAKAO');
   assert.equal((await h.service.update('TX202610140001', { action: 'SENT', locale: 'th', channel: 'LINE' }, actor)).status, 'SENT');
   await assert.rejects(h.service.update('TX202610140001', { action: 'SENT', locale: 'th', channel: 'LINE' }, actor), { errorCode: 'REVIEW_REQUEST_ALREADY_SENT' });
-  const sent = await h.service.update('TX202610140001', { action: 'SENT', locale: 'en', channel: 'EMAIL', confirmResend: true }, actor);
-  assert.equal(sent.actorUserId, 7);
-  assert.equal(sent.channel, 'EMAIL');
+  await assert.rejects(h.service.update('TX202610140001', { action: 'SENT', locale: 'en', channel: 'EMAIL', confirmResend: true }, actor), { errorCode: 'REVIEW_REQUEST_ALREADY_SENT' });
   await h.service.update('TX202610140001', { action: 'OPT_OUT', optedOut: true }, actor);
   await assert.rejects(h.service.update('TX202610140001', { action: 'COPY', locale: 'th' }, actor), { errorCode: 'REVIEW_REQUEST_OPTED_OUT' });
-  assert.equal(h.logs.length, 4);
+  assert.equal(h.logs.length, 3);
   assert.equal(Object.hasOwn(h.booking, 'contact_status'), false);
   assert.ok(h.calls.includes('rollback'));
 });
@@ -77,4 +76,16 @@ test('new trip end marker is written once, atomically, without replacing other m
   await repo.markReviewRequestEligible({ query: async (value) => { sql = value; } }, 1, '2026-10-14T00:00:00Z');
   assert.match(sql, /JSON_SET/);
   assert.match(sql, /IS NULL/);
+});
+
+test('hold, delivered and reviewed block both manual actions even with resend; opt-out remains available', async () => {
+  for (const followUp of ['HOLD','DELIVERED','REVIEWED']) {
+    const h = harness({ followUp });
+    assert.equal((await h.service.get('X')).followUp, followUp);
+    for (const action of ['COPY','SENT']) await assert.rejects(
+      h.service.update('X', { action, locale:'ko', channel:'LINE', confirmResend:true },actor),
+      {errorCode:'REVIEW_REQUEST_BLOCKED'});
+    assert.equal(h.logs.length,0);
+    assert.equal((await h.service.update('X',{action:'OPT_OUT',optedOut:true},actor)).optedOut,true);
+  }
 });

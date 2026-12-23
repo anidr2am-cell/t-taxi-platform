@@ -10,6 +10,7 @@ import 'package:frontend/features/admin_dispatch/services/admin_dispatch_api_ser
 class ReviewRequestApiFake extends AdminDispatchApiService {
   final state = <String, dynamic>{
     'eligible': true,
+    'followUp': 'MANUAL',
     'locale': 'ko',
     'status': 'NOT_REQUESTED',
     'optedOut': false,
@@ -40,7 +41,7 @@ Widget host(Widget child, String locale) => MaterialApp(
 
 void main() {
   testWidgets(
-    'administrator copy records only copy; resend requires confirmation and opt-out disables actions',
+    'administrator copy records only copy; sent hides actions and opt-out disables actions',
     (tester) async {
       tester.view.physicalSize = const Size(1440, 1200);
       tester.view.devicePixelRatio = 1;
@@ -64,6 +65,9 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
+      expect(tester.widget<OutlinedButton>(find.widgetWithText(OutlinedButton, '메시지 복사')).onPressed, isNull);
+      await tester.tap(find.byKey(const ValueKey('review_contact_check')));
+      await tester.pumpAndSettle();
       await tester.tap(find.text('메시지 복사'));
       await tester.pumpAndSettle();
       expect(api.actions.single['action'], 'COPY');
@@ -71,19 +75,12 @@ void main() {
       await tester.tap(find.text('보냈음 표시'));
       await tester.pumpAndSettle();
       expect(api.actions.last['action'], 'SENT');
-      await tester.tap(find.text('보냈음 표시'));
-      await tester.pumpAndSettle();
-      expect(find.text('이미 요청을 보냈습니다. 다시 보냈음으로 기록할까요?'), findsOneWidget);
+      expect(find.text('보냈음 표시'), findsNothing);
       expect(api.actions.length, 2);
-      await tester.tap(find.text(AppLocalizations('ko').t('admin_review_request_cancel')));
-      await tester.pumpAndSettle();
       await tester.tap(find.byType(Checkbox));
       await tester.pumpAndSettle();
       expect(api.actions.last, {'action': 'OPT_OUT', 'optedOut': true});
-      final copyButton = tester.widget<OutlinedButton>(
-        find.widgetWithText(OutlinedButton, '메시지 복사'),
-      );
-      expect(copyButton.onPressed, isNull);
+      expect(find.text('메시지 복사'), findsNothing);
     },
   );
   for (final locale in AppLocalizations.supportedLanguages) {

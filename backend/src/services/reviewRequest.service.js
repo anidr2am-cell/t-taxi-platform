@@ -14,7 +14,7 @@ class ReviewRequestService {
     try {
       const booking = await this.bookingRepository.findByBookingNumberForUpdate(conn, bookingNumber);
       if (!booking) throw new AppError('Booking not found', { statusCode: 404, errorCode: 'BOOKING_NOT_FOUND' });
-      return { ...reviewRequestState(booking), googleReviewUrl: (await this.platformSettingsService.getPublic()).googleReviewUrl || '' };
+      return { ...reviewRequestState(booking), followUp: await this.bookingRepository.reviewFollowUp(conn, booking.id), googleReviewUrl: (await this.platformSettingsService.getPublic()).googleReviewUrl || '' };
     } finally { conn.release(); }
   }
 
@@ -31,7 +31,9 @@ class ReviewRequestService {
       if (input.action !== 'OPT_OUT' && state.optedOut) fail('REVIEW_REQUEST_OPTED_OUT');
       if (input.action !== 'OPT_OUT' && !LOCALES.includes(input.locale)) fail('REVIEW_REQUEST_LOCALE_REQUIRED');
       if (input.action === 'SENT' && !CHANNELS.includes(input.channel)) fail('REVIEW_REQUEST_CHANNEL_REQUIRED');
-      if (input.action === 'SENT' && state.sentAt && input.confirmResend !== true) fail('REVIEW_REQUEST_ALREADY_SENT');
+      if (input.action !== 'OPT_OUT' && state.sentAt) fail('REVIEW_REQUEST_ALREADY_SENT');
+      const followUp = await this.bookingRepository.reviewFollowUp(conn, booking.id);
+      if (input.action !== 'OPT_OUT' && followUp !== 'MANUAL') fail('REVIEW_REQUEST_BLOCKED');
       const metadata = parseMetadata(booking.metadata);
       const request = { ...(metadata.reviewRequest || {}) };
       const now = new Date().toISOString();
@@ -53,7 +55,7 @@ class ReviewRequestService {
         payload: { ...request, occurredAt: now },
       });
       await conn.commit();
-      return reviewRequestState({ ...booking, metadata });
+      return { ...reviewRequestState({ ...booking, metadata }), followUp };
     } catch (error) { await conn.rollback(); throw error; }
     finally { conn.release(); }
   }

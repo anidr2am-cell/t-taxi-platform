@@ -13,8 +13,11 @@ String reviewRequestMessage(
   String? origin,
 }) {
   final l10n = AppLocalizations(locale);
-  final baseOrigin = origin ?? (const ['http', 'https'].contains(Uri.base.scheme)
-      ? Uri.base.origin : Uri.parse(AppConfig.apiBaseUrl).origin);
+  final baseOrigin =
+      origin ??
+      (const ['http', 'https'].contains(Uri.base.scheme)
+          ? Uri.base.origin
+          : Uri.parse(AppConfig.apiBaseUrl).origin);
   final bookingUrl = Uri.parse(
     '$baseOrigin/booking/lookup',
   ).replace(queryParameters: {'bookingNumber': bookingNumber, 'lang': locale});
@@ -47,6 +50,7 @@ class _AdminReviewRequestCardState extends State<AdminReviewRequestCard> {
   String _channel = 'KAKAO';
   String? _error;
   bool _busy = false;
+  bool _permissionChecked = false;
   static const _channels = [
     'KAKAO',
     'LINE',
@@ -65,6 +69,8 @@ class _AdminReviewRequestCardState extends State<AdminReviewRequestCard> {
   void didUpdateWidget(covariant AdminReviewRequestCard oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.bookingNumber != widget.bookingNumber) {
+      _permissionChecked = false;
+      _channel = 'KAKAO';
       _data = null;
       _locale = null;
       _load();
@@ -87,15 +93,17 @@ class _AdminReviewRequestCardState extends State<AdminReviewRequestCard> {
   }
 
   Future<void> _record(Map<String, dynamic> action) async {
+    final number = widget.bookingNumber;
     final data = await widget.api.recordReviewRequest(
       widget.bookingNumber,
       action,
     );
-    if (mounted)
-      setState(() {
-        _data = {...?_data, ...data};
-        _error = null;
-      });
+    if (!mounted || widget.bookingNumber != number) return;
+    setState(() {
+      if (action['action'] != 'COPY') _permissionChecked = false;
+      _data = {...?_data, ...data};
+      _error = null;
+    });
     widget.onChanged?.call();
   }
 
@@ -112,6 +120,18 @@ class _AdminReviewRequestCardState extends State<AdminReviewRequestCard> {
   }
 
   Future<void> _copy(String message) async {
+    final number = widget.bookingNumber;
+    final fresh = await widget.api.getReviewRequest(number);
+    if (!mounted || number != widget.bookingNumber) return;
+    if (fresh['followUp'] != 'MANUAL' ||
+        fresh['optedOut'] == true ||
+        fresh['status'] == 'SENT') {
+      setState(() {
+        _data = fresh;
+        _permissionChecked = false;
+      });
+      return;
+    }
     try {
       await writeClipboardText(message);
     } catch (_) {
@@ -123,6 +143,7 @@ class _AdminReviewRequestCardState extends State<AdminReviewRequestCard> {
         );
       return;
     }
+    if (!mounted || number != widget.bookingNumber) return;
     await _record({'action': 'COPY', 'locale': _locale});
     if (mounted)
       ScaffoldMessenger.of(context).showSnackBar(
@@ -131,33 +152,7 @@ class _AdminReviewRequestCardState extends State<AdminReviewRequestCard> {
   }
 
   Future<void> _sent() async {
-    final resend = _data?['status'] == 'SENT';
-    if (resend) {
-      final l10n = context.l10n;
-      final confirmed = await showDialog<bool>(
-        context: context,
-        builder: (context) => AlertDialog(
-          content: Text(l10n.t('admin_review_request_resend_warning')),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(context, false),
-              child: Text(l10n.t('admin_review_request_cancel')),
-            ),
-            FilledButton(
-              onPressed: () => Navigator.pop(context, true),
-              child: Text(l10n.t('admin_review_request_mark_sent')),
-            ),
-          ],
-        ),
-      );
-      if (confirmed != true) return;
-    }
-    await _record({
-      'action': 'SENT',
-      'locale': _locale,
-      'channel': _channel,
-      'confirmResend': resend,
-    });
+    await _record({'action': 'SENT', 'locale': _locale, 'channel': _channel});
   }
 
   String _channelLabel(String channel) =>
@@ -179,7 +174,9 @@ class _AdminReviewRequestCardState extends State<AdminReviewRequestCard> {
       return _error == null ? const SizedBox.shrink() : Text(l10n.t(_error!));
     if (data['eligible'] != true) return const SizedBox.shrink();
     final optedOut = data['optedOut'] == true;
-    final message = _locale == null
+    final available =
+        !optedOut && data['status'] != 'SENT' && data['followUp'] == 'MANUAL';
+    final message = !available || _locale == null
         ? ''
         : reviewRequestMessage(
             _locale!,
@@ -217,65 +214,84 @@ class _AdminReviewRequestCardState extends State<AdminReviewRequestCard> {
                   ),
             ),
           const SizedBox(height: AppTokens.spaceMd),
-          DropdownButtonFormField<String>(
-            key: ValueKey(
-              'review_request_language_${widget.bookingNumber}_$_locale',
+          if (!optedOut && data['status'] != 'SENT')
+            Text(
+              l10n.t(switch (data['followUp']) {
+                'MANUAL' => 'admin_review_follow_manual',
+                'DELIVERED' => 'admin_review_follow_delivered',
+                'REVIEWED' => 'admin_review_follow_reviewed',
+                _ => 'admin_review_follow_hold',
+              }),
             ),
-            initialValue: _locale,
-            isExpanded: true,
-            decoration: InputDecoration(
-              labelText: l10n.t('admin_review_request_locale'),
+          if (available) ...[
+            CheckboxListTile(
+              key: const ValueKey('review_contact_check'),
+              value: _permissionChecked,
+              title: Text(l10n.t('admin_review_follow_consent')),
+              onChanged: _busy
+                  ? null
+                  : (v) => setState(() => _permissionChecked = v == true),
             ),
-            hint: Text(l10n.t('admin_review_request_choose_locale')),
-            items: AppLocalizations.supportedLanguages
-                .map(
-                  (language) => DropdownMenuItem(
-                    value: language,
-                    child: Text(AppLocalizations.languageNames[language]!),
-                  ),
-                )
-                .toList(),
-            onChanged: _busy
-                ? null
-                : (value) => setState(() => _locale = value),
-          ),
-          const SizedBox(height: AppTokens.spaceMd),
-          SelectableText(message),
-          const SizedBox(height: AppTokens.spaceMd),
-          Text(l10n.t('admin_review_request_manual_note')),
-          const SizedBox(height: AppTokens.spaceMd),
-          OutlinedButton.icon(
-            onPressed: _busy || optedOut || _locale == null
-                ? null
-                : () => _run(() => _copy(message)),
-            icon: const Icon(Icons.copy),
-            label: Text(l10n.t('admin_review_request_copy')),
-          ),
-          DropdownButtonFormField<String>(
-            initialValue: _channel,
-            isExpanded: true,
-            decoration: InputDecoration(
-              labelText: l10n.t('admin_review_request_channel'),
+            DropdownButtonFormField<String>(
+              key: ValueKey(
+                'review_request_language_${widget.bookingNumber}_$_locale',
+              ),
+              initialValue: _locale,
+              isExpanded: true,
+              decoration: InputDecoration(
+                labelText: l10n.t('admin_review_request_locale'),
+              ),
+              hint: Text(l10n.t('admin_review_request_choose_locale')),
+              items: AppLocalizations.supportedLanguages
+                  .map(
+                    (language) => DropdownMenuItem(
+                      value: language,
+                      child: Text(AppLocalizations.languageNames[language]!),
+                    ),
+                  )
+                  .toList(),
+              onChanged: _busy
+                  ? null
+                  : (value) => setState(() => _locale = value),
             ),
-            items: _channels
-                .map(
-                  (channel) => DropdownMenuItem(
-                    value: channel,
-                    child: Text(_channelLabel(channel)),
-                  ),
-                )
-                .toList(),
-            onChanged: _busy
-                ? null
-                : (value) => setState(() => _channel = value!),
-          ),
-          const SizedBox(height: AppTokens.spaceSm),
-          OutlinedButton(
-            onPressed: _busy || optedOut || _locale == null
-                ? null
-                : () => _run(_sent),
-            child: Text(l10n.t('admin_review_request_mark_sent')),
-          ),
+            const SizedBox(height: AppTokens.spaceMd),
+            if (_permissionChecked) SelectableText(message),
+            const SizedBox(height: AppTokens.spaceMd),
+            Text(l10n.t('admin_review_request_manual_note')),
+            const SizedBox(height: AppTokens.spaceMd),
+            OutlinedButton.icon(
+              onPressed: _busy || !_permissionChecked || _locale == null
+                  ? null
+                  : () => _run(() => _copy(message)),
+              icon: const Icon(Icons.copy),
+              label: Text(l10n.t('admin_review_request_copy')),
+            ),
+            DropdownButtonFormField<String>(
+              initialValue: _channel,
+              isExpanded: true,
+              decoration: InputDecoration(
+                labelText: l10n.t('admin_review_request_channel'),
+              ),
+              items: _channels
+                  .map(
+                    (channel) => DropdownMenuItem(
+                      value: channel,
+                      child: Text(_channelLabel(channel)),
+                    ),
+                  )
+                  .toList(),
+              onChanged: _busy
+                  ? null
+                  : (value) => setState(() => _channel = value!),
+            ),
+            const SizedBox(height: AppTokens.spaceSm),
+            OutlinedButton(
+              onPressed: _busy || !_permissionChecked || _locale == null
+                  ? null
+                  : () => _run(_sent),
+              child: Text(l10n.t('admin_review_request_mark_sent')),
+            ),
+          ],
           CheckboxListTile(
             contentPadding: EdgeInsets.zero,
             value: optedOut,
