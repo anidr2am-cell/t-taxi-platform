@@ -205,8 +205,9 @@ class _DriverHomeShellState extends State<DriverHomeShell>
         foreground: _present,
         open: _openAlert,
       );
-      if (mounted && !_suspended)
+      if (mounted && !_suspended) {
         await widget.fcmTokenService?.registerIfNeeded();
+      }
     } catch (_) {
       // FCM setup must not block the main driver workflow.
     }
