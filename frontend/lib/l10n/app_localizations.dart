@@ -11135,8 +11135,6 @@ class AppLocalizations {
       : Locale(code);
 
   String t(String key) {
-    final driver = driverLabels[key];
-    if (driver != null) return languageCode == 'ko' ? driver.$2 : driver.$1;
     if (key.startsWith('special_period_')) return specialPeriodText[languageCode]?[key.substring(15)] ?? specialPeriodAction(languageCode,key.substring(15)) ?? specialPeriodText['en']![key.substring(15)] ?? key;
     const editPrefix = 'admin_customer_booking_edit_';
     if (key.startsWith(editPrefix)) {
@@ -11145,6 +11143,8 @@ class AppLocalizations {
     if (languageCode == 'zh-TW') {
       return customerTraditionalChinese[key] ?? bookingUxText['zh-TW']?[key] ?? AppLocalizations('zh').t(key);
     }
+    final driver = driverLabels[key];
+    if (driver != null) return languageCode == 'ko' ? driver.$2 : driver.$1;
     final ux = bookingUxText[languageCode]?[key];
     if (ux != null) return ux;
     final voucherText = _voucherEditText[languageCode]?[key];

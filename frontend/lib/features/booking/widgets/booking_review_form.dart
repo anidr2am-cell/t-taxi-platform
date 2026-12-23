@@ -470,7 +470,7 @@ class BookingReviewFormState extends State<BookingReviewForm> {
             style: TextStyle(color: Theme.of(context).colorScheme.error),
           ),
           const SizedBox(height: 8),
-          OutlinedButton(onPressed: _load, child: Text(l10n.t('driver_retry'))),
+          OutlinedButton(onPressed: _load, child: Text(l10n.t('ui_retry'))),
         ],
       );
     }
