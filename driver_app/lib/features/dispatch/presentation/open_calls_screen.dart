@@ -990,6 +990,7 @@ Widget _panel(OpenCall c, {bool detail = false}) {
                 Expanded(
                   child: _OpenCallLocationText(
                     key: Key('openCallOrigin-${c.bookingNumber}'),
+                    prominent: true,
                     label: l.labelOrigin,
                     location: from,
                     fallbackAddress: c.origin,
@@ -1004,6 +1005,7 @@ Widget _panel(OpenCall c, {bool detail = false}) {
                 const SizedBox(width: 8),
                 Expanded(
                   child: _OpenCallLocationText(
+                    prominent: true,
                     label: l.labelDestination,
                     location: to,
                     fallbackAddress: c.destination,
@@ -1212,7 +1214,9 @@ String? _formatDateTime(String? value) {
 }
 
 class _OpenCallLocationText extends StatelessWidget {
+  final bool prominent;
   const _OpenCallLocationText({
+    this.prominent = false,
     super.key,
     required this.location,
     required this.fallbackAddress,
@@ -1230,8 +1234,8 @@ class _OpenCallLocationText extends StatelessWidget {
       fontWeight: FontWeight.normal,
       color: Theme.of(context).colorScheme.onSurfaceVariant,
     );
-    final placeStyle = const TextStyle(
-      fontSize: 18,
+    final placeStyle = TextStyle(
+      fontSize: prominent ? 18 : null,
       fontWeight: FontWeight.bold,
       color: Color(0xFF006A60),
     );

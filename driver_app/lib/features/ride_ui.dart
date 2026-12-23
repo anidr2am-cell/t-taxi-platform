@@ -199,7 +199,11 @@ class RidePanel extends StatelessWidget {
   Widget line(IconData icon, String label, Color color) => Row(
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
-      Icon(icon, color: color),
+      Icon(
+        icon,
+        color: color,
+        semanticLabel: icon == Icons.trip_origin ? 'จุดรับ' : 'จุดส่ง',
+      ),
       const SizedBox(width: 10),
       Expanded(child: Text(label, style: heavy)),
     ],
