@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
+import '../../ride_ui.dart';
 import '../../support/data/support_contact_api.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -525,7 +526,7 @@ class _BookingDetailScreenState extends State<BookingDetailScreen> {
       },
       child: Scaffold(
         appBar: AppBar(
-          title: Text(AppLocalizations.of(context).bookingDetailTitle),
+          title: RiderTitle(AppLocalizations.of(context).bookingDetailTitle),
           leading: BackButton(onPressed: _popWithRefreshFlag),
         ),
         body: switch ((_loading, _detail, _error)) {
@@ -689,258 +690,360 @@ class _DetailBody extends StatelessWidget {
       pickupTime: booking.pickupTime,
       now: () => now,
     );
+    final pickup = booking.pickupLocation, drop = booking.destinationLocation;
+    final target = booking.status.code == BookingStatusCode.pickedUp
+        ? drop
+        : pickup;
+    final active = const {
+      BookingStatusCode.driverAssigned,
+      BookingStatusCode.onRoute,
+      BookingStatusCode.driverArrived,
+      BookingStatusCode.pickedUp,
+    }.contains(booking.status.code);
+    final bags = detail.luggage;
     final pickupDelayMessage = pickupDelay == null
         ? null
         : pickupDelayBannerMessage(l10n, pickupDelay);
-    return ListView(
-      key: const Key('detailSuccess'),
-      padding: const EdgeInsets.all(16),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (pickupDelayMessage case final message?)
-          MaterialBanner(
-            key: const Key('pickupDelayBanner'),
-            content: Text(message),
-            leading: const Icon(Icons.info_outline),
-            backgroundColor: Theme.of(
-              context,
-            ).colorScheme.surfaceContainerHighest,
-            actions: const [SizedBox.shrink()],
-          ),
-        Row(
-          children: [
-            Expanded(
-              child: Text(
-                booking.bookingNumber,
-                style: Theme.of(context).textTheme.titleLarge,
+        Expanded(
+          child: ListView(
+            key: const Key('detailSuccess'),
+            padding: const EdgeInsets.all(16),
+            children: [
+              if (pickupDelayMessage case final message?)
+                MaterialBanner(
+                  key: const Key('pickupDelayBanner'),
+                  content: Text(message),
+                  leading: const Icon(Icons.info_outline),
+                  backgroundColor: Theme.of(
+                    context,
+                  ).colorScheme.surfaceContainerHighest,
+                  actions: const [SizedBox.shrink()],
+                ),
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      booking.bookingNumber,
+                      style: Theme.of(context).textTheme.titleLarge,
+                    ),
+                  ),
+                  BookingStatusLabel(status: booking.status),
+                ],
               ),
-            ),
-            BookingStatusLabel(status: booking.status),
-          ],
-        ),
-        if (showPreAcceptChoice) ...[
-          const SizedBox(height: 16),
-          PreAcceptReleaseActionCard(
-            uiState: releaseUi,
-            accepting: accepting,
-            performingAction: performingAction,
-            onAcceptPressed: onAcceptPressed,
-            onReleasePressed: () => onReleasePressed(releaseUi.emergencyOnly),
-          ),
-        ] else ...[
-          if (releaseUi.releaseRelevant) ...[
-            const SizedBox(height: 16),
-            ReleaseAssignmentDetailSection(
-              uiState: releaseUi,
-              performingAction: performingAction,
-              onReleasePressed: () => onReleasePressed(releaseUi.emergencyOnly),
-              prominent:
-                  booking.assignmentStatus.isAssigned && !detail.canAccept,
-            ),
-          ],
-          if (detail.canAccept) ...[
-            const SizedBox(height: 16),
-            FilledButton(
-              key: const Key('acceptBookingButton'),
-              onPressed: accepting ? null : onAcceptPressed,
-              child: accepting
-                  ? const SizedBox(
-                      key: Key('acceptBookingLoading'),
-                      width: 20,
-                      height: 20,
-                      child: CircularProgressIndicator(strokeWidth: 2),
-                    )
-                  : Text(l10n.acceptBooking),
-            ),
-          ] else if (waitingForStandby) ...[
-            const SizedBox(height: 16),
-            FilledButton(
-              key: const Key('standbyPendingButton'),
-              onPressed: null,
-              child: Text(l10n.standbyConfirmPending),
-            ),
-            const SizedBox(height: 8),
-            Text(
-              l10n.standbyAllowedFrom(standbyAllowedAt ?? ''),
-              key: const Key('standbyAllowedAtNotice'),
-              textAlign: TextAlign.center,
-            ),
-          ],
-        ],
-        if (tripAction case final action?) ...[
-          const SizedBox(height: 12),
-          FilledButton(
-            key: Key('tripAction-${action.serverAction}'),
-            onPressed: performingAction
-                ? null
-                : () => onTripActionPressed(action),
-            child: performingAction
-                ? const SizedBox(
-                    key: Key('tripActionLoading'),
-                    width: 20,
-                    height: 20,
-                    child: CircularProgressIndicator(strokeWidth: 2),
-                  )
-                : Text(action.label(l10n)),
-          ),
-        ],
-        const SizedBox(height: 16),
-        if (meetingGateInfo != null) ...[
-          _MeetingGateBanner(
-            gateInfo: meetingGateInfo,
-            nameSignRequested: detail.nameSignRequested,
-          ),
-          const SizedBox(height: 12),
-        ],
-        if (meetingGateInfo?.gateNumber == '3' &&
-            _showsNameSignPhotoSection(booking.status.code, detail)) ...[
-          _NameSignPhotoSection(
-            detail: detail,
-            status: booking.status.code,
-            uploading: uploadingNameSignPhoto,
-            photoLoad: nameSignPhotoLoad,
-            onUploadPressed: onNameSignPhotoPressed,
-          ),
-          const SizedBox(height: 12),
-        ],
-        if (detail.isAdminManualCall) ...[
-          DriverAdminManualCallNotice(
-            isAdminManualCall: detail.isAdminManualCall,
-            requiresBankAccountConfirmation:
-                detail.requiresBankAccountConfirmation,
-          ),
-          const SizedBox(height: 12),
-        ],
-        _Section(
-          title: l10n.sectionTripInfo,
-          children: [
-            Padding(
-              padding: const EdgeInsets.only(bottom: 10),
-              child: Text.rich(
-                TextSpan(
-                  style: Theme.of(context).textTheme.titleMedium,
-                  children: [
-                    TextSpan(
-                      text: '${AppLocalizations.of(context).pickupRequestedTimeLabel} : ',
-                      style: TextStyle(
-                        fontWeight: FontWeight.normal,
-                        color: Theme.of(context).colorScheme.onSurfaceVariant,
+              if (showPreAcceptChoice) ...[
+                const SizedBox(height: 16),
+                PreAcceptReleaseActionCard(
+                  uiState: releaseUi,
+                  accepting: accepting,
+                  performingAction: performingAction,
+                  onAcceptPressed: onAcceptPressed,
+                  onReleasePressed: () =>
+                      onReleasePressed(releaseUi.emergencyOnly),
+                ),
+              ] else ...[
+                if (releaseUi.releaseRelevant) ...[
+                  const SizedBox(height: 16),
+                  ReleaseAssignmentDetailSection(
+                    uiState: releaseUi,
+                    performingAction: performingAction,
+                    onReleasePressed: () =>
+                        onReleasePressed(releaseUi.emergencyOnly),
+                    prominent:
+                        booking.assignmentStatus.isAssigned &&
+                        !detail.canAccept,
+                  ),
+                ],
+                if (detail.canAccept) ...[
+                  const SizedBox(height: 16),
+                  FilledButton(
+                    key: const Key('acceptBookingButton'),
+                    onPressed: accepting ? null : onAcceptPressed,
+                    child: accepting
+                        ? const SizedBox(
+                            key: Key('acceptBookingLoading'),
+                            width: 20,
+                            height: 20,
+                            child: CircularProgressIndicator(strokeWidth: 2),
+                          )
+                        : Text(l10n.acceptBooking),
+                  ),
+                ] else if (waitingForStandby) ...[
+                  const SizedBox(height: 16),
+                  FilledButton(
+                    key: const Key('standbyPendingButton'),
+                    onPressed: null,
+                    child: Text(l10n.standbyConfirmPending),
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    l10n.standbyAllowedFrom(standbyAllowedAt ?? ''),
+                    key: const Key('standbyAllowedAtNotice'),
+                    textAlign: TextAlign.center,
+                  ),
+                ],
+              ],
+              const SizedBox(height: 16),
+              if (meetingGateInfo != null) ...[
+                _MeetingGateBanner(
+                  gateInfo: meetingGateInfo,
+                  nameSignRequested: detail.nameSignRequested,
+                ),
+                const SizedBox(height: 12),
+              ],
+              if (meetingGateInfo?.gateNumber == '3' &&
+                  _showsNameSignPhotoSection(booking.status.code, detail)) ...[
+                _NameSignPhotoSection(
+                  detail: detail,
+                  status: booking.status.code,
+                  uploading: uploadingNameSignPhoto,
+                  photoLoad: nameSignPhotoLoad,
+                  onUploadPressed: onNameSignPhotoPressed,
+                ),
+                const SizedBox(height: 12),
+              ],
+              if (detail.isAdminManualCall) ...[
+                DriverAdminManualCallNotice(
+                  isAdminManualCall: detail.isAdminManualCall,
+                  requiresBankAccountConfirmation:
+                      detail.requiresBankAccountConfirmation,
+                ),
+                const SizedBox(height: 12),
+              ],
+              _Section(
+                title: l10n.sectionTripInfo,
+                children: [
+                  RidePanel(
+                    heading: Padding(
+                      padding: const EdgeInsets.only(bottom: 10),
+                      child: Text.rich(
+                        TextSpan(
+                          style: Theme.of(context).textTheme.titleMedium,
+                          children: [
+                            TextSpan(
+                              text:
+                                  '${AppLocalizations.of(context).pickupRequestedTimeLabel} : ',
+                              style: TextStyle(
+                                fontWeight: FontWeight.normal,
+                                color: Theme.of(
+                                  context,
+                                ).colorScheme.onSurfaceVariant,
+                              ),
+                            ),
+                            TextSpan(
+                              text:
+                                  formatBookingDateTime(
+                                    booking.scheduledPickupAt,
+                                  ) ??
+                                  '${booking.pickupDate} ${booking.pickupTime}',
+                              style: const TextStyle(
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
                     ),
-                    TextSpan(
-                      text:
-                          formatBookingDateTime(booking.scheduledPickupAt) ??
-                          '${booking.pickupDate} ${booking.pickupTime}',
-                      style: const TextStyle(fontWeight: FontWeight.bold),
+                    route: Column(
+                      children: [
+                        if (formatBookingCreatedAtLabel(l10n, booking.createdAt)
+                            case final label?)
+                          Padding(
+                            padding: const EdgeInsets.only(
+                              left: 104,
+                              bottom: 10,
+                            ),
+                            child: Align(
+                              alignment: Alignment.centerLeft,
+                              child: Text(
+                                label,
+                                key: const Key('bookingCreatedAtLabel'),
+                                style: Theme.of(context).textTheme.bodySmall
+                                    ?.copyWith(
+                                      color: Theme.of(
+                                        context,
+                                      ).colorScheme.onSurfaceVariant,
+                                    ),
+                              ),
+                            ),
+                          ),
+                        _LocationInfo(
+                          label: l10n.labelOrigin,
+                          location: booking.pickupLocation,
+                          fallback: booking.origin,
+                          onOpenMap: onOpenMap,
+                          mapKey: const Key('pickupMapLink'),
+                        ),
+                        _LocationInfo(
+                          label: l10n.labelDestination,
+                          location: booking.destinationLocation,
+                          fallback: booking.destination,
+                          onOpenMap: onOpenMap,
+                          mapKey: const Key('destinationMapLink'),
+                        ),
+                      ],
+                    ),
+                    time:
+                        formatBookingDateTime(booking.scheduledPickupAt) ??
+                        '${booking.pickupDate} ${booking.pickupTime}',
+                    service: booking.serviceType.name,
+                    origin: pickup.nameTh ?? pickup.name ?? booking.origin,
+                    destination:
+                        drop.nameTh ?? drop.name ?? booking.destination,
+                    vehicle: vehicle,
+                    people: '${booking.passengerCount ?? '—'} คน',
+                    bags:
+                        bags.carriers20Inch == null &&
+                            bags.carriers24InchPlus == null
+                        ? '—'
+                        : '${(bags.carriers20Inch ?? 0) + (bags.carriers24InchPlus ?? 0)} ใบ',
+                    extra: (bags.golfBags ?? 0) > 0
+                        ? 'ถุงกอล์ฟ ${bags.golfBags}'
+                        : '',
+                    collection:
+                        active &&
+                            detail.customerPaymentMethod ==
+                                'PAY_DRIVER_AT_DESTINATION' &&
+                            detail.customerPayment.isAvailable
+                        ? baht(
+                            detail.customerPayment.amount,
+                            detail.customerPayment.currency,
+                          )
+                        : null,
+                    map: !active
+                        ? null
+                        : RoutePreview.coords(
+                            pickup.latitude,
+                            pickup.longitude,
+                            drop.latitude,
+                            drop.longitude,
+                            navigate:
+                                target.latitude != null &&
+                                    target.longitude != null
+                                ? () => onOpenMap(target)
+                                : null,
+                          ),
+                  ),
+                ],
+              ),
+              AdministratorContactCard(onContact: onContactAdministrator),
+              _Section(
+                title: l10n.sectionCustomerAndPassengers,
+                children: [
+                  _Info(
+                    label: l10n.labelCustomerName,
+                    value: booking.customerDisplayName,
+                  ),
+                  _Info(
+                    label: l10n.labelTotalPassengers,
+                    value: booking.passengerCount == null
+                        ? null
+                        : l10n.passengersCount(booking.passengerCount!),
+                  ),
+                  _Info(
+                    label: l10n.labelPassengerComposition,
+                    value: detail.passengers.displayLocalized(l10n),
+                  ),
+                  _Info(
+                    label: l10n.labelLuggage,
+                    value: detail.luggage.displayLocalized(l10n),
+                  ),
+                  if (detail.nameSignRequested)
+                    _Info(
+                      label: l10n.labelNameboard,
+                      value: l10n.nameboardRequested,
+                    ),
+                ],
+              ),
+              _Section(
+                title: l10n.sectionFlightAndVehicle,
+                children: [
+                  _Info(
+                    label: l10n.labelFlight,
+                    value: flight.flightNumber ?? booking.flightNumber,
+                  ),
+                  _Info(
+                    label: l10n.labelFlightStatus,
+                    value: flight.flightStatus,
+                  ),
+                  _Info(
+                    label: l10n.labelEstimatedArrival,
+                    value: flight.latestEstimatedArrival,
+                  ),
+                  _Info(
+                    label: l10n.labelDelay,
+                    value: flight.delayMinutes == null
+                        ? null
+                        : l10n.delayMinutes(flight.delayMinutes!),
+                  ),
+                  _Info(
+                    label: l10n.labelVehicle,
+                    value: vehicle.isEmpty ? null : vehicle,
+                  ),
+                ],
+              ),
+              _Section(
+                title: l10n.sectionAmountInfo,
+                children: [
+                  _Info(
+                    label: l10n.labelCustomerPaymentAmount,
+                    value: formatMoneyLocalized(l10n, detail.customerPayment),
+                  ),
+                  _Info(
+                    label: l10n.labelCompanyCommission,
+                    value: formatMoneyLocalized(l10n, detail.companyCommission),
+                  ),
+                  _Info(
+                    label: l10n.labelDriverExpectedIncome,
+                    value: formatMoneyLocalized(
+                      l10n,
+                      booking.driverExpectedIncome,
+                    ),
+                  ),
+                ],
+              ),
+              if (detail.specialInstructions case final instructions?)
+                _Section(
+                  title: l10n.sectionDriverNotes,
+                  children: [
+                    _Info(
+                      label: l10n.labelCustomerRequest,
+                      value: instructions,
                     ),
                   ],
                 ),
-              ),
-            ),
-            if (formatBookingCreatedAtLabel(l10n, booking.createdAt)
-                case final label?)
-              Padding(
-                padding: const EdgeInsets.only(left: 104, bottom: 10),
-                child: Align(
-                  alignment: Alignment.centerLeft,
-                  child: Text(
-                    label,
-                    key: const Key('bookingCreatedAtLabel'),
-                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                      color: Theme.of(context).colorScheme.onSurfaceVariant,
-                    ),
-                  ),
-                ),
-              ),
-            _LocationInfo(
-              label: l10n.labelOrigin,
-              location: booking.pickupLocation,
-              fallback: booking.origin,
-              onOpenMap: onOpenMap,
-              mapKey: const Key('pickupMapLink'),
-            ),
-            _LocationInfo(
-              label: l10n.labelDestination,
-              location: booking.destinationLocation,
-              fallback: booking.destination,
-              onOpenMap: onOpenMap,
-              mapKey: const Key('destinationMapLink'),
-            ),
-          ],
-        ),
-        AdministratorContactCard(onContact: onContactAdministrator),
-        _Section(
-          title: l10n.sectionCustomerAndPassengers,
-          children: [
-            _Info(
-              label: l10n.labelCustomerName,
-              value: booking.customerDisplayName,
-            ),
-            _Info(
-              label: l10n.labelTotalPassengers,
-              value: booking.passengerCount == null
-                  ? null
-                  : l10n.passengersCount(booking.passengerCount!),
-            ),
-            _Info(
-              label: l10n.labelPassengerComposition,
-              value: detail.passengers.displayLocalized(l10n),
-            ),
-            _Info(
-              label: l10n.labelLuggage,
-              value: detail.luggage.displayLocalized(l10n),
-            ),
-            if (detail.nameSignRequested)
-              _Info(label: l10n.labelNameboard, value: l10n.nameboardRequested),
-          ],
-        ),
-        _Section(
-          title: l10n.sectionFlightAndVehicle,
-          children: [
-            _Info(
-              label: l10n.labelFlight,
-              value: flight.flightNumber ?? booking.flightNumber,
-            ),
-            _Info(label: l10n.labelFlightStatus, value: flight.flightStatus),
-            _Info(
-              label: l10n.labelEstimatedArrival,
-              value: flight.latestEstimatedArrival,
-            ),
-            _Info(
-              label: l10n.labelDelay,
-              value: flight.delayMinutes == null
-                  ? null
-                  : l10n.delayMinutes(flight.delayMinutes!),
-            ),
-            _Info(
-              label: l10n.labelVehicle,
-              value: vehicle.isEmpty ? null : vehicle,
-            ),
-          ],
-        ),
-        _Section(
-          title: l10n.sectionAmountInfo,
-          children: [
-            _Info(
-              label: l10n.labelCustomerPaymentAmount,
-              value: formatMoneyLocalized(l10n, detail.customerPayment),
-            ),
-            _Info(
-              label: l10n.labelCompanyCommission,
-              value: formatMoneyLocalized(l10n, detail.companyCommission),
-            ),
-            _Info(
-              label: l10n.labelDriverExpectedIncome,
-              value: formatMoneyLocalized(l10n, booking.driverExpectedIncome),
-            ),
-          ],
-        ),
-        if (detail.specialInstructions case final instructions?)
-          _Section(
-            title: l10n.sectionDriverNotes,
-            children: [
-              _Info(label: l10n.labelCustomerRequest, value: instructions),
             ],
           ),
+        ),
+        if (tripAction case final action?) ...[
+          const SizedBox(height: 12),
+          SafeArea(
+            top: false,
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+              child: FilledButton(
+                style: FilledButton.styleFrom(
+                  backgroundColor: sea,
+                  minimumSize: const Size(0, 54),
+                ),
+                key: Key('tripAction-${action.serverAction}'),
+                onPressed: performingAction
+                    ? null
+                    : () => onTripActionPressed(action),
+                child: performingAction
+                    ? const SizedBox(
+                        key: Key('tripActionLoading'),
+                        width: 20,
+                        height: 20,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      )
+                    : Text(action.label(l10n)),
+              ),
+            ),
+          ),
+        ],
       ],
     );
   }

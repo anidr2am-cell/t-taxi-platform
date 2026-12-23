@@ -46,9 +46,9 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.byType(NavigationBar), findsOneWidget);
-      expect(find.textContaining('หน้าหลัก'), findsWidgets);
+      expect(find.textContaining('งานของฉัน'), findsWidgets);
       expect(find.textContaining('งาน'), findsWidgets);
-      expect(find.textContaining('การเงิน'), findsOneWidget);
+      expect(find.textContaining('รายได้'), findsOneWidget);
       expect(find.textContaining('บัญชี'), findsOneWidget);
       expect(find.text('알림'), findsNothing);
       DriverUxQaHarness.expectNoOverflow(tester);
@@ -79,20 +79,20 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      await tester.tap(find.text('업무\n(งาน)'));
+      await tester.tap(find.text('งานใหม่'));
       await tester.pumpAndSettle();
-      expect(find.textContaining('새 콜'), findsWidgets);
+      expect(find.textContaining('งานใหม่'), findsWidgets);
       expect(find.byType(DriverJobsPage), findsOneWidget);
 
-      await tester.tap(find.text('정산\n(การเงิน)'));
+      await tester.tap(find.text('รายได้'));
       await tester.pumpAndSettle();
       expect(find.byType(DriverSettlementListPage), findsOneWidget);
 
-      await tester.tap(find.text('내 정보\n(บัญชี)'));
+      await tester.tap(find.text('บัญชี'));
       await tester.pumpAndSettle();
       expect(find.textContaining('알림'), findsWidgets);
 
-      await tester.tap(find.text('홈\n(หน้าหลัก)'));
+      await tester.tap(find.text('งานของฉัน'));
       await tester.pumpAndSettle();
       expect(find.byType(DriverTodayPage), findsOneWidget);
       DriverUxQaHarness.expectNoOverflow(tester);
@@ -230,10 +230,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.textContaining('새 콜 보기 / ดูงานใหม่'), findsOneWidget);
-      expect(
-        find.widgetWithText(FilledButton, '이 콜 수락 / รับงานนี้'),
-        findsNothing,
-      );
+      expect(find.widgetWithText(FilledButton, 'ดูงานและรับงาน'), findsNothing);
       await tester.tap(find.textContaining('새 콜 보기 / ดูงานใหม่'));
       expect(jobsTabRequested, isTrue);
       DriverUxQaHarness.expectNoOverflow(tester);
@@ -260,12 +257,9 @@ void main() {
       await tester.pump(const Duration(milliseconds: 500));
 
       expect(find.textContaining('지금 할 일'), findsNothing);
-      expect(
-        find.textContaining('เวลารับที่ลูกค้าขอ / 고객 픽업 요청 시간 01/07/2026 09:30 (เวลาไทย / 태국 시간)'),
-        findsWidgets,
-      );
-      expect(find.textContaining('จุดรับ / 출발지 -'), findsWidgets);
-      expect(find.textContaining('จุดส่ง / 도착지 -'), findsWidgets);
+      expect(find.textContaining('2026-07-01  09:30'), findsWidgets);
+      expect(find.textContaining('BKK'), findsWidgets);
+      expect(find.textContaining('Pattaya'), findsWidgets);
       expect(find.textContaining('고객에게 전화'), findsNothing);
       expect(find.text('운행 계속하기 / ดำเนินงานต่อ'), findsOneWidget);
       expect(
@@ -389,21 +383,21 @@ void main() {
         await tester.pumpAndSettle();
       }
 
-      expect(find.textContaining('새 콜'), findsWidgets);
-      expect(find.textContaining('내 업무'), findsOneWidget);
-      expect(find.textContaining('지난 업무'), findsOneWidget);
+      expect(find.textContaining('งานใหม่'), findsWidgets);
+      expect(find.textContaining('งานของฉัน'), findsOneWidget);
+      expect(find.textContaining('งานที่ผ่านมา'), findsOneWidget);
       expect(find.textContaining('10:30'), findsWidgets);
       expect(find.textContaining('BKK — Suvarnabhumi Airport'), findsWidgets);
       expect(find.textContaining('Pattaya Hotel'), findsWidgets);
-      expect(find.textContaining('총요금'), findsWidgets);
-      expect(find.textContaining('수수료'), findsWidgets);
-      expect(find.textContaining('THB 300'), findsWidgets);
+      expect(find.textContaining('ค่าโดยสาร'), findsWidgets);
+      expect(find.textContaining('ค่าธรรมเนียม'), findsWidgets);
+      expect(find.textContaining('฿300'), findsWidgets);
       expect(find.textContaining('피켓 직원 비용 (관리자 지급)'), findsNothing);
       expect(find.textContaining('기사가 선지급할 피켓 비용'), findsNothing);
       expect(find.textContaining('기사 예상 수입'), findsNothing);
-      expect(find.textContaining('캐리어 3'), findsWidgets);
-      expect(find.textContaining('골프백 1'), findsWidgets);
-      expect(find.textContaining('รับงานนี้'), findsWidgets);
+      expect(find.textContaining('3 ใบ'), findsWidgets);
+      expect(find.textContaining('ถุงกอล์ฟ 1'), findsWidgets);
+      expect(find.textContaining('ดูงานและรับงาน'), findsWidgets);
       DriverUxQaHarness.expectNoOverflow(tester);
     });
 
@@ -422,10 +416,7 @@ void main() {
       await tester.pumpWidget(DriverUxQaHarness.page(DriverJobsPage(api: api)));
       await tester.pumpAndSettle();
 
-      final claimButton = find.widgetWithText(
-        FilledButton,
-        '이 콜 수락 / รับงานนี้',
-      );
+      final claimButton = find.widgetWithText(FilledButton, 'ดูงานและรับงาน');
       await tester.scrollUntilVisible(
         claimButton,
         500,
@@ -434,12 +425,7 @@ void main() {
       await tester.ensureVisible(claimButton);
       await tester.tap(claimButton.first);
       await tester.pumpAndSettle();
-      await tester.tap(
-        find.descendant(
-          of: find.byType(AlertDialog),
-          matching: find.widgetWithText(FilledButton, '이 콜 수락 / รับงานนี้'),
-        ),
-      );
+      await tester.tap(find.byKey(const Key('claimConfirmButton')));
       await tester.pump();
       expect(api.claimCalls, 1);
       await tester.tap(claimButton.first, warnIfMissed: false);
@@ -469,10 +455,7 @@ void main() {
         DriverUxQaHarness.page(DriverJobsPage(api: conflictApi)),
       );
       await tester.pumpAndSettle();
-      final claimButton = find.widgetWithText(
-        FilledButton,
-        '이 콜 수락 / รับงานนี้',
-      );
+      final claimButton = find.widgetWithText(FilledButton, 'ดูงานและรับงาน');
       await tester.scrollUntilVisible(
         claimButton,
         500,
@@ -481,12 +464,7 @@ void main() {
       await tester.ensureVisible(claimButton);
       await tester.tap(claimButton);
       await tester.pumpAndSettle();
-      await tester.tap(
-        find.descendant(
-          of: find.byType(AlertDialog),
-          matching: find.widgetWithText(FilledButton, '이 콜 수락 / รับงานนี้'),
-        ),
-      );
+      await tester.tap(find.byKey(const Key('claimConfirmButton')));
       await tester.pumpAndSettle();
       expect(find.textContaining('다른 기사가 먼저 수락했습니다'), findsOneWidget);
       expect(find.textContaining('ALREADY_ASSIGNED'), findsNothing);
@@ -500,7 +478,7 @@ void main() {
         DriverUxQaHarness.page(DriverJobsPage(api: networkApi)),
       );
       await tester.pumpAndSettle();
-      final claim2 = find.widgetWithText(FilledButton, '이 콜 수락 / รับงานนี้');
+      final claim2 = find.widgetWithText(FilledButton, 'ดูงานและรับงาน');
       await tester.scrollUntilVisible(
         claim2,
         500,
@@ -509,12 +487,7 @@ void main() {
       await tester.ensureVisible(claim2);
       await tester.tap(claim2);
       await tester.pumpAndSettle();
-      await tester.tap(
-        find.descendant(
-          of: find.byType(AlertDialog),
-          matching: find.widgetWithText(FilledButton, '이 콜 수락 / รับงานนี้'),
-        ),
-      );
+      await tester.tap(find.byKey(const Key('claimConfirmButton')));
       await tester.pumpAndSettle();
       expect(find.textContaining('socket hang up'), findsNothing);
     });
@@ -537,10 +510,7 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(find.textContaining('ยังไม่สามารถรับงานใหม่ได้'), findsWidgets);
-      expect(
-        find.widgetWithText(FilledButton, '이 콜 수락 / รับงานนี้'),
-        findsNothing,
-      );
+      expect(find.widgetWithText(FilledButton, 'ดูงานและรับงาน'), findsNothing);
     });
   });
 

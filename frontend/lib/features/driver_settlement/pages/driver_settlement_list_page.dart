@@ -1,5 +1,6 @@
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
+import '../../driver/ride_ui.dart';
 import '../../settlement/widgets/picket_remittance_breakdown.dart';
 
 import '../../../l10n/app_localizations.dart';
@@ -44,6 +45,13 @@ bool isAllowedReceiptFilename(String filename) {
       ? filename.split('.').last.toLowerCase()
       : '';
   return _allowedReceiptExtensions.contains(ext);
+}
+
+bool _canUpload(String status) {
+  return status == 'PENDING' ||
+      status == 'DUE' ||
+      status == 'REJECTED' ||
+      status == 'OVERDUE';
 }
 
 class DriverSettlementListPage extends StatefulWidget {
@@ -145,7 +153,7 @@ class _DriverSettlementListPageState extends State<DriverSettlementListPage> {
     final l10n = context.l10n;
     return Scaffold(
       appBar: AppBar(
-        title: Text(context.l10n.t('driver_settlement_title')),
+        title: const Text('สรุปรายได้'),
         actions: [
           IconButton(onPressed: _load, icon: const Icon(Icons.refresh)),
         ],
@@ -167,14 +175,28 @@ class _DriverSettlementListPageState extends State<DriverSettlementListPage> {
               onRefresh: _load,
               child: ListView.separated(
                 padding: AppUi.pagePadding(context),
-                itemCount: _items.length,
+                itemCount: _items.length + 1,
                 separatorBuilder: (_, index) =>
                     const SizedBox(height: AppTokens.spaceSm),
                 itemBuilder: (context, index) {
-                  final item = Map<String, dynamic>.from(_items[index] as Map);
+                  if (index == 0) {
+                    return Earnings([
+                      for (final e in _items.whereType<Map>())
+                        (
+                          at: e['completedAt'] as String?,
+                          income: e['driverExpectedIncomeAmount'] as num?,
+                          currency: e['currency'] as String?,
+                          fare: e['customerTotalAmount'] as num?,
+                          fee: e['commissionAmount'] as num?,
+                        ),
+                    ]);
+                  }
+                  final item = Map<String, dynamic>.from(
+                    _items[index - 1] as Map,
+                  );
                   final status = item['commissionStatus'] as String? ?? '';
-                  return AppUi.surfaceCard(
-                    onTap: () => Navigator.push(
+                  void openReceipt() {
+                    Navigator.push(
                       context,
                       MaterialPageRoute(
                         builder: (_) => DriverSettlementDetailPage(
@@ -182,71 +204,105 @@ class _DriverSettlementListPageState extends State<DriverSettlementListPage> {
                           api: _api,
                         ),
                       ),
-                    ),
-                    child: Row(
+                    );
+                  }
+
+                  return AppUi.surfaceCard(
+                    onTap: openReceipt,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        Container(
-                          padding: const EdgeInsets.all(10),
-                          decoration: BoxDecoration(
-                            color: AppTokens.primaryLight,
-                            borderRadius: AppTokens.borderRadiusSm,
-                          ),
-                          child: const Icon(
-                            Icons.receipt_long_outlined,
-                            color: AppTokens.primary,
-                          ),
-                        ),
-                        const SizedBox(width: AppTokens.spaceSm),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                item['bookingNumber'] as String? ?? '',
-                                style: const TextStyle(
-                                  fontWeight: FontWeight.w700,
-                                ),
-                              ),
-                              const SizedBox(height: 4),
-                              AppUi.summaryRow(
-                                label: l10n.t('driver_company_commission'),
-                                value: _amountText(
-                                  Map<String, dynamic>.from(item as Map),
-                                  'companyCommissionAmount',
-                                  'companyCommissionCurrency',
-                                  unavailableKey:
-                                      'driver_commission_unavailable',
-                                ),
-                                emphasize: true,
-                              ),
-                              PicketRemittanceBreakdown(item: Map<String, dynamic>.from(item as Map), driver: true),
-                              if (item['dueAt'] != null)
-                                Text(
-                                  l10n
-                                      .t('driver_settlement_due')
-                                      .replaceAll(
-                                        '{date}',
-                                        formatBackendServiceDateTimeBangkok(item['dueAt']?.toString()) ?? '-',
-                                      ),
-                                  style: const TextStyle(
-                                    color: AppTokens.textSecondary,
-                                    fontSize: 13,
-                                  ),
-                                ),
-                            ],
-                          ),
-                        ),
-                        Column(
-                          crossAxisAlignment: CrossAxisAlignment.end,
-                          children: [
-                            AppUi.statusBadge(
-                              status,
-                              tone: _settlementTone(status),
+                        if (_canUpload(status) &&
+                            item['commissionAmount'] is num) ...[
+                          highlight(
+                            'ยอดที่ต้องโอน',
+                            baht(
+                              item['commissionAmount'] as num,
+                              item['currency'] as String?,
                             ),
-                            const SizedBox(height: 4),
-                            const Icon(
-                              Icons.chevron_right,
-                              color: AppTokens.textMuted,
+                            true,
+                          ),
+                          FilledButton.icon(
+                            onPressed: openReceipt,
+                            icon: const Icon(Icons.upload_file),
+                            label: const Text('ส่งหลักฐานการโอน'),
+                          ),
+                          pad,
+                        ],
+                        Row(
+                          children: [
+                            Container(
+                              padding: const EdgeInsets.all(10),
+                              decoration: BoxDecoration(
+                                color: AppTokens.primaryLight,
+                                borderRadius: AppTokens.borderRadiusSm,
+                              ),
+                              child: const Icon(
+                                Icons.receipt_long_outlined,
+                                color: AppTokens.primary,
+                              ),
+                            ),
+                            const SizedBox(width: AppTokens.spaceSm),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    item['bookingNumber'] as String? ?? '',
+                                    style: const TextStyle(
+                                      fontWeight: FontWeight.w700,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 4),
+                                  AppUi.summaryRow(
+                                    label: 'ค่าคอมมิชชัน',
+                                    value: _amountText(
+                                      Map<String, dynamic>.from(item as Map),
+                                      'companyCommissionAmount',
+                                      'companyCommissionCurrency',
+                                      unavailableKey:
+                                          'driver_commission_unavailable',
+                                    ),
+                                    emphasize: true,
+                                  ),
+                                  PicketRemittanceBreakdown(
+                                    item: Map<String, dynamic>.from(
+                                      item as Map,
+                                    ),
+                                    driver: true,
+                                  ),
+                                  if (item['dueAt'] != null)
+                                    Text(
+                                      l10n
+                                          .t('driver_settlement_due')
+                                          .replaceAll(
+                                            '{date}',
+                                            formatBackendServiceDateTimeBangkok(
+                                                  item['dueAt']?.toString(),
+                                                ) ??
+                                                '-',
+                                          ),
+                                      style: const TextStyle(
+                                        color: AppTokens.textSecondary,
+                                        fontSize: 13,
+                                      ),
+                                    ),
+                                ],
+                              ),
+                            ),
+                            Column(
+                              crossAxisAlignment: CrossAxisAlignment.end,
+                              children: [
+                                AppUi.statusBadge(
+                                  status,
+                                  tone: _settlementTone(status),
+                                ),
+                                const SizedBox(height: 4),
+                                const Icon(
+                                  Icons.chevron_right,
+                                  color: AppTokens.textMuted,
+                                ),
+                              ],
                             ),
                           ],
                         ),
@@ -351,13 +407,6 @@ class _DriverSettlementDetailPageState
       err,
       fallback: l10n.t('driver_settlement_loading_failed'),
     );
-  }
-
-  bool _canUpload(String status) {
-    return status == 'PENDING' ||
-        status == 'DUE' ||
-        status == 'REJECTED' ||
-        status == 'OVERDUE';
   }
 
   AppStatusTone _settlementTone(String status) {
@@ -601,7 +650,11 @@ class _DriverSettlementDetailPageState
                         const SizedBox(height: AppTokens.spaceSm),
                         AppUi.summaryRow(
                           label: l10n.t('driver_settlement_due_label'),
-                          value: formatBackendServiceDateTimeBangkok(_detail?['dueAt']?.toString()) ?? '-',
+                          value:
+                              formatBackendServiceDateTimeBangkok(
+                                _detail?['dueAt']?.toString(),
+                              ) ??
+                              '-',
                         ),
                       ],
                       const SizedBox(height: AppTokens.spaceSm),

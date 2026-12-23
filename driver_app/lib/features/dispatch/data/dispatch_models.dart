@@ -127,6 +127,8 @@ class OpenCall {
     required this.customerPaymentAmount,
     required this.customerPaymentCurrency,
     required this.customerPaymentMethod,
+    this.administratorRemittanceAmount,
+    this.luggageKnown = true,
     required this.companyCommissionAmount,
     required this.companyCommissionCurrency,
     required this.driverExpectedIncomeAmount,
@@ -194,6 +196,10 @@ class OpenCall {
       customerPaymentAmount: _optionalNumber(json['customerPaymentAmount']),
       customerPaymentCurrency: _optionalString(json['customerPaymentCurrency']),
       customerPaymentMethod: _optionalString(json['customerPaymentMethod']),
+      administratorRemittanceAmount: _optionalNumber(
+        json['administratorRemittanceAmount'],
+      ),
+      luggageKnown: json['luggage'] is Map,
       companyCommissionAmount: _optionalNumber(json['companyCommissionAmount']),
       companyCommissionCurrency: _optionalString(
         json['companyCommissionCurrency'],
@@ -239,6 +245,8 @@ class OpenCall {
   final num? customerPaymentAmount;
   final String? customerPaymentCurrency;
   final String? customerPaymentMethod;
+  final num? administratorRemittanceAmount;
+  final bool luggageKnown;
   final num? companyCommissionAmount;
   final String? companyCommissionCurrency;
   final num? driverExpectedIncomeAmount;

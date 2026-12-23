@@ -504,6 +504,7 @@ class BookingDetail {
     required this.luggage,
     required this.flight,
     required this.specialInstructions,
+    this.customerPaymentMethod,
     required this.customerPayment,
     required this.companyCommission,
     required this.capabilities,
@@ -525,6 +526,7 @@ class BookingDetail {
       luggage: LuggageBreakdown.fromJson(data['luggage']),
       flight: FlightInfo.fromJson(data['flight']),
       specialInstructions: _optionalString(data['specialInstructions']),
+      customerPaymentMethod: _optionalString(data['customerPaymentMethod']),
       customerPayment: BookingMoney.fromFields(
         data['customerPaymentAmount'],
         data['customerPaymentCurrency'],
@@ -548,6 +550,7 @@ class BookingDetail {
   final LuggageBreakdown luggage;
   final FlightInfo flight;
   final String? specialInstructions;
+  final String? customerPaymentMethod;
   final BookingMoney customerPayment;
   final BookingMoney companyCommission;
   final BookingCapabilities capabilities;
@@ -565,6 +568,7 @@ class BookingDetail {
     luggage: luggage,
     flight: flight,
     specialInstructions: specialInstructions,
+    customerPaymentMethod: customerPaymentMethod,
     customerPayment: customerPayment,
     companyCommission: companyCommission,
     capabilities: capabilities,
@@ -582,6 +586,7 @@ class BookingDetail {
         luggage: luggage,
         flight: flight,
         specialInstructions: specialInstructions,
+        customerPaymentMethod: customerPaymentMethod,
         customerPayment: customerPayment,
         companyCommission: companyCommission,
         capabilities: capabilities,

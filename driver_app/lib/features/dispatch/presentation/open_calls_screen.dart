@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import '../../ride_ui.dart';
 
 import '../../../core/network/api_exception.dart';
 import '../../../l10n/app_localizations.dart';
@@ -347,24 +348,15 @@ class _OpenCallsScreenState extends State<OpenCallsScreen>
     if (vehicle == null || !mounted) return;
 
     final l10n = AppLocalizations.of(context);
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (dialogContext) => AlertDialog(
-        key: const Key('claimConfirmDialog'),
-        title: Text(l10n.acceptNewCallTitle),
-        content: Text(l10n.acceptNewCallWithVehicle(vehicle.displayName)),
-        actions: [
-          TextButton(
-            key: const Key('claimCancelButton'),
-            onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: Text(l10n.cancel),
-          ),
-          FilledButton(
-            key: const Key('claimConfirmButton'),
-            onPressed: () => Navigator.of(dialogContext).pop(true),
-            child: Text(l10n.acceptCall),
-          ),
-        ],
+    final confirmed = await Navigator.of(context).push<bool>(
+      MaterialPageRoute(
+        builder: (_) => RideReview(
+          key: const Key('claimConfirmDialog'),
+          panel: _panel(call, detail: true),
+          vehicle: l10n.acceptNewCallWithVehicle(vehicle.displayName),
+          cancel: l10n.cancel,
+          confirm: 'ยืนยันรับงาน',
+        ),
       ),
     );
     if (confirmed == true && mounted) {
@@ -537,7 +529,7 @@ class _OpenCallsScreenState extends State<OpenCallsScreen>
         if (!didPop) unawaited(_handleScreenBack());
       },
       child: Scaffold(
-        appBar: AppBar(title: Text(l10n.newCallsTitle)),
+        appBar: AppBar(title: RiderTitle(l10n.newCallsTitle)),
         body: _loadingStatus
             ? const Center(
                 key: Key('dispatchStatusLoading'),
@@ -688,8 +680,7 @@ class _OpenCallsScreenState extends State<OpenCallsScreen>
         children: [
           if (calls.blockedReason == 'UNPAID_SETTLEMENT')
             _SettlementBlockedCard(
-              message:
-                  calls.message ?? l10n.unresolvedSettlementBlocksNewCalls,
+              message: calls.message ?? l10n.unresolvedSettlementBlocksNewCalls,
               onOpenSettlement: widget.onOpenSettlement,
             ),
           if (urgentCalls.isNotEmpty)
@@ -862,9 +853,7 @@ class _UrgentCallCard extends StatelessWidget {
           children: [
             Row(
               children: [
-                Expanded(
-                  child: _PickupRequestedTimeTitle(timeText: scheduled),
-                ),
+                Expanded(child: _PickupRequestedTimeTitle(timeText: scheduled)),
                 Chip(label: Text(l10n.urgentChip)),
               ],
             ),
@@ -976,6 +965,98 @@ class _StatusError extends StatelessWidget {
   }
 }
 
+Widget _panel(OpenCall c, {bool detail = false}) {
+  final from = c.pickupLocation, to = c.destinationLocation, b = c.luggage;
+  String place(BookingLocation? l, String address) =>
+      [l?.nameTh, l?.name, address].whereType<String>().firstWhere(
+        (s) => s.trim().isNotEmpty,
+        orElse: () => '—',
+      );
+  return RidePanel(
+    heading: _PickupRequestedTimeTitle(
+      timeText:
+          _formatDateTime(c.scheduledPickupAt) ??
+          '${c.pickupDate} ${c.pickupTime}',
+    ),
+    route: Builder(
+      builder: (context) {
+        final l = AppLocalizations.of(context);
+        return Column(
+          children: [
+            Row(
+              children: [
+                const Icon(Icons.trip_origin, color: sea),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: _OpenCallLocationText(
+                    key: Key('openCallOrigin-${c.bookingNumber}'),
+                    label: l.labelOrigin,
+                    location: from,
+                    fallbackAddress: c.origin,
+                  ),
+                ),
+              ],
+            ),
+            pad,
+            Row(
+              children: [
+                const Icon(Icons.location_on, color: Colors.red),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: _OpenCallLocationText(
+                    label: l.labelDestination,
+                    location: to,
+                    fallbackAddress: c.destination,
+                  ),
+                ),
+              ],
+            ),
+          ],
+        );
+      },
+    ),
+    time:
+        _formatDateTime(c.scheduledPickupAt) ??
+        '${c.pickupDate} ${c.pickupTime}',
+    service: c.serviceTypeName,
+    origin: place(from, c.origin),
+    destination: place(to, c.destination),
+    vehicle: c.vehicleTypeName,
+    people: '${c.passengerCount} คน',
+    bags: c.luggageKnown
+        ? '${b.carriers20Inch + b.carriers24InchPlus} ใบ'
+        : 'ไม่ระบุ',
+    extra: [
+      if (b.golfBags > 0) 'ถุงกอล์ฟ ${b.golfBags}',
+      if (detail && c.luggageKnown)
+        '20″ ${b.carriers20Inch} · 24″+ ${b.carriers24InchPlus}',
+      b.specialItems ?? '',
+    ].join(' ').trim(),
+    fare: baht(
+      c.customerPaymentAmount ?? (c.amount > 0 ? c.amount : null),
+      c.customerPaymentCurrency ?? c.currency,
+    ),
+    fee: baht(
+      c.administratorRemittanceAmount,
+      c.companyCommissionCurrency ?? c.currency,
+    ),
+    income: c.driverExpectedIncomeAmount == null
+        ? null
+        : baht(
+            c.driverExpectedIncomeAmount,
+            c.driverExpectedIncomeCurrency ?? c.currency,
+          ),
+    map: detail
+        ? RoutePreview.coords(
+            from?.latitude,
+            from?.longitude,
+            to?.latitude,
+            to?.longitude,
+          )
+        : null,
+  );
+}
+
 class _OpenCallCard extends StatelessWidget {
   const _OpenCallCard({
     required this.call,
@@ -990,7 +1071,7 @@ class _OpenCallCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final scheduled = _formatDateTime(call.scheduledPickupAt);
+
     final meetingGate = resolveBkkAirportPickupMeetingGate(
       serviceTypeCode: call.serviceTypeCode,
       nameSignRequested: call.nameSignRequested,
@@ -1000,6 +1081,7 @@ class _OpenCallCard extends StatelessWidget {
         ? l10n.vehicleExactMatch(call.vehicleMatchType)
         : l10n.vehicleCompatibleUpgrade(call.vehicleMatchType);
     return Card(
+      color: Colors.white,
       margin: const EdgeInsets.fromLTRB(16, 6, 16, 10),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
@@ -1010,20 +1092,17 @@ class _OpenCallCard extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Row(
-                children: [
-                  Expanded(
-                    child: _PickupRequestedTimeTitle(
-                      timeText:
-                          scheduled ?? '${call.pickupDate} ${call.pickupTime}',
-                    ),
-                  ),
-                  Chip(
-                    key: Key('vehicleMatch-${call.bookingNumber}'),
-                    label: Text(matchLabel),
-                  ),
-                ],
+              _panel(call),
+              _BookingCreatedAtText(
+                key: Key('openCallCreatedAt-${call.bookingNumber}'),
+                createdAt: call.createdAt,
               ),
+              if (!call.isExactVehicleMatch ||
+                  Localizations.localeOf(context).languageCode != 'th')
+                Text(
+                  matchLabel,
+                  key: Key('vehicleMatch-${call.bookingNumber}'),
+                ),
               if (call.isAdminManualCall) ...[
                 const SizedBox(height: 8),
                 DriverAdminManualCallNotice(
@@ -1043,29 +1122,16 @@ class _OpenCallCard extends StatelessWidget {
                   ),
                 ),
               const SizedBox(height: 10),
-              _OpenCallLocationText(
-                label: l10n.labelOrigin,
-                location: call.pickupLocation,
-                fallbackAddress: call.origin,
-                key: Key('openCallOrigin-${call.bookingNumber}'),
-              ),
-              const SizedBox(height: 6),
-              _OpenCallLocationText(
-                label: l10n.labelDestination,
-                location: call.destinationLocation,
-                fallbackAddress: call.destination,
-                key: Key('openCallDestination-${call.bookingNumber}'),
-              ),
-              const SizedBox(height: 10),
-              Text(
-                l10n.vehicleTypeAndPassengers(
-                  call.vehicleTypeName,
-                  call.passengerCount,
+              SizedBox(
+                width: double.infinity,
+                child: FilledButton(
+                  style: FilledButton.styleFrom(
+                    backgroundColor: sea,
+                    minimumSize: const Size(0, 52),
+                  ),
+                  onPressed: claiming ? null : onTap,
+                  child: const Text('ดูงานและรับงาน'),
                 ),
-              ),
-              _BookingCreatedAtText(
-                key: Key('openCallCreatedAt-${call.bookingNumber}'),
-                createdAt: call.createdAt,
               ),
               if (claiming) ...[
                 const SizedBox(height: 10),
@@ -1165,12 +1231,14 @@ class _OpenCallLocationText extends StatelessWidget {
       color: Theme.of(context).colorScheme.onSurfaceVariant,
     );
     final placeStyle = const TextStyle(
+      fontSize: 18,
       fontWeight: FontWeight.bold,
       color: Color(0xFF006A60),
     );
     final nameTh = location?.nameTh?.trim();
     final name = location?.name?.trim();
-    final hasStructuredName = location != null &&
+    final hasStructuredName =
+        location != null &&
         ((nameTh != null && nameTh.isNotEmpty) ||
             (name != null && name.isNotEmpty));
 

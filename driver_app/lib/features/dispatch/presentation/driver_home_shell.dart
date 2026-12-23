@@ -201,13 +201,17 @@ class _DriverHomeShellState extends State<DriverHomeShell>
           NavigationDestination(
             icon: const Icon(Icons.payments_outlined),
             selectedIcon: const Icon(Icons.payments),
-            label: l10n.tabSettlement,
+            label: Localizations.localeOf(context).languageCode == 'th'
+                ? 'รายได้'
+                : l10n.tabSettlement,
           ),
         if (widget.accountApi != null)
           NavigationDestination(
             icon: const Icon(Icons.account_circle_outlined),
             selectedIcon: const Icon(Icons.account_circle),
-            label: l10n.tabAccount,
+            label: Localizations.localeOf(context).languageCode == 'th'
+                ? 'บัญชี'
+                : l10n.tabAccount,
           ),
       ];
       return Scaffold(
@@ -318,14 +322,18 @@ class _DriverHomeShellState extends State<DriverHomeShell>
         onDestinationSelected: (index) => _selectTab(index),
         destinations: [
           NavigationDestination(
-            icon: const Icon(Icons.campaign_outlined),
-            selectedIcon: const Icon(Icons.campaign),
-            label: l10n.tabNewCalls,
+            icon: const Icon(Icons.assignment_outlined),
+            selectedIcon: const Icon(Icons.assignment),
+            label: Localizations.localeOf(context).languageCode == 'th'
+                ? 'งานใหม่'
+                : l10n.tabNewCalls,
           ),
           NavigationDestination(
-            icon: const Icon(Icons.route_outlined),
-            selectedIcon: const Icon(Icons.route),
-            label: l10n.tabMyTrips,
+            icon: const Icon(Icons.directions_car_outlined),
+            selectedIcon: const Icon(Icons.directions_car),
+            label: Localizations.localeOf(context).languageCode == 'th'
+                ? 'งานของฉัน'
+                : l10n.tabMyTrips,
           ),
           if (widget.settlementApi != null)
             NavigationDestination(
@@ -339,13 +347,17 @@ class _DriverHomeShellState extends State<DriverHomeShell>
                 label: Text('$_settlementBadge'),
                 child: const Icon(Icons.payments),
               ),
-              label: l10n.tabSettlement,
+              label: Localizations.localeOf(context).languageCode == 'th'
+                  ? 'รายได้'
+                  : l10n.tabSettlement,
             ),
           if (widget.accountApi != null)
             NavigationDestination(
               icon: const Icon(Icons.account_circle_outlined),
               selectedIcon: const Icon(Icons.account_circle),
-              label: l10n.tabAccount,
+              label: Localizations.localeOf(context).languageCode == 'th'
+                  ? 'บัญชี'
+                  : l10n.tabAccount,
             ),
         ],
       ),

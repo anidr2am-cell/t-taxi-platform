@@ -61,10 +61,10 @@ void main() {
           ),
         );
         expect(find.textContaining('2026-12-24  00:05'), findsOneWidget);
-        expect(find.textContaining('เวลาไทย UTC+7'), findsOneWidget);
-        expect(find.text('3 คน / 명'), findsOneWidget);
-        expect(find.textContaining('캐리어 3 ·'), findsOneWidget);
-        expect(find.textContaining('골프백 1'), findsOneWidget);
+        expect(find.textContaining('Sedan'), findsOneWidget);
+        expect(find.textContaining('3 คน'), findsOneWidget);
+        expect(find.textContaining('3 ใบ'), findsOneWidget);
+        expect(find.textContaining('ถุงกอล์ฟ 1'), findsOneWidget);
         expect(find.textContaining('DO_NOT_EXPOSE'), findsNothing);
         expect(tester.takeException(), isNull);
       });
@@ -85,7 +85,7 @@ void main() {
       expect(find.textContaining('300'), findsOneWidget);
       expect(find.textContaining('선납'), findsNothing);
       expect(find.textContaining('피켓'), findsNothing);
-      expect(find.text('ไม่ระบุ / 미등록'), findsOneWidget);
+      expect(find.textContaining('ไม่ระบุ'), findsOneWidget);
     },
   );
   testWidgets('unknown fee is not silently invented, zero fee remains zero', (
@@ -98,7 +98,7 @@ void main() {
         ),
       ),
     );
-    expect(find.text('สอบถามผู้ดูแล / 관리자 확인'), findsOneWidget);
+    expect(find.text('สอบถามผู้ดูแล'), findsOneWidget);
     await tester.pumpWidget(
       MaterialApp(
         home: Scaffold(
@@ -106,7 +106,7 @@ void main() {
         ),
       ),
     );
-    expect(find.text('สอบถามผู้ดูแล / 관리자 확인'), findsNothing);
-    expect(find.textContaining('캐리어 0 ·'), findsOneWidget);
+    expect(find.text('สอบถามผู้ดูแล'), findsNothing);
+    expect(find.textContaining('0 ใบ'), findsOneWidget);
   });
 }

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../ride_ui.dart';
 
 import '../../../l10n/app_localizations.dart';
 import '../../../theme/app_tokens.dart';
@@ -128,98 +129,65 @@ class DriverTodayCurrentTripCard extends StatelessWidget {
     final canNavigate = DriverTripContact.hasNavigableLocation(
       navigateLocation,
     );
-    final luggageCount = _luggageCount(booking);
-    final pickupRequestTime = formatDriverPickupRequestTime(
-      pickupDate: booking.pickupDate,
-      pickupTime: booking.pickupTime,
-    );
+    final luggage = booking.luggage;
+    int count(String key) => (luggage?[key] as num?)?.toInt() ?? 0;
+    final pickup = booking.pickupLocation, drop = booking.destinationLocation;
+    String place(DriverBookingLocation? location, String address) {
+      final thai = location?.nameTh?.trim();
+      if (thai != null && thai.isNotEmpty) return thai;
+      return formatDriverRoutePlaceLabel(location, fallbackAddress: address);
+    }
 
+    final status = switch (booking.status) {
+      'ON_ROUTE' => 'กำลังไปรับลูกค้า',
+      'DRIVER_ARRIVED' => 'ถึงจุดรับแล้ว',
+      'PICKED_UP' => 'กำลังเดินทางไปจุดส่ง',
+      'DRIVER_ASSIGNED' => 'ได้รับมอบหมายแล้ว',
+      _ => l10n.t(DriverUx.statusLabelKey(booking.status)),
+    };
     return AppUi.surfaceCard(
-      backgroundColor: AppTokens.primaryLight,
+      backgroundColor: Colors.white,
       padding: const EdgeInsets.all(AppTokens.spaceMd),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Align(
-            alignment: Alignment.centerRight,
-            child: AppUi.statusBadge(
-              l10n.t(DriverUx.statusLabelKey(booking.status)),
-              tone: AppUi.toneForBookingStatus(booking.status),
+          RidePanel(
+            service: status,
+            time:
+                '${booking.pickupDate}  ${booking.pickupTime.split(':').take(2).join(':')}',
+            origin: place(pickup, booking.origin),
+            destination: place(drop, booking.destination),
+            vehicle: booking.vehicleTypeName,
+            people: '${booking.passengerCount} คน',
+            bags: luggage == null
+                ? 'ไม่ระบุ'
+                : '${count('carriers20Inch') + count('carriers24InchPlus')} ใบ',
+            extra: [
+              if (count('golfBags') > 0) 'ถุงกอล์ฟ ${count('golfBags')}',
+              if (booking.customerDisplayName != null)
+                booking.customerDisplayName!,
+              if (booking.nameSignRequested)
+                l10n.t('driver_name_sign_required'),
+            ].join(' · '),
+            map: RoutePreview.coords(
+              pickup?.latitude ?? booking.originLatitude,
+              pickup?.longitude ?? booking.originLongitude,
+              drop?.latitude ?? booking.destinationLatitude,
+              drop?.longitude ?? booking.destinationLongitude,
             ),
+            collection:
+                booking.customerPaymentMethod == 'PAY_DRIVER_AT_DESTINATION' &&
+                    booking.customerPaymentAmount != null
+                ? baht(
+                    booking.customerPaymentAmount,
+                    booking.customerPaymentCurrency ?? booking.currency,
+                  )
+                : null,
           ),
           if (guidanceKey != null) ...[
-            const SizedBox(height: AppTokens.spaceSm),
-            Text(
-              l10n.t(guidanceKey),
-              style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                fontWeight: FontWeight.w700,
-                height: 1.35,
-              ),
-            ),
+            pad,
+            Text(l10n.t(guidanceKey), style: const TextStyle(fontSize: 15)),
           ],
-          const SizedBox(height: AppTokens.spaceMd),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const Padding(
-                padding: EdgeInsets.only(top: 2),
-                child: Icon(Icons.schedule, size: 18, color: AppTokens.primary),
-              ),
-              const SizedBox(width: 6),
-              Expanded(
-                child: Text(
-                  pickupRequestTime,
-                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.w800,
-                  ),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: AppTokens.spaceSm),
-          _RouteLine(
-            origin: _DriverTodayRouteEndpoint(
-              prefix: 'จุดรับ / 출발지',
-              location: booking.pickupLocation,
-              fallbackAddress: booking.origin,
-            ),
-            destination: _DriverTodayRouteEndpoint(
-              prefix: 'จุดส่ง / 도착지',
-              location: booking.destinationLocation,
-              fallbackAddress: booking.destination,
-            ),
-          ),
-          const SizedBox(height: AppTokens.spaceSm),
-          Wrap(
-            spacing: AppTokens.spaceSm,
-            runSpacing: 4,
-            children: [
-              if (booking.customerDisplayName != null)
-                _MetaChip(
-                  icon: Icons.person_outline,
-                  label: booking.customerDisplayName!,
-                ),
-              _MetaChip(
-                icon: Icons.people_outline,
-                label:
-                    '${booking.passengerCount} ${l10n.t('driver_passengers')}',
-              ),
-              if (luggageCount > 0)
-                _MetaChip(
-                  icon: Icons.luggage_outlined,
-                  label: '$luggageCount ${l10n.t('driver_detail_luggage')}',
-                ),
-              _MetaChip(
-                icon: Icons.directions_car_outlined,
-                label: booking.vehicleTypeName,
-              ),
-              if (booking.nameSignRequested)
-                _MetaChip(
-                  icon: Icons.badge_outlined,
-                  label: l10n.t('driver_name_sign_required'),
-                ),
-            ],
-          ),
           if (booking.flightNumber != null) ...[
             const SizedBox(height: AppTokens.spaceSm),
             Text(
@@ -264,16 +232,6 @@ class DriverTodayCurrentTripCard extends StatelessWidget {
         ],
       ),
     );
-  }
-
-  int _luggageCount(DriverBooking booking) {
-    final luggage = booking.luggage;
-    if (luggage == null) return 0;
-    return [
-      luggage['carriers20Inch'],
-      luggage['carriers24InchPlus'],
-      luggage['golfBags'],
-    ].fold<int>(0, (sum, value) => sum + ((value as num?)?.toInt() ?? 0));
   }
 }
 
@@ -425,28 +383,6 @@ class _QuickActionButton extends StatelessWidget {
           ],
         ),
       ),
-    );
-  }
-}
-
-class _MetaChip extends StatelessWidget {
-  const _MetaChip({required this.icon, required this.label});
-
-  final IconData icon;
-  final String label;
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Icon(icon, size: 14, color: AppTokens.textSecondary),
-        const SizedBox(width: 4),
-        Text(
-          label,
-          style: const TextStyle(fontSize: 13, color: AppTokens.textSecondary),
-        ),
-      ],
     );
   }
 }

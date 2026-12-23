@@ -134,7 +134,7 @@ void main() {
       await tester.pumpWidget(DriverUxQaHarness.page(DriverJobsPage(api: api)));
       await tester.pumpAndSettle();
 
-      final claimButton = find.widgetWithText(FilledButton, '이 콜 수락 / รับงานนี้');
+      final claimButton = find.widgetWithText(FilledButton, 'ดูงานและรับงาน');
       await tester.scrollUntilVisible(
         claimButton,
         500,
@@ -143,14 +143,6 @@ void main() {
       await tester.ensureVisible(claimButton);
       await tester.tap(claimButton.first);
       await tester.pumpAndSettle();
-      await tester.tap(
-        find.descendant(
-          of: find.byType(AlertDialog),
-          matching: find.widgetWithText(FilledButton, '이 콜 수락 / รับงานนี้'),
-        ),
-      );
-      await tester.pumpAndSettle();
-
       // Two compatible vehicles: the vehicle picker must appear before claiming.
       expect(find.byType(SimpleDialog), findsOneWidget);
       expect(api.claimCalls, 0);
@@ -161,6 +153,10 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.byType(SimpleDialog), findsNothing);
+      expect(api.claimCalls, 0);
+      expect(find.textContaining('V-200'), findsOneWidget);
+      await tester.tap(find.byKey(const Key('claimConfirmButton')));
+      await tester.pumpAndSettle();
       expect(api.claimCalls, 1);
       expect(api.lastClaimedDriverVehicleId, 22);
       expect(find.byType(DriverBookingDetailPage), findsOneWidget);
@@ -189,7 +185,7 @@ void main() {
       await tester.pumpWidget(DriverUxQaHarness.page(DriverJobsPage(api: api)));
       await tester.pumpAndSettle();
 
-      final claimButton = find.widgetWithText(FilledButton, '이 콜 수락 / รับงานนี้');
+      final claimButton = find.widgetWithText(FilledButton, 'ดูงานและรับงาน');
       await tester.scrollUntilVisible(
         claimButton,
         500,
@@ -198,12 +194,7 @@ void main() {
       await tester.ensureVisible(claimButton);
       await tester.tap(claimButton.first);
       await tester.pumpAndSettle();
-      await tester.tap(
-        find.descendant(
-          of: find.byType(AlertDialog),
-          matching: find.widgetWithText(FilledButton, '이 콜 수락 / รับงานนี้'),
-        ),
-      );
+      await tester.tap(find.byKey(const Key('claimConfirmButton')));
       await tester.pumpAndSettle();
 
       expect(find.byType(SimpleDialog), findsNothing);

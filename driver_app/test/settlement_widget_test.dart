@@ -109,33 +109,45 @@ void main() {
 
     expect(find.byKey(const Key('settlement-TX-DUE')), findsOneWidget);
     expect(find.byKey(const Key('settlementStatus-DUE')), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.byKey(const Key('settlementStatus-OVERDUE')),
+      200,
+    );
     expect(find.byKey(const Key('settlementStatus-OVERDUE')), findsOneWidget);
-    expect(find.byKey(const Key('settlementStatus-APPROVED')), findsOneWidget);
     expect(find.textContaining('TX-DUE'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.byKey(const Key('settlementStatus-APPROVED')),
+      200,
+    );
+    expect(find.byKey(const Key('settlementStatus-APPROVED')), findsOneWidget);
   });
 
-  testWidgets('list card shows customer payment and driver income on the left', (
-    tester,
-  ) async {
-    final api = FakeSettlementApi()
-      ..items = [
-        settlementItem(
-          bookingNumber: 'TX-PAY',
-          customerPaymentAmount: 1300,
-          companyCommissionAmount: 200,
-          driverExpectedIncomeAmount: 1100,
-        ),
-      ];
-    await pumpSettlementList(tester, api);
+  testWidgets(
+    'list card shows customer payment and driver income on the left',
+    (tester) async {
+      final api = FakeSettlementApi()
+        ..items = [
+          settlementItem(
+            bookingNumber: 'TX-PAY',
+            customerPaymentAmount: 1300,
+            companyCommissionAmount: 200,
+            driverExpectedIncomeAmount: 1100,
+          ),
+        ];
+      await pumpSettlementList(tester, api);
 
-    expect(find.text('고객 결제액'), findsOneWidget);
-    expect(find.text('기사 수입'), findsOneWidget);
-    expect(find.text('수수료'), findsOneWidget);
-    expect(find.text('THB 1,300'), findsOneWidget);
-    expect(find.text('THB 1,100'), findsOneWidget);
-    expect(find.text('THB 200'), findsOneWidget);
-    expect(find.byKey(const Key('settlementNameSignNote-TX-PAY')), findsNothing);
-  });
+      expect(find.text('고객 결제액'), findsOneWidget);
+      expect(find.text('기사 수입'), findsOneWidget);
+      expect(find.text('수수료'), findsOneWidget);
+      expect(find.text('THB 1,300'), findsOneWidget);
+      expect(find.text('THB 1,100'), findsOneWidget);
+      expect(find.text('THB 200'), findsOneWidget);
+      expect(
+        find.byKey(const Key('settlementNameSignNote-TX-PAY')),
+        findsNothing,
+      );
+    },
+  );
 
   testWidgets('list card shows name sign note when amount is positive', (
     tester,
@@ -154,7 +166,10 @@ void main() {
 
     expect(find.text('THB 1,000'), findsOneWidget);
     expect(find.text('(피켓 비용 -100바트 포함)'), findsOneWidget);
-    expect(find.byKey(const Key('settlementNameSignNote-TX-SIGN')), findsOneWidget);
+    expect(
+      find.byKey(const Key('settlementNameSignNote-TX-SIGN')),
+      findsOneWidget,
+    );
   });
 
   testWidgets('list card hides name sign note when amount is absent or zero', (
