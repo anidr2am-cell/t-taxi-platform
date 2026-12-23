@@ -2,6 +2,8 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
+import '../../../core/firebase/driver_alert.dart';
+import '../../bookings/presentation/booking_detail_screen.dart';
 import '../../../core/firebase/fcm_token_service.dart';
 import '../../../core/firebase/fcm_message_service.dart';
 import '../../../core/locale/locale_controller.dart';
@@ -85,6 +87,7 @@ class _DriverHomeShellState extends State<DriverHomeShell>
       _suspended = status.status == 'SUSPENDED';
       if (_suspended) {
         widget.driverSocket?.disconnect();
+        _clearAlerts();
         widget.fcmMessageService?.detachShellNavigator();
       } else {
         unawaited(_initializeFcm());
@@ -99,6 +102,7 @@ class _DriverHomeShellState extends State<DriverHomeShell>
 
   @override
   void dispose() {
+    _clearAlerts();
     WidgetsBinding.instance.removeObserver(this);
     widget.fcmMessageService?.detachShellNavigator();
     super.dispose();
@@ -111,14 +115,98 @@ class _DriverHomeShellState extends State<DriverHomeShell>
     }
   }
 
+  final _alerts = <DriverAlert>[];
+  OverlayEntry? _banner;
+  Timer? _expiry;
+
+  void _clearAlerts() {
+    _alerts.clear();
+    _expiry?.cancel();
+    _banner?.remove();
+    _banner?.dispose();
+    _banner = null;
+  }
+
+  void _present(DriverAlert alert) {
+    if (!mounted || _suspended) return;
+    unawaited(DriverAlert.sound());
+    if (_banner != null) {
+      if (alert.isGate) {
+        _alerts.insert(0, alert);
+      } else {
+        _alerts.add(alert);
+      }
+      return;
+    }
+    _show(alert);
+  }
+
+  void _show(DriverAlert alert) {
+    late final OverlayEntry entry;
+    void close({bool open = false}) {
+      if (_banner != entry) return;
+      _expiry?.cancel();
+      entry.remove();
+      entry.dispose();
+      _banner = null;
+      if (open) _openAlert(alert);
+      if (_alerts.isNotEmpty) _show(_alerts.removeAt(0));
+    }
+
+    entry = OverlayEntry(
+      builder: (_) => DriverAlertCard(
+        alert: alert,
+        open: () => close(open: true),
+        dismiss: () => close(),
+      ),
+    );
+    _banner = entry;
+    Navigator.of(context).overlay!.insert(entry);
+    _expiry = Timer(const Duration(seconds: 12), () => close());
+  }
+
+  void _openAlert(DriverAlert alert) {
+    if (!mounted || _suspended) return;
+    final nav = Navigator.of(context);
+    final number = alert.number;
+    if (alert.isGate && number != null) {
+      nav
+          .push<bool>(
+            MaterialPageRoute(
+              builder: (_) => BookingDetailScreen(
+                bookingNumber: number,
+                repository: widget.bookingRepository,
+                onUnauthorized: widget.onUnauthorized,
+                socketEvents: widget.driverSocket?.events,
+                supportContactApi: widget.supportContactApi,
+              ),
+            ),
+          )
+          .then((changed) {
+            if (mounted && changed == true) {
+              setState(() => _tripsRefreshRequest++);
+            }
+          });
+      return;
+    }
+    final shell = ModalRoute.of(context);
+    nav.popUntil((route) => route == shell || route.isFirst);
+    unawaited(_selectTab(alert.isGate ? 1 : 0, force: true));
+  }
+
   Future<void> _initializeFcm() async {
     try {
-      await widget.fcmTokenService?.registerIfNeeded();
-      await widget.fcmMessageService?.attachShellNavigator((index) {
-        if (!mounted) return;
-        unawaited(_refreshSettlementBadge());
-        unawaited(_selectTab(index, force: true));
-      });
+      await widget.fcmMessageService?.attachShellNavigator(
+        (index) {
+          if (!mounted) return;
+          unawaited(_refreshSettlementBadge());
+          unawaited(_selectTab(index, force: true));
+        },
+        foreground: _present,
+        open: _openAlert,
+      );
+      if (mounted && !_suspended)
+        await widget.fcmTokenService?.registerIfNeeded();
     } catch (_) {
       // FCM setup must not block the main driver workflow.
     }
