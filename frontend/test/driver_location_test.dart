@@ -230,7 +230,7 @@ void main() {
         ),
       );
 
-      expect(find.textContaining('픽업 장소로 이동'), findsOneWidget);
+      expect(find.textContaining('เมื่อเริ่มไปยังจุดรับ'), findsOneWidget);
       expect(find.byType(Switch), findsNothing);
     },
   );
@@ -256,7 +256,7 @@ void main() {
     await tester.pump();
 
     expect(api.calls, 1);
-    expect(find.textContaining('위치 공유 중'), findsOneWidget);
+    expect(find.textContaining('กำลังแชร์ตำแหน่ง'), findsOneWidget);
   });
 
   testWidgets('driver location waits for online status before sending', (
@@ -281,7 +281,7 @@ void main() {
     await tester.pump();
 
     expect(api.calls, 0);
-    expect(find.text('Checking driver status'), findsOneWidget);
+    expect(find.text('กำลังตรวจสอบสถานะคนขับ'), findsOneWidget);
 
     await tester.pumpWidget(
       MaterialApp(
@@ -612,10 +612,7 @@ void main() {
 
     await tester.pump();
 
-    expect(
-      find.text('온라인 전환 후 위치를 공유하세요.\n(กรุณาออนไลน์ก่อนแชร์ตำแหน่ง)'),
-      findsOneWidget,
-    );
+    expect(find.text('กรุณาออนไลน์ก่อนแชร์ตำแหน่ง'), findsOneWidget);
   });
 
   testWidgets('driver location control hides when there is no active job', (
@@ -627,30 +624,52 @@ void main() {
       ),
     );
 
-    expect(find.textContaining('위치 공유'), findsNothing);
+    expect(find.textContaining('แชร์ตำแหน่ง'), findsNothing);
   });
 
-  testWidgets('driver search filters the list and clear restores it', (tester) async {
+  testWidgets('driver search filters the list and clear restores it', (
+    tester,
+  ) async {
     SharedPreferences.setMockInitialValues({});
     await tester.binding.setSurfaceSize(const Size(1100, 1000));
     addTearDown(() => tester.binding.setSurfaceSize(null));
-    await tester.pumpWidget(MaterialApp(home: Scaffold(body: AdminDriverMonitorPage(
-      api: _FakeAdminLocationApi(items: const []),
-      dispatchApi: _FakeDispatchDriversApi(drivers: [
-        {'driverId': 2, 'displayName': 'QA Alpha', 'phone': '+66812345678',
-          'activeState': 'ACTIVE', 'onlineState': 'OFFLINE',
-          'vehiclePlateNumbers': ['AB-5678']},
-        {'driverId': 6, 'displayName': 'QA Beta', 'phone': '+66900000000',
-          'activeState': 'ACTIVE', 'onlineState': 'OFFLINE'},
-      ]),
-    ))));
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: AdminDriverMonitorPage(
+            api: _FakeAdminLocationApi(items: const []),
+            dispatchApi: _FakeDispatchDriversApi(
+              drivers: [
+                {
+                  'driverId': 2,
+                  'displayName': 'QA Alpha',
+                  'phone': '+66812345678',
+                  'activeState': 'ACTIVE',
+                  'onlineState': 'OFFLINE',
+                  'vehiclePlateNumbers': ['AB-5678'],
+                },
+                {
+                  'driverId': 6,
+                  'displayName': 'QA Beta',
+                  'phone': '+66900000000',
+                  'activeState': 'ACTIVE',
+                  'onlineState': 'OFFLINE',
+                },
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
     await tester.pumpAndSettle();
     final field = find.byKey(const Key('adminDriverSearch'));
     await tester.enterText(field, 'ab5678');
     await tester.pumpAndSettle();
     expect(find.text('QA Alpha'), findsOneWidget);
     expect(find.text('QA Beta'), findsNothing);
-    await tester.tap(find.descendant(of: field, matching: find.byIcon(Icons.clear)));
+    await tester.tap(
+      find.descendant(of: field, matching: find.byIcon(Icons.clear)),
+    );
     await tester.pumpAndSettle();
     expect(find.text('QA Alpha'), findsOneWidget);
     expect(find.text('QA Beta'), findsOneWidget);

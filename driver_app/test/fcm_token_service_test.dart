@@ -7,10 +7,12 @@ import 'test_fakes.dart';
 void main() {
   test('registerIfNeeded requests permission, registers token, and stores deviceId',
       () async {
+    var language = 'th';
     final messaging = FakeFcmMessagingClient();
     final notificationApi = FakeNotificationDataSource();
     final storage = FakeTokenStorage(driverSession().tokens);
     final service = FcmTokenService(
+      languageCode: () => language,
       messaging: messaging,
       notificationApi: notificationApi,
       storage: storage,
@@ -27,6 +29,12 @@ void main() {
     expect(storage.notificationDeviceId, 7);
     expect(storage.notificationDeviceIdWriteCount, 1);
 
+    expect(notificationApi.lastDeviceName, 'TRider Driver Android (th)');
+    language = 'ko';
+    await service.syncLanguage();
+    expect(notificationApi.lastDeviceName, 'TRider Driver Android (ko)');
+    expect(messaging.requestPermissionCount, 1);
+    expect(messaging.getTokenCount, 1);
     await messaging.close();
     service.dispose();
   });

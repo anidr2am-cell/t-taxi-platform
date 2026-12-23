@@ -1,3 +1,4 @@
+const { driverPush } = require('./driverPush');
 const { createHash, randomUUID } = require('node:crypto');
 const logger = require('../utils/logger');
 const AppError = require('../utils/AppError');
@@ -828,7 +829,7 @@ class NotificationService {
     for (const device of devices) {
       try {
         const result = await adapter.send({
-          ...notification,
+          ...driverPush(notification, device),
           fcmToken: device.fcm_token,
         }, recipient);
         if (result.status === DELIVERY_STATUS.DELIVERED) {

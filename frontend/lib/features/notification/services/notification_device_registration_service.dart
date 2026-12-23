@@ -26,7 +26,8 @@ class NotificationDeviceRegistrationResult {
   final NotificationDeviceRegistrationStatus status;
   final String? message;
 
-  bool get registered => status == NotificationDeviceRegistrationStatus.registered;
+  bool get registered =>
+      status == NotificationDeviceRegistrationStatus.registered;
 }
 
 abstract class PushMessagingClient {
@@ -54,10 +55,12 @@ class FirebasePushMessagingClient implements PushMessagingClient {
           appId: AppConfig.firebaseAppId,
           messagingSenderId: AppConfig.firebaseMessagingSenderId,
           projectId: AppConfig.firebaseProjectId,
-          authDomain:
-              AppConfig.firebaseAuthDomain.isEmpty ? null : AppConfig.firebaseAuthDomain,
-          storageBucket:
-              AppConfig.firebaseStorageBucket.isEmpty ? null : AppConfig.firebaseStorageBucket,
+          authDomain: AppConfig.firebaseAuthDomain.isEmpty
+              ? null
+              : AppConfig.firebaseAuthDomain,
+          storageBucket: AppConfig.firebaseStorageBucket.isEmpty
+              ? null
+              : AppConfig.firebaseStorageBucket,
         ),
       );
     }
@@ -73,12 +76,15 @@ class FirebasePushMessagingClient implements PushMessagingClient {
   @override
   Future<String?> getToken() {
     return (_messaging ?? FirebaseMessaging.instance).getToken(
-      vapidKey: AppConfig.firebaseVapidKey.isEmpty ? null : AppConfig.firebaseVapidKey,
+      vapidKey: AppConfig.firebaseVapidKey.isEmpty
+          ? null
+          : AppConfig.firebaseVapidKey,
     );
   }
 
   @override
-  Stream<String> get onTokenRefresh => (_messaging ?? FirebaseMessaging.instance).onTokenRefresh;
+  Stream<String> get onTokenRefresh =>
+      (_messaging ?? FirebaseMessaging.instance).onTokenRefresh;
 }
 
 class NotificationDeviceRegistrationService {
@@ -87,10 +93,10 @@ class NotificationDeviceRegistrationService {
     PushMessagingClient? messagingClient,
     String? baseUrl,
     DriverSession? driverSession,
-  })  : _client = client ?? http.Client(),
-        _messagingClient = messagingClient ?? FirebasePushMessagingClient(),
-        _baseUrl = baseUrl ?? AppConfig.apiBaseUrl,
-        _driverSession = driverSession ?? DriverSession();
+  }) : _client = client ?? http.Client(),
+       _messagingClient = messagingClient ?? FirebasePushMessagingClient(),
+       _baseUrl = baseUrl ?? AppConfig.apiBaseUrl,
+       _driverSession = driverSession ?? DriverSession();
 
   final http.Client _client;
   final PushMessagingClient _messagingClient;
@@ -113,6 +119,8 @@ class NotificationDeviceRegistrationService {
       }
       final deviceId = await _registerAuthenticated(token, accessToken);
       await _rememberDevice(_authDeviceIdKey, deviceId);
+      if (_driverPage && deviceId > 0)
+        await _rememberDevice(_driverDeviceIdKey, deviceId);
       _watchRefresh((newToken) async {
         final freshAccessToken = await accessTokenLoader();
         if (freshAccessToken == null || freshAccessToken.isEmpty) return 0;
@@ -128,7 +136,9 @@ class NotificationDeviceRegistrationService {
     required int? bookingId,
     required String? guestAccessToken,
   }) async {
-    if (bookingId == null || guestAccessToken == null || guestAccessToken.isEmpty) {
+    if (bookingId == null ||
+        guestAccessToken == null ||
+        guestAccessToken.isEmpty) {
       return const NotificationDeviceRegistrationResult(
         NotificationDeviceRegistrationStatus.failed,
         message: 'Notification registration is not available for this booking.',
@@ -137,7 +147,9 @@ class NotificationDeviceRegistrationService {
     return _enable((token) async {
       final deviceId = await _registerGuest(token, bookingId, guestAccessToken);
       await _rememberDevice(_guestDeviceIdKey(bookingId), deviceId);
-      _watchRefresh((newToken) => _registerGuest(newToken, bookingId, guestAccessToken));
+      _watchRefresh(
+        (newToken) => _registerGuest(newToken, bookingId, guestAccessToken),
+      );
       return const NotificationDeviceRegistrationResult(
         NotificationDeviceRegistrationStatus.registered,
       );
@@ -145,7 +157,8 @@ class NotificationDeviceRegistrationService {
   }
 
   Future<NotificationDeviceRegistrationResult> _enable(
-    Future<NotificationDeviceRegistrationResult> Function(String token) register,
+    Future<NotificationDeviceRegistrationResult> Function(String token)
+    register,
   ) async {
     try {
       final initStatus = await _messagingClient.initialize();
@@ -174,12 +187,45 @@ class NotificationDeviceRegistrationService {
     }
   }
 
+  static const _driverDeviceIdKey = 'notification_device_id_driver';
+  bool get _driverPage =>
+      kIsWeb && Uri.base.pathSegments.firstOrNull == 'driver';
+
+  Future<void> syncDriverLanguage(
+    Future<String?> Function() accessTokenLoader,
+  ) async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      if (!_driverPage ||
+          !prefs.containsKey(_authDeviceIdKey) ||
+          prefs.getInt(_authDeviceIdKey) != prefs.getInt(_driverDeviceIdKey))
+        return;
+      if (await _messagingClient.initialize() != null) return;
+      if ((await FirebaseMessaging.instance.getNotificationSettings())
+              .authorizationStatus !=
+          AuthorizationStatus.authorized)
+        return;
+      final auth = await accessTokenLoader();
+      if (auth == null || auth.isEmpty) return;
+      final token = await _messagingClient.getToken();
+      if (token != null && token.isNotEmpty)
+        await _registerAuthenticated(token, auth);
+    } catch (_) {
+      // Retry at normal registration. Do not prompt for permission here.
+    }
+  }
+
   Future<int> _registerAuthenticated(String token, String accessToken) async {
+    final prefs = await SharedPreferences.getInstance();
     try {
       final decoded = await _driverSession.apiClient.postJson(
         '/notifications/devices',
         bearerToken: accessToken,
-        body: _body(token),
+        body: {
+          ..._body(token),
+          if (_driverPage && prefs.getString('driver_ui_language') == 'ko')
+            'deviceName': 'TRider Driver Web (ko)',
+        },
       );
       final data = Map<String, dynamic>.from(decoded['data'] as Map);
       return data['deviceId'] as int? ?? 0;
@@ -191,9 +237,15 @@ class NotificationDeviceRegistrationService {
     }
   }
 
-  Future<int> _registerGuest(String token, int bookingId, String guestAccessToken) async {
+  Future<int> _registerGuest(
+    String token,
+    int bookingId,
+    String guestAccessToken,
+  ) async {
     final response = await _client.post(
-      Uri.parse('$_baseUrl/api/v1/public/bookings/$bookingId/notification-devices'),
+      Uri.parse(
+        '$_baseUrl/api/v1/public/bookings/$bookingId/notification-devices',
+      ),
       headers: {
         'Accept': 'application/json',
         'Content-Type': 'application/json',
@@ -205,11 +257,11 @@ class NotificationDeviceRegistrationService {
   }
 
   Map<String, dynamic> _body(String token) => {
-        'token': token,
-        'platform': kIsWeb ? 'WEB' : defaultTargetPlatform.name.toUpperCase(),
-        'deviceName': 'T-Ride Web',
-        'appVersion': '1.0.0',
-      };
+    'token': token,
+    'platform': kIsWeb ? 'WEB' : defaultTargetPlatform.name.toUpperCase(),
+    'deviceName': 'T-Ride Web',
+    'appVersion': '1.0.0',
+  };
 
   int _parseDeviceResponse(http.Response response) {
     final decoded = jsonDecode(response.body) as Map<String, dynamic>;
@@ -245,6 +297,7 @@ class NotificationDeviceRegistrationService {
       }
     }
     await prefs.remove(_authDeviceIdKey);
+    await prefs.remove(_driverDeviceIdKey);
   }
 
   Future<void> deactivateGuest({
@@ -256,8 +309,13 @@ class NotificationDeviceRegistrationService {
     final deviceId = prefs.getInt(key);
     if (deviceId == null) return;
     await _client.delete(
-      Uri.parse('$_baseUrl/api/v1/public/bookings/$bookingId/notification-devices/$deviceId'),
-      headers: {'X-Guest-Access-Token': guestAccessToken, 'Accept': 'application/json'},
+      Uri.parse(
+        '$_baseUrl/api/v1/public/bookings/$bookingId/notification-devices/$deviceId',
+      ),
+      headers: {
+        'X-Guest-Access-Token': guestAccessToken,
+        'Accept': 'application/json',
+      },
     );
     await prefs.remove(key);
   }
@@ -273,5 +331,6 @@ class NotificationDeviceRegistrationService {
     _refreshSubscription = null;
   }
 
-  static String _guestDeviceIdKey(int bookingId) => 'notification_device_id_guest_$bookingId';
+  static String _guestDeviceIdKey(int bookingId) =>
+      'notification_device_id_guest_$bookingId';
 }

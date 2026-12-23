@@ -22,18 +22,35 @@ String baht(num? value, String? currency) {
   return currency == 'THB' ? '฿$n' : '$n $currency';
 }
 
-String serviceLabel(String name) =>
+String serviceLabel(BuildContext context, String name) =>
     switch (name.trim().toUpperCase().replaceAll(' ', '_')) {
-      'AIRPORT_PICKUP' || '공항_픽업' => 'รับที่สนามบิน',
-      'AIRPORT_DROP_OFF' || 'AIRPORT_DROPOFF' || '공항_샌딩' => 'ส่งสนามบิน',
-      'INTERCITY' || '도시간_이동' => 'เดินทางระหว่างเมือง',
-      'GOLF' || '골프_이동' => 'รถรับส่งสนามกอล์ฟ',
+      'AIRPORT_PICKUP' || '공항_픽업' || 'รับที่สนามบิน' =>
+        (Localizations.localeOf(context).languageCode == 'ko'
+            ? '공항 픽업'
+            : 'รับที่สนามบิน'),
+      'AIRPORT_DROP_OFF' || 'AIRPORT_DROPOFF' || '공항_샌딩' || 'ส่งสนามบิน' =>
+        (Localizations.localeOf(context).languageCode == 'ko'
+            ? '공항 샌딩'
+            : 'ส่งสนามบิน'),
+      'INTERCITY' || '도시간_이동' =>
+        (Localizations.localeOf(context).languageCode == 'ko'
+            ? '도시간 이동'
+            : 'เดินทางระหว่างเมือง'),
+      'GOLF' || '골프_이동' =>
+        (Localizations.localeOf(context).languageCode == 'ko'
+            ? '골프장 이동'
+            : 'รถรับส่งสนามกอล์ฟ'),
       _ => name,
     };
-String vehicleLabel(String name) => switch (name.trim()) {
-  '세단' => 'Sedan',
-  '밴' => 'Van',
-  '에스유브이' => 'SUV',
+String vehicleLabel(BuildContext context, String name) => switch (name
+    .trim()
+    .toUpperCase()) {
+  '세단' || 'SEDAN' =>
+    (Localizations.localeOf(context).languageCode == 'ko' ? '세단' : 'รถเก๋ง'),
+  '밴' || 'VAN' =>
+    (Localizations.localeOf(context).languageCode == 'ko' ? '밴' : 'รถตู้'),
+  '에스유브이' || 'SUV' =>
+    (Localizations.localeOf(context).languageCode == 'ko' ? 'SUV' : 'รถ SUV'),
   _ => name,
 };
 
@@ -162,7 +179,11 @@ class RoutePreview extends StatelessWidget {
                   child: FilledButton.icon(
                     onPressed: navigate,
                     icon: const Icon(Icons.navigation),
-                    label: const Text('นำทาง'),
+                    label: Text(
+                      (Localizations.localeOf(context).languageCode == 'ko'
+                          ? '길 안내'
+                          : 'นำทาง'),
+                    ),
                   ),
                 ),
             ],
@@ -196,18 +217,25 @@ class RidePanel extends StatelessWidget {
   final String time, service, origin, destination, vehicle, people, bags, extra;
   final String? fare, fee, income, collection;
   final Widget? map;
-  Widget line(IconData icon, String label, Color color) => Row(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    children: [
-      Icon(
-        icon,
-        color: color,
-        semanticLabel: icon == Icons.trip_origin ? 'จุดรับ' : 'จุดส่ง',
-      ),
-      const SizedBox(width: 10),
-      Expanded(child: Text(label, style: heavy)),
-    ],
-  );
+  Widget line(BuildContext context, IconData icon, String label, Color color) =>
+      Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(
+            icon,
+            color: color,
+            semanticLabel: icon == Icons.trip_origin
+                ? (Localizations.localeOf(context).languageCode == 'ko'
+                      ? '출발지'
+                      : 'จุดรับ')
+                : (Localizations.localeOf(context).languageCode == 'ko'
+                      ? '도착지'
+                      : 'จุดส่ง'),
+          ),
+          const SizedBox(width: 10),
+          Expanded(child: Text(label, style: heavy)),
+        ],
+      );
   Widget stat(IconData icon, String label) => Text.rich(
     TextSpan(
       children: [
@@ -231,7 +259,7 @@ class RidePanel extends StatelessWidget {
         crossAxisAlignment: WrapCrossAlignment.center,
         children: [
           Text(
-            serviceLabel(service),
+            serviceLabel(context, service),
             style: heavy.copyWith(fontSize: 16, color: sea),
           ),
           Container(
@@ -249,7 +277,7 @@ class RidePanel extends StatelessWidget {
       if (route != null)
         route!
       else ...[
-        line(Icons.trip_origin, origin, sea),
+        line(context, Icons.trip_origin, origin, sea),
         Padding(
           padding: const EdgeInsets.only(left: 11),
           child: Align(
@@ -257,7 +285,7 @@ class RidePanel extends StatelessWidget {
             child: Container(width: 2, height: 14, color: sea),
           ),
         ),
-        line(Icons.location_on, destination, const Color(0xffc53b31)),
+        line(context, Icons.location_on, destination, const Color(0xffc53b31)),
       ],
       const Divider(height: 24),
       Wrap(
@@ -265,7 +293,7 @@ class RidePanel extends StatelessWidget {
         spacing: 10,
         runSpacing: 6,
         children: [
-          stat(Icons.directions_car_outlined, vehicleLabel(vehicle)),
+          stat(Icons.directions_car_outlined, vehicleLabel(context, vehicle)),
           stat(Icons.people_outline, people),
           stat(Icons.luggage_outlined, bags),
         ],
@@ -277,7 +305,20 @@ class RidePanel extends StatelessWidget {
           alignment: WrapAlignment.spaceBetween,
           spacing: 12,
           children: [
-            for (final row in [('ค่าโดยสาร', fare), ('ค่าธรรมเนียม', fee)])
+            for (final row in [
+              (
+                (Localizations.localeOf(context).languageCode == 'ko'
+                    ? '운임'
+                    : 'ค่าโดยสาร'),
+                fare,
+              ),
+              (
+                (Localizations.localeOf(context).languageCode == 'ko'
+                    ? '수수료'
+                    : 'ค่าธรรมเนียม'),
+                fee,
+              ),
+            ])
               Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -290,11 +331,23 @@ class RidePanel extends StatelessWidget {
       ],
       if (income != null) ...[
         pad,
-        highlight('รายได้โดยประมาณ', income!, false),
+        highlight(
+          (Localizations.localeOf(context).languageCode == 'ko'
+              ? '예상 수입'
+              : 'รายได้โดยประมาณ'),
+          income!,
+          false,
+        ),
       ],
       if (collection != null) ...[
         pad,
-        highlight('เก็บเงินจากลูกค้า', collection!, true),
+        highlight(
+          (Localizations.localeOf(context).languageCode == 'ko'
+              ? '고객 수금액'
+              : 'เก็บเงินจากลูกค้า'),
+          collection!,
+          true,
+        ),
       ],
     ],
   );
@@ -335,7 +388,13 @@ class RideReview extends StatelessWidget {
   final String vehicle, cancel, confirm;
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: const RiderTitle('รายละเอียดงาน')),
+    appBar: AppBar(
+      title: RiderTitle(
+        (Localizations.localeOf(context).languageCode == 'ko'
+            ? '운행 상세'
+            : 'รายละเอียดงาน'),
+      ),
+    ),
     body: SafeArea(
       child: ListView(
         padding: const EdgeInsets.all(16),
@@ -450,10 +509,31 @@ class _EarningsState extends State<Earnings> {
         children: [
           SegmentedButton<int>(
             showSelectedIcon: false,
-            segments: const [
-              ButtonSegment(value: 0, label: Text('วันนี้')),
-              ButtonSegment(value: 1, label: Text('สัปดาห์นี้')),
-              ButtonSegment(value: 2, label: Text('เดือนนี้')),
+            segments: [
+              ButtonSegment(
+                value: 0,
+                label: Text(
+                  (Localizations.localeOf(context).languageCode == 'ko'
+                      ? '오늘'
+                      : 'วันนี้'),
+                ),
+              ),
+              ButtonSegment(
+                value: 1,
+                label: Text(
+                  (Localizations.localeOf(context).languageCode == 'ko'
+                      ? '이번 주'
+                      : 'สัปดาห์นี้'),
+                ),
+              ),
+              ButtonSegment(
+                value: 2,
+                label: Text(
+                  (Localizations.localeOf(context).languageCode == 'ko'
+                      ? '이번 달'
+                      : 'เดือนนี้'),
+                ),
+              ),
             ],
             selected: {period},
             onSelectionChanged: (v) => setState(() => period = v.single),
@@ -467,8 +547,10 @@ class _EarningsState extends State<Earnings> {
             ),
             child: Column(
               children: [
-                const Text(
-                  'รายได้โดยประมาณ • งานที่เสร็จแล้ว',
+                Text(
+                  (Localizations.localeOf(context).languageCode == 'ko'
+                      ? '예상 수입 • 운행 완료'
+                      : 'รายได้โดยประมาณ • งานที่เสร็จแล้ว'),
                   style: TextStyle(color: Colors.white),
                 ),
                 Text(
@@ -476,7 +558,9 @@ class _EarningsState extends State<Earnings> {
                   style: heavy.copyWith(fontSize: 36, color: Colors.white),
                 ),
                 Text(
-                  '${rows.length} งาน • เฉพาะรายการที่โหลด',
+                  (Localizations.localeOf(context).languageCode == 'ko'
+                      ? '${rows.length}건 • 불러온 내역 기준'
+                      : '${rows.length} งาน • เฉพาะรายการที่โหลด'),
                   style: const TextStyle(color: Colors.white),
                 ),
               ],
@@ -484,8 +568,18 @@ class _EarningsState extends State<Earnings> {
           ),
           pad,
           for (final row in [
-            ('ค่าโดยสารรวม', total((e) => e.fare)),
-            ('ค่าธรรมเนียมรวม', total((e) => e.fee)),
+            (
+              (Localizations.localeOf(context).languageCode == 'ko'
+                  ? '총 운임'
+                  : 'ค่าโดยสารรวม'),
+              total((e) => e.fare),
+            ),
+            (
+              (Localizations.localeOf(context).languageCode == 'ko'
+                  ? '총 수수료'
+                  : 'ค่าธรรมเนียมรวม'),
+              total((e) => e.fee),
+            ),
           ])
             Wrap(
               alignment: WrapAlignment.spaceBetween,
@@ -495,7 +589,12 @@ class _EarningsState extends State<Earnings> {
               ],
             ),
           pad,
-          const Text('รายการชำระทั้งหมด • ทุกช่วงเวลา', style: heavy),
+          Text(
+            (Localizations.localeOf(context).languageCode == 'ko'
+                ? '전체 정산 내역 • 모든 기간'
+                : 'รายการชำระทั้งหมด • ทุกช่วงเวลา'),
+            style: heavy,
+          ),
         ],
       ),
     );

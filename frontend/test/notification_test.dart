@@ -74,7 +74,7 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    expect(find.text('Commission payment required'), findsOneWidget);
+    expect(find.text('กรุณาชำระค่าคอมมิชชัน'), findsOneWidget);
     expect(find.text('Settlement'), findsOneWidget);
   });
 
@@ -94,7 +94,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Booking'), findsOneWidget);
-    await tester.tap(find.text('Booking assigned'));
+    await tester.tap(find.text('ได้รับงานแล้ว'));
     await tester.pumpAndSettle();
 
     expect(find.text('driver-detail:TX202607010001'), findsOneWidget);

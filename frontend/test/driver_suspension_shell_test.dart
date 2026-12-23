@@ -32,7 +32,10 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.textContaining('이용이 제한되었습니다'), findsOneWidget);
+      expect(
+        find.textContaining('การใช้งานถูกจำกัด กรุณาติดต่อผู้ดูแล'),
+        findsOneWidget,
+      );
       expect(find.textContaining('การใช้งานถูกจำกัด'), findsOneWidget);
       expect(find.byType(DriverStatusControl), findsNothing);
       expect(find.byIcon(Icons.home_outlined), findsNothing);

@@ -1,3 +1,5 @@
+import 'package:provider/provider.dart';
+import '../../../providers/booking_provider.dart';
 import 'package:flutter/material.dart';
 
 import '../../../l10n/app_localizations.dart';
@@ -91,7 +93,17 @@ class _DriverLoginPageState extends State<DriverLoginPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text(context.l10n.t('driver_login_title'))),
+      appBar: AppBar(
+        actions: [
+          if (context.watch<LocaleState?>() case final locale?)
+            TextButton(
+              onPressed: () =>
+                  locale.setLanguage(locale.languageCode == 'ko' ? 'th' : 'ko'),
+              child: Text(locale.languageCode == 'ko' ? 'ภาษาไทย' : '한국어'),
+            ),
+        ],
+        title: Text(context.l10n.t('driver_login_title')),
+      ),
       body: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 420),

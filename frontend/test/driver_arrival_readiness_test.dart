@@ -35,8 +35,8 @@ void main() {
       await tester.tap(find.textContaining('ลูกค้าถึงประตู 7 แล้ว (1)'));
       await tester.pumpAndSettle();
       expect(find.textContaining('iOS 16.4'), findsOneWidget);
-      await tester.ensureVisible(find.text('เปิดรับแจ้งเตือน / 알림 켜기'));
-      await tester.tap(find.text('เปิดรับแจ้งเตือน / 알림 켜기'));
+      await tester.ensureVisible(find.text('เปิดรับแจ้งเตือน'));
+      await tester.tap(find.text('เปิดรับแจ้งเตือน'));
       await tester.pumpAndSettle();
       expect(find.textContaining('กรุณาเพิ่ม T-Ride Driver'), findsOneWidget);
       expect(tester.takeException(), isNull);

@@ -1,3 +1,4 @@
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:flutter/material.dart';
 import '../config/app_config.dart';
 import '../l10n/app_localizations.dart';
@@ -51,12 +52,7 @@ class BookingState extends ChangeNotifier {
     notifyListeners();
   }
 
-  void updateLuggage({
-    int? small,
-    int? large,
-    int? golf,
-    String? special,
-  }) {
+  void updateLuggage({int? small, int? large, int? golf, String? special}) {
     if (small != null) smallCarriers = small;
     if (large != null) largeCarriers = large;
     if (golf != null) golfBags = golf;
@@ -97,7 +93,8 @@ class BookingState extends ChangeNotifier {
 
   void setVehicleRecommendation(Map<String, dynamic> data) {
     recommendedVehicle = data['recommendation']['recommended'] as String?;
-    selectableVehicles = (data['selectable'] as List?)?.map((e) => e.toString()).toList() ?? [];
+    selectableVehicles =
+        (data['selectable'] as List?)?.map((e) => e.toString()).toList() ?? [];
     vehicleCount = data['recommendation']['vehicleCount'] as int? ?? 1;
     selectedVehicle = recommendedVehicle;
     notifyListeners();
@@ -246,7 +243,24 @@ class BookingState extends ChangeNotifier {
 class LocaleState extends ChangeNotifier {
   String _languageCode = 'ko';
 
-  LocaleState({Uri? entryUri}) {
+  static bool isDriver(Uri? uri) => uri?.pathSegments.firstOrNull == 'driver';
+  static const driverKey = 'driver_ui_language';
+  final SharedPreferences? driverPrefs;
+  final bool driverMode;
+  LocaleState({Uri? entryUri, this.driverPrefs})
+    : driverMode = isDriver(entryUri) {
+    if (driverMode) {
+      _languageCode =
+          (entryUri?.queryParameters['lang'] ??
+                  driverPrefs?.getString(driverKey)) ==
+              'ko'
+          ? 'ko'
+          : 'th';
+      if (entryUri?.queryParameters.containsKey('lang') == true) {
+        driverPrefs?.setString(driverKey, _languageCode);
+      }
+      return;
+    }
     final code = entryUri?.queryParameters['lang'];
     if (AppLocalizations.customerSupportedLanguages.contains(code)) {
       _languageCode = code!;
@@ -256,6 +270,10 @@ class LocaleState extends ChangeNotifier {
   String get languageCode => _languageCode;
 
   void setLanguage(String code) {
+    if (driverMode) {
+      code = code == 'ko' ? 'ko' : 'th';
+      driverPrefs?.setString(driverKey, code);
+    }
     _languageCode = code;
     notifyListeners();
   }

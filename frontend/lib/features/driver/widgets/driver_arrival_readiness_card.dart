@@ -65,8 +65,9 @@ class _DriverArrivalReadinessCardState
     if (_busy) return;
     if (!_pwa.isStandalone && !_pwa.isInstalled) {
       setState(
-        () => _result =
-            'กรุณาเพิ่ม T-Ride Driver ลงหน้าจอหลัก แล้วเปิดจากไอคอนก่อน\n바탕화면에 설치한 뒤 아이콘으로 열어 주세요.',
+        () => _result = (Localizations.localeOf(context).languageCode == 'ko'
+            ? '바탕화면에 설치한 뒤 아이콘으로 열어 주세요.'
+            : 'กรุณาเพิ่ม T-Ride Driver ลงหน้าจอหลัก แล้วเปิดจากไอคอนก่อน'),
       );
       return;
     }
@@ -78,8 +79,12 @@ class _DriverArrivalReadinessCardState
     setState(() {
       _busy = false;
       _result = result.registered
-          ? 'ลงทะเบียนรับแจ้งเตือนแล้ว โปรดตรวจสอบเสียงและการตั้งค่าโทรศัพท์ด้วย\n알림 등록 완료. 휴대전화 소리·알림 설정도 확인해 주세요.'
-          : 'ยังรับแจ้งเตือนไม่ได้ โปรดเปิดอนุญาตการแจ้งเตือน หากยังไม่ได้ให้ติดต่อผู้ดูแล\n알림 등록이 안 됐습니다. 알림 권한을 확인하거나 관리자에게 문의하세요.';
+          ? (Localizations.localeOf(context).languageCode == 'ko'
+                ? '알림 등록 완료. 휴대전화 소리·알림 설정도 확인해 주세요.'
+                : 'ลงทะเบียนรับแจ้งเตือนแล้ว โปรดตรวจสอบเสียงและการตั้งค่าโทรศัพท์ด้วย')
+          : (Localizations.localeOf(context).languageCode == 'ko'
+                ? '알림 등록이 안 됐습니다. 알림 권한을 확인하거나 관리자에게 문의하세요.'
+                : 'ยังรับแจ้งเตือนไม่ได้ โปรดเปิดอนุญาตการแจ้งเตือน หากยังไม่ได้ให้ติดต่อผู้ดูแล');
     });
   }
 
@@ -88,8 +93,12 @@ class _DriverArrivalReadinessCardState
     leading: const Icon(Icons.notifications_active, color: AppTokens.primary),
     title: Text(
       _unreadArrivals > 0
-          ? 'ลูกค้าถึงประตู 7 แล้ว ($_unreadArrivals)\n고객 도착 알림 · 눌러서 확인'
-          : 'รับแจ้งเมื่อลูกค้าถึงประตู 7\n고객 7번 게이트 도착 알림',
+          ? (Localizations.localeOf(context).languageCode == 'ko'
+                ? '고객 도착 알림 · 눌러서 확인'
+                : 'ลูกค้าถึงประตู 7 แล้ว ($_unreadArrivals)')
+          : (Localizations.localeOf(context).languageCode == 'ko'
+                ? '고객 7번 게이트 도착 알림'
+                : 'รับแจ้งเมื่อลูกค้าถึงประตู 7'),
     ),
     children: [
       Padding(
@@ -97,8 +106,10 @@ class _DriverArrivalReadinessCardState
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            const Text(
-              'ต้องติดตั้ง PWA และเปิดจากไอคอนบนหน้าจอหลัก\nPWA를 설치하고 바탕화면 아이콘으로 실행하세요.\n\n1. Android: เปิดด้วย Chrome → เมนู ⋮ → ติดตั้ง / เพิ่มลงหน้าจอหลัก\niPhone (iOS 16.4 ขึ้นไป): เปิดด้วย Safari → แชร์ → เพิ่มไปยังหน้าจอโฮม\n2. เปิดจากไอคอนและเข้าสู่ระบบ แล้วกดปุ่มด้านล่าง → อนุญาต\n3. เปิดเสียงและการแจ้งเตือน ปิดโหมดห้ามรบกวน ตรวจสอบอินเทอร์เน็ตและโหมดประหยัดพลังงาน\n\nเมื่อเห็น “ลูกค้าถึงประตู 7 แล้ว” ให้ตรวจเลขที่การจอง เปิดรายละเอียดงาน และประสานกับผู้ดูแล\n\nการติดตั้งอย่างเดียวไม่รับประกันว่าจะมีเสียงทุกครั้ง ก่อนเวลารับให้เปิดรายการแจ้งเตือนตรวจสอบด้วย หากไม่มีแจ้งเตือนให้ติดต่อผู้ดูแล ห้ามกดเริ่มงานเพียงเพราะได้รับแจ้งเตือน\n설치만으로 알림이 보장되지 않습니다. 픽업 전 알림 목록을 확인하고, 문제가 있으면 관리자에게 문의하세요. 도착 알림은 운행 시작 지시가 아닙니다.',
+            Text(
+              (Localizations.localeOf(context).languageCode == 'ko'
+                  ? '홈 화면에 추가한 아이콘으로 실행하세요. Android는 Chrome 메뉴에서 설치, iPhone은 iOS 16.4 이상에서 Safari 공유 → 홈 화면에 추가를 선택하세요. 로그인 후 알림을 허용하고 소리와 방해 금지 설정을 확인하세요.\n설치만으로 알림이 보장되지 않습니다. 픽업 전 알림 목록을 확인하고, 문제가 있으면 관리자에게 문의하세요. 도착 알림은 운행 시작 지시가 아닙니다.'
+                  : 'ต้องติดตั้ง PWA และเปิดจากไอคอนบนหน้าจอหลัก\n\n1. Android: เปิดด้วย Chrome → เมนู ⋮ → ติดตั้ง / เพิ่มลงหน้าจอหลัก\niPhone (iOS 16.4 ขึ้นไป): เปิดด้วย Safari → แชร์ → เพิ่มไปยังหน้าจอโฮม\n2. เปิดจากไอคอนและเข้าสู่ระบบ แล้วกดปุ่มด้านล่าง → อนุญาต\n3. เปิดเสียงและการแจ้งเตือน ปิดโหมดห้ามรบกวน ตรวจสอบอินเทอร์เน็ตและโหมดประหยัดพลังงาน\n\nเมื่อเห็น “ลูกค้าถึงประตู 7 แล้ว” ให้ตรวจเลขที่การจอง เปิดรายละเอียดงาน และประสานกับผู้ดูแล\n\nการติดตั้งอย่างเดียวไม่รับประกันว่าจะมีเสียงทุกครั้ง ก่อนเวลารับให้เปิดรายการแจ้งเตือนตรวจสอบด้วย หากไม่มีแจ้งเตือนให้ติดต่อผู้ดูแล ห้ามกดเริ่มงานเพียงเพราะได้รับแจ้งเตือน'),
             ),
             if (_result != null)
               Padding(
@@ -109,7 +120,11 @@ class _DriverArrivalReadinessCardState
               ),
             FilledButton(
               onPressed: _busy ? null : _enable,
-              child: const Text('เปิดรับแจ้งเตือน / 알림 켜기'),
+              child: Text(
+                (Localizations.localeOf(context).languageCode == 'ko'
+                    ? '알림 켜기'
+                    : 'เปิดรับแจ้งเตือน'),
+              ),
             ),
             TextButton(
               onPressed: () => Navigator.push(
@@ -118,7 +133,11 @@ class _DriverArrivalReadinessCardState
                   builder: (_) => DriverNotificationsPage(api: widget.api),
                 ),
               ),
-              child: const Text('ดูรายการแจ้งเตือน / 알림 목록 확인'),
+              child: Text(
+                (Localizations.localeOf(context).languageCode == 'ko'
+                    ? '알림 목록 확인'
+                    : 'ดูรายการแจ้งเตือน'),
+              ),
             ),
           ],
         ),

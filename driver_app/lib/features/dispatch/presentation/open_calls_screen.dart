@@ -352,10 +352,12 @@ class _OpenCallsScreenState extends State<OpenCallsScreen>
       MaterialPageRoute(
         builder: (_) => RideReview(
           key: const Key('claimConfirmDialog'),
-          panel: _panel(call, detail: true),
+          panel: _panel(context, call, detail: true),
           vehicle: l10n.acceptNewCallWithVehicle(vehicle.displayName),
           cancel: l10n.cancel,
-          confirm: 'ยืนยันรับงาน',
+          confirm: (Localizations.localeOf(context).languageCode == 'ko'
+              ? '수락 확정'
+              : 'ยืนยันรับงาน'),
         ),
       ),
     );
@@ -965,7 +967,7 @@ class _StatusError extends StatelessWidget {
   }
 }
 
-Widget _panel(OpenCall c, {bool detail = false}) {
+Widget _panel(BuildContext context, OpenCall c, {bool detail = false}) {
   final from = c.pickupLocation, to = c.destinationLocation, b = c.luggage;
   String place(BookingLocation? l, String address) =>
       [l?.nameTh, l?.name, address].whereType<String>().firstWhere(
@@ -1024,12 +1026,21 @@ Widget _panel(OpenCall c, {bool detail = false}) {
     origin: place(from, c.origin),
     destination: place(to, c.destination),
     vehicle: c.vehicleTypeName,
-    people: '${c.passengerCount} คน',
+    people: (Localizations.localeOf(context).languageCode == 'ko'
+        ? '${c.passengerCount}명'
+        : '${c.passengerCount} คน'),
     bags: c.luggageKnown
-        ? '${b.carriers20Inch + b.carriers24InchPlus} ใบ'
-        : 'ไม่ระบุ',
+        ? (Localizations.localeOf(context).languageCode == 'ko'
+              ? '${b.carriers20Inch + b.carriers24InchPlus}개'
+              : '${b.carriers20Inch + b.carriers24InchPlus} ใบ')
+        : (Localizations.localeOf(context).languageCode == 'ko'
+              ? '미입력'
+              : 'ไม่ระบุ'),
     extra: [
-      if (b.golfBags > 0) 'ถุงกอล์ฟ ${b.golfBags}',
+      if (b.golfBags > 0)
+        (Localizations.localeOf(context).languageCode == 'ko'
+            ? '골프백 ${b.golfBags}'
+            : 'ถุงกอล์ฟ ${b.golfBags}'),
       if (detail && c.luggageKnown)
         '20″ ${b.carriers20Inch} · 24″+ ${b.carriers24InchPlus}',
       b.specialItems ?? '',
@@ -1094,7 +1105,7 @@ class _OpenCallCard extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              _panel(call),
+              _panel(context, call),
               _BookingCreatedAtText(
                 key: Key('openCallCreatedAt-${call.bookingNumber}'),
                 createdAt: call.createdAt,
@@ -1132,7 +1143,11 @@ class _OpenCallCard extends StatelessWidget {
                     minimumSize: const Size(0, 52),
                   ),
                   onPressed: claiming ? null : onTap,
-                  child: const Text('ดูงานและรับงาน'),
+                  child: Text(
+                    (Localizations.localeOf(context).languageCode == 'ko'
+                        ? '상세 보기 및 수락'
+                        : 'ดูงานและรับงาน'),
+                  ),
                 ),
               ),
               if (claiming) ...[

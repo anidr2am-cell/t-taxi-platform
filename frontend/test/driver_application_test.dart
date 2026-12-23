@@ -762,7 +762,10 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(api.submitCalls, 0);
-    expect(find.textContaining('too large', skipOffstage: false), findsWidgets);
+    expect(
+      find.textContaining('ใหญ่เกินกำหนด', skipOffstage: false),
+      findsWidgets,
+    );
   });
 
   testWidgets('driver login shows only application CTA', (tester) async {
@@ -770,7 +773,7 @@ void main() {
     await tester.pumpWidget(_app(DriverLoginPage(api: _FakeDriverApi())));
     await tester.pumpAndSettle();
 
-    expect(find.text('기사 등록 신청 / สมัครคนขับ'), findsOneWidget);
+    expect(find.text('สมัครคนขับ'), findsOneWidget);
     expect(find.text('Check application status'), findsNothing);
     expect(find.text('Check saved application status'), findsNothing);
     expect(find.byKey(const Key('driverForgotPasswordButton')), findsOneWidget);
@@ -783,7 +786,7 @@ void main() {
     await tester.pumpWidget(_app(DriverLoginPage(api: _FakeDriverApi())));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('기사 등록 신청 / สมัครคนขับ'));
+    await tester.tap(find.text('สมัครคนขับ'));
     await tester.pumpAndSettle();
     expect(find.text('Apply route'), findsOneWidget);
   });
@@ -834,7 +837,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(tester.takeException(), isNull);
-      expect(find.text('기사 등록 신청 / สมัครคนขับ'), findsOneWidget);
+      expect(find.text('สมัครคนขับ'), findsOneWidget);
       expect(find.text('Check application status'), findsNothing);
     },
   );
@@ -957,8 +960,14 @@ void main() {
         find.byKey(const ValueKey('driver_application_file_remove_lineQr')),
         findsOneWidget,
       );
-      expect(find.textContaining('완료', skipOffstage: false), findsWidgets);
-      expect(find.textContaining('교체', skipOffstage: false), findsNothing);
+      expect(
+        find.textContaining('เลือกไฟล์แล้ว', skipOffstage: false),
+        findsWidgets,
+      );
+      expect(
+        find.textContaining('เปลี่ยนไฟล์', skipOffstage: false),
+        findsNothing,
+      );
 
       await tester.tap(
         find.byKey(const ValueKey('driver_application_file_remove_lineQr')),
@@ -1068,7 +1077,7 @@ void main() {
 
     expect(find.text('car1.jpg'), findsOneWidget);
     expect(find.text('car2.jpg'), findsOneWidget);
-    expect(find.textContaining('중복', skipOffstage: false), findsWidgets);
+    expect(find.textContaining('เพิ่มซ้ำ', skipOffstage: false), findsWidgets);
     expect(find.textContaining('2/6', skipOffstage: false), findsWidgets);
   });
 
@@ -1109,14 +1118,14 @@ void main() {
     expect(
       find.descendant(
         of: lineCard,
-        matching: find.textContaining('다시 시도', skipOffstage: false),
+        matching: find.textContaining('ลองอีกครั้ง', skipOffstage: false),
       ),
       findsOneWidget,
     );
     expect(
       find.descendant(
         of: insuranceCard,
-        matching: find.textContaining('다시 시도', skipOffstage: false),
+        matching: find.textContaining('ลองอีกครั้ง', skipOffstage: false),
       ),
       findsNothing,
     );
@@ -1493,7 +1502,7 @@ void main() {
           isTrue,
         );
         expect(find.textContaining('length must'), findsNothing);
-        expect(find.textContaining('신청을 제출하지 못했습니다'), findsNothing);
+        expect(find.textContaining('ไม่สามารถส่งคำขอสมัครได้'), findsNothing);
         expect(tester.takeException(), isNull);
       },
     );
@@ -1647,7 +1656,7 @@ void main() {
     await tester.pumpWidget(_app(DriverLoginPage(api: _FakeDriverApi())));
     await tester.pumpAndSettle();
 
-    expect(find.text('기사 등록 신청 / สมัครคนขับ'), findsOneWidget);
+    expect(find.text('สมัครคนขับ'), findsOneWidget);
     expect(find.text('Check saved application status'), findsNothing);
     expect(find.text('Edit and resubmit'), findsNothing);
   });

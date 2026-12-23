@@ -136,7 +136,7 @@ class _DriverNotificationsPageState extends State<DriverNotificationsPage> {
       case NotificationDeviceRegistrationStatus.configMissing:
         return context.l10n.t('driver_notification_unconfigured');
       case NotificationDeviceRegistrationStatus.failed:
-        return result.message ?? context.l10n.t('driver_notification_failed');
+        return context.l10n.t('driver_notification_failed');
     }
   }
 
@@ -172,8 +172,14 @@ class _DriverNotificationsPageState extends State<DriverNotificationsPage> {
   }
 
   String _typeBadgeLabel(Map<String, dynamic> item, AppLocalizations l10n) {
-    if (item['notificationType'] == 'CUSTOMER_BOOKING_UPDATED') return 'ลูกค้าแก้ไขการจอง / 예약 변경';
-    if (item['notificationType'] == 'CUSTOMER_GATE_ARRIVED') return 'ลูกค้าถึงประตู 7 / 고객 도착';
+    if (item['notificationType'] == 'CUSTOMER_BOOKING_UPDATED')
+      return (Localizations.localeOf(context).languageCode == 'ko'
+          ? '예약 변경'
+          : 'ลูกค้าแก้ไขการจอง');
+    if (item['notificationType'] == 'CUSTOMER_GATE_ARRIVED')
+      return (Localizations.localeOf(context).languageCode == 'ko'
+          ? '고객 도착'
+          : 'ลูกค้าถึงประตู 7');
     final payload = Map<String, dynamic>.from(item['payload'] as Map? ?? {});
     final type = item['notificationType'] as String? ?? '';
     final category = item['category'] as String? ?? '';
@@ -289,6 +295,7 @@ class _DriverNotificationsPageState extends State<DriverNotificationsPage> {
                               final item = Map<String, dynamic>.from(
                                 _items[index] as Map,
                               );
+                              final message = _driverMessage(context, item);
                               final read = item['read'] == true;
                               final payload = Map<String, dynamic>.from(
                                 item['payload'] as Map? ?? {},
@@ -299,9 +306,13 @@ class _DriverNotificationsPageState extends State<DriverNotificationsPage> {
                                   item['createdAt'] as String? ?? '';
                               return _NotificationCard(
                                 title:
+                                    message?.$1 ??
                                     item['title'] as String? ??
                                     l10n.t('driver_notification_default'),
-                                body: item['body'] as String? ?? '',
+                                body:
+                                    message?.$2 ??
+                                    item['body'] as String? ??
+                                    '',
                                 typeLabel: _typeBadgeLabel(item, l10n),
                                 bookingNumber: bookingNumber,
                                 createdAt: createdAt,
@@ -455,4 +466,91 @@ class _NotificationCard extends StatelessWidget {
       ),
     );
   }
+}
+
+(String, String)? _driverMessage(
+  BuildContext context,
+  Map<String, dynamic> item,
+) {
+  final ko = Localizations.localeOf(context).languageCode == 'ko';
+  final type = item['notificationType'];
+  if (!ko &&
+      (type == 'CUSTOMER_GATE_ARRIVED' || type == 'CUSTOMER_BOOKING_UPDATED') &&
+      RegExp('[ก-๛]').hasMatch(item['body']?.toString() ?? ''))
+    return null;
+  return switch (type) {
+    'DRIVER_CALL_AVAILABLE' =>
+      ko
+          ? ('신규콜 도착', '운행 정보를 확인하고 수락하세요.')
+          : ('มีงานใหม่', 'เปิดดูรายละเอียดก่อนรับงาน'),
+    'DRIVER_URGENT_CALL_NEW' =>
+      ko
+          ? ('긴급콜 도착', '가장 빠른 도착 시간을 알려주세요.')
+          : ('มีงานด่วน', 'โปรดแจ้งเวลาที่ไปถึงได้เร็วที่สุด'),
+    'DRIVER_ASSIGNED' =>
+      ko
+          ? ('배차 완료', '픽업 시간과 장소를 확인하세요.')
+          : ('ได้รับงานแล้ว', 'เปิดดูเวลาและจุดรับผู้โดยสาร'),
+    'DRIVER_REASSIGNED' =>
+      ko
+          ? ('기사 재배정', '내 운행 목록을 확인하세요.')
+          : ('มีการเปลี่ยนคนขับ', 'โปรดตรวจสอบงานของฉัน'),
+    'ADMIN_RELEASED' =>
+      ko
+          ? ('배정 취소', '자세한 내용은 고객센터에 문의하세요.')
+          : ('ผู้ดูแลยกเลิกการมอบหมายงาน', 'สอบถามรายละเอียดได้ที่ศูนย์บริการ'),
+    'BOOKING_CANCELLED' =>
+      ko
+          ? ('예약 취소', '운행 목록을 확인하세요.')
+          : ('ยกเลิกการจองแล้ว', 'โปรดตรวจสอบรายการงาน'),
+    'BOOKING_NO_SHOW' =>
+      ko
+          ? ('고객 노쇼 처리', '운행 상세를 확인하세요.')
+          : ('บันทึกว่าลูกค้าไม่มาตามนัดแล้ว', 'ตรวจสอบรายละเอียดงาน'),
+    'COMMISSION_REQUIRED' || 'COMMISSION_PAYMENT_REQUIRED' =>
+      ko
+          ? ('수수료 납부 안내', '송금할 금액을 확인하세요.')
+          : ('กรุณาชำระค่าคอมมิชชัน', 'ตรวจสอบยอดที่ต้องโอน'),
+    'SETTLEMENT_REJECTED' =>
+      ko
+          ? ('정산 반려', '정산 상세에서 사유를 확인하세요.')
+          : (
+              'ไม่อนุมัติการชำระเงิน',
+              'โปรดตรวจสอบเหตุผลในรายละเอียดการชำระเงิน',
+            ),
+    'SETTLEMENT_APPROVED' =>
+      ko
+          ? ('정산 승인', '정산 상세를 확인하세요.')
+          : ('อนุมัติการชำระเงินแล้ว', 'ตรวจสอบรายละเอียดการชำระเงิน'),
+    'FLIGHT_DELAYED' =>
+      ko
+          ? ('항공편 지연', '픽업 시간을 확인하세요.')
+          : ('เที่ยวบินล่าช้า', 'โปรดตรวจสอบเวลารับลูกค้า'),
+    'FLIGHT_CANCELLED' =>
+      ko
+          ? ('항공편 취소', '관리자에게 문의하세요.')
+          : ('เที่ยวบินถูกยกเลิก', 'โปรดติดต่อผู้ดูแล'),
+    'FLIGHT_LANDED' =>
+      ko
+          ? ('항공편 도착', '미팅 장소를 확인하세요.')
+          : ('เที่ยวบินลงจอดแล้ว', 'โปรดตรวจสอบจุดนัดพบ'),
+    'CUSTOMER_GATE_ARRIVED' =>
+      ko
+          ? (
+              '고객 7번 게이트 도착',
+              '고객이 수완나품 공항 입국장 7번 게이트 밖에서 기다리고 있습니다. 관리자와 픽업 장소를 확인하세요.',
+            )
+          : (
+              'ลูกค้าถึงประตู 7 แล้ว',
+              'ลูกค้ารออยู่ด้านนอกประตู 7 ชั้นผู้โดยสารขาเข้า สนามบินสุวรรณภูมิ โปรดประสานจุดรับกับผู้ดูแล',
+            ),
+    'CUSTOMER_BOOKING_UPDATED' =>
+      ko
+          ? ('예약 변경 안내', '운행 변경 전 관리자에게 변경 내용을 확인하세요.')
+          : (
+              'ลูกค้าอัปเดตข้อมูลการจอง',
+              'โปรดตรวจสอบรายละเอียดกับผู้ดูแลก่อนเปลี่ยนแผนการเดินทาง',
+            ),
+    _ => null,
+  };
 }

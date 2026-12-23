@@ -70,11 +70,17 @@ Future<void> main() async {
     usePathUrlStrategy();
     _bootstrapWebAnalytics();
   }
+  final driverPrefs = kIsWeb && LocaleState.isDriver(Uri.base)
+      ? await SharedPreferences.getInstance()
+      : null;
   runApp(
     MultiProvider(
       providers: [
         ChangeNotifierProvider(
-          create: (_) => LocaleState(entryUri: kIsWeb ? Uri.base : null),
+          create: (_) => LocaleState(
+            driverPrefs: driverPrefs,
+            entryUri: kIsWeb ? Uri.base : null,
+          ),
         ),
         ChangeNotifierProvider(create: (_) => BookingState()),
         ChangeNotifierProvider(create: (_) => AuthController()),
@@ -230,7 +236,9 @@ class TTaxiApp extends StatelessWidget {
         if (navigator != null) {
           return Navigator.defaultGenerateInitialRoutes(
             navigator,
-            initialRoute,
+            LocaleState.isDriver(Uri.parse(initialRoute))
+                ? Uri.parse(initialRoute).path
+                : initialRoute,
           );
         }
         return [

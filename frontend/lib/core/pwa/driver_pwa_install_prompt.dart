@@ -203,7 +203,11 @@ class _DriverPwaInstallDialogState extends State<_DriverPwaInstallDialog> {
       case PwaInstallResult.dismissed:
         widget.onDismissForSession();
         Navigator.of(context, rootNavigator: true).pop();
-        widget.onSnack(_DriverPwaInstallCopy.dismissed);
+        widget.onSnack(
+          (Localizations.localeOf(context).languageCode == 'ko'
+              ? '나중에 브라우저 메뉴에서 설치할 수 있습니다.'
+              : _DriverPwaInstallCopy.dismissed),
+        );
       case PwaInstallResult.unavailable:
         setState(() => _manualInstallVisible = true);
       case PwaInstallResult.error:
@@ -236,20 +240,33 @@ class _DriverPwaInstallDialogState extends State<_DriverPwaInstallDialog> {
 
   String get _instructionText {
     if (widget.service.isInAppBrowser) {
-      return _DriverPwaInstallCopy.openInChrome;
+      return (Localizations.localeOf(context).languageCode == 'ko'
+          ? 'Chrome에서 열어 설치하세요.'
+          : _DriverPwaInstallCopy.openInChrome);
     }
     if (widget.service.isIos) {
-      return _DriverPwaInstallCopy.ios;
+      return (Localizations.localeOf(context).languageCode == 'ko'
+          ? 'Safari에서 공유 버튼을 누르고 홈 화면에 추가를 선택하세요.'
+          : _DriverPwaInstallCopy.ios);
     }
-    return _DriverPwaInstallCopy.manual;
+    return (Localizations.localeOf(context).languageCode == 'ko'
+        ? '브라우저 메뉴에서 홈 화면에 추가 또는 앱 설치를 선택하세요.'
+        : _DriverPwaInstallCopy.manual);
   }
 
   String get _primaryLabel {
-    if (_installing) return _DriverPwaInstallCopy.installNow;
+    if (_installing)
+      return (Localizations.localeOf(context).languageCode == 'ko'
+          ? '지금 설치'
+          : _DriverPwaInstallCopy.installNow);
     if (_waitingForInstallPrompt && !_manualInstallVisible) {
-      return _DriverPwaInstallCopy.preparing;
+      return (Localizations.localeOf(context).languageCode == 'ko'
+          ? '설치 준비 중…'
+          : _DriverPwaInstallCopy.preparing);
     }
-    return _DriverPwaInstallCopy.installNow;
+    return (Localizations.localeOf(context).languageCode == 'ko'
+        ? '지금 설치'
+        : _DriverPwaInstallCopy.installNow);
   }
 
   bool get _primaryEnabled =>
@@ -267,24 +284,40 @@ class _DriverPwaInstallDialogState extends State<_DriverPwaInstallDialog> {
     if (_installCompleted) {
       return AlertDialog(
         icon: const Icon(Icons.check_circle_outline, size: 48),
-        title: const Text(_DriverPwaInstallCopy.completeTitle),
+        title: Text(
+          (Localizations.localeOf(context).languageCode == 'ko'
+              ? '설치 완료'
+              : _DriverPwaInstallCopy.completeTitle),
+        ),
         content: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 420),
           child: Text(
             _manualCloseVisible
-                ? _DriverPwaInstallCopy.manualClose
-                : _DriverPwaInstallCopy.completeBody,
+                ? (Localizations.localeOf(context).languageCode == 'ko'
+                      ? '이 창을 닫은 후 홈 화면의 T-Ride Driver 아이콘으로 실행하세요.'
+                      : _DriverPwaInstallCopy.manualClose)
+                : (Localizations.localeOf(context).languageCode == 'ko'
+                      ? '브라우저를 닫고 홈 화면의 T-Ride Driver 아이콘으로 앱을 열어 주세요.'
+                      : _DriverPwaInstallCopy.completeBody),
           ),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context, rootNavigator: true).pop(),
-            child: const Text(_DriverPwaInstallCopy.ok),
+            child: Text(
+              (Localizations.localeOf(context).languageCode == 'ko'
+                  ? '확인'
+                  : _DriverPwaInstallCopy.ok),
+            ),
           ),
           FilledButton.icon(
             onPressed: () => _tryCloseBrowser(force: true),
             icon: const Icon(Icons.close),
-            label: const Text(_DriverPwaInstallCopy.closeBrowser),
+            label: Text(
+              (Localizations.localeOf(context).languageCode == 'ko'
+                  ? '브라우저 닫기'
+                  : _DriverPwaInstallCopy.closeBrowser),
+            ),
           ),
         ],
       );
@@ -298,14 +331,22 @@ class _DriverPwaInstallDialogState extends State<_DriverPwaInstallDialog> {
         errorBuilder: (context, error, stackTrace) =>
             const Icon(Icons.install_mobile, size: 48),
       ),
-      title: const Text(_DriverPwaInstallCopy.title),
+      title: Text(
+        (Localizations.localeOf(context).languageCode == 'ko'
+            ? 'T-Ride 기사 앱 설치'
+            : _DriverPwaInstallCopy.title),
+      ),
       content: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 420),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text(_DriverPwaInstallCopy.body),
+            Text(
+              (Localizations.localeOf(context).languageCode == 'ko'
+                  ? '홈 화면에 기사 앱을 설치하면 더 편리하게 콜을 받을 수 있습니다.'
+                  : _DriverPwaInstallCopy.body),
+            ),
             if (_waitingForInstallPrompt && !_manualInstallVisible) ...[
               const SizedBox(height: 12),
               Row(
@@ -314,7 +355,9 @@ class _DriverPwaInstallDialogState extends State<_DriverPwaInstallDialog> {
                   const SizedBox(width: 10),
                   Expanded(
                     child: Text(
-                      _DriverPwaInstallCopy.preparing,
+                      (Localizations.localeOf(context).languageCode == 'ko'
+                          ? '설치 준비 중…'
+                          : _DriverPwaInstallCopy.preparing),
                       style: Theme.of(context).textTheme.bodySmall,
                     ),
                   ),
@@ -339,7 +382,11 @@ class _DriverPwaInstallDialogState extends State<_DriverPwaInstallDialog> {
                   widget.onDismissForSession();
                   Navigator.of(context, rootNavigator: true).pop();
                 },
-          child: const Text(_DriverPwaInstallCopy.later),
+          child: Text(
+            (Localizations.localeOf(context).languageCode == 'ko'
+                ? '나중에'
+                : _DriverPwaInstallCopy.later),
+          ),
         ),
         FilledButton.icon(
           onPressed: _primaryEnabled ? _handleInstall : null,

@@ -13,7 +13,10 @@ class _ProfileApi extends DriverApiService {
   int passwordChangeRequests = 0;
 
   @override
-  Future<void> changePassword(String currentPassword, String newPassword) async {
+  Future<void> changePassword(
+    String currentPassword,
+    String newPassword,
+  ) async {
     passwordChangeRequests++;
     expect(currentPassword, 'incorrect-test-password');
     expect(newPassword, 'new-test-password');
@@ -72,11 +75,11 @@ void main() {
     await tester.enterText(fields.at(0), 'incorrect-test-password');
     await tester.enterText(fields.at(1), 'new-test-password');
     await tester.enterText(fields.at(2), 'new-test-password');
-    await tester.tap(find.widgetWithText(FilledButton, '변경 / เปลี่ยน'));
+    await tester.tap(find.widgetWithText(FilledButton, 'เปลี่ยน'));
     await tester.pumpAndSettle();
 
     expect(api.passwordChangeRequests, 1);
-    expect(find.textContaining('현재 비밀번호를 확인해 주세요.'), findsOneWidget);
+    expect(find.textContaining('โปรดตรวจสอบรหัสผ่านปัจจุบัน'), findsOneWidget);
     expect(dialog, findsOneWidget);
   });
 

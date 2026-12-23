@@ -86,6 +86,6 @@ void main() {
     expect(find.textContaining('ท่าอากาศยานสุวรรณภูมิ'), findsOneWidget);
     expect(find.textContaining('지금 할 일'), findsNothing);
     expect(find.textContaining('고객에게 전화'), findsNothing);
-    expect(find.text('길찾기 / นำทาง'), findsOneWidget);
+    expect(find.text('นำทาง'), findsOneWidget);
   });
 }

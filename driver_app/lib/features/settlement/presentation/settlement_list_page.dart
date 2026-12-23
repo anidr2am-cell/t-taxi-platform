@@ -207,14 +207,20 @@ class _SettlementCard extends StatelessWidget {
                         item.commissionAmount != null) ...[
                       pad,
                       highlight(
-                        'ยอดที่ต้องโอน',
+                        (Localizations.localeOf(context).languageCode == 'ko'
+                            ? '송금할 금액'
+                            : 'ยอดที่ต้องโอน'),
                         baht(item.commissionAmount, item.currency),
                         true,
                       ),
                       TextButton.icon(
                         onPressed: onTap,
                         icon: const Icon(Icons.upload_file),
-                        label: const Text('ส่งหลักฐานการโอน'),
+                        label: Text(
+                          (Localizations.localeOf(context).languageCode == 'ko'
+                              ? '송금증 제출'
+                              : 'ส่งหลักฐานการโอน'),
+                        ),
                       ),
                     ],
                     const SizedBox(height: 10),

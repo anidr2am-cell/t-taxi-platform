@@ -291,7 +291,9 @@ class _DriverHomeShellState extends State<DriverHomeShell>
             icon: const Icon(Icons.payments_outlined),
             selectedIcon: const Icon(Icons.payments),
             label: Localizations.localeOf(context).languageCode == 'th'
-                ? 'รายได้'
+                ? (Localizations.localeOf(context).languageCode == 'ko'
+                      ? '수입'
+                      : 'รายได้')
                 : l10n.tabSettlement,
           ),
         if (widget.accountApi != null)
@@ -299,7 +301,9 @@ class _DriverHomeShellState extends State<DriverHomeShell>
             icon: const Icon(Icons.account_circle_outlined),
             selectedIcon: const Icon(Icons.account_circle),
             label: Localizations.localeOf(context).languageCode == 'th'
-                ? 'บัญชี'
+                ? (Localizations.localeOf(context).languageCode == 'ko'
+                      ? '계정'
+                      : 'บัญชี')
                 : l10n.tabAccount,
           ),
       ];
@@ -414,14 +418,18 @@ class _DriverHomeShellState extends State<DriverHomeShell>
             icon: const Icon(Icons.assignment_outlined),
             selectedIcon: const Icon(Icons.assignment),
             label: Localizations.localeOf(context).languageCode == 'th'
-                ? 'งานใหม่'
+                ? (Localizations.localeOf(context).languageCode == 'ko'
+                      ? '신규콜'
+                      : 'งานใหม่')
                 : l10n.tabNewCalls,
           ),
           NavigationDestination(
             icon: const Icon(Icons.directions_car_outlined),
             selectedIcon: const Icon(Icons.directions_car),
             label: Localizations.localeOf(context).languageCode == 'th'
-                ? 'งานของฉัน'
+                ? (Localizations.localeOf(context).languageCode == 'ko'
+                      ? '내 운행'
+                      : 'งานของฉัน')
                 : l10n.tabMyTrips,
           ),
           if (widget.settlementApi != null)
@@ -437,7 +445,9 @@ class _DriverHomeShellState extends State<DriverHomeShell>
                 child: const Icon(Icons.payments),
               ),
               label: Localizations.localeOf(context).languageCode == 'th'
-                  ? 'รายได้'
+                  ? (Localizations.localeOf(context).languageCode == 'ko'
+                        ? '수입'
+                        : 'รายได้')
                   : l10n.tabSettlement,
             ),
           if (widget.accountApi != null)
@@ -445,7 +455,9 @@ class _DriverHomeShellState extends State<DriverHomeShell>
               icon: const Icon(Icons.account_circle_outlined),
               selectedIcon: const Icon(Icons.account_circle),
               label: Localizations.localeOf(context).languageCode == 'th'
-                  ? 'บัญชี'
+                  ? (Localizations.localeOf(context).languageCode == 'ko'
+                        ? '계정'
+                        : 'บัญชี')
                   : l10n.tabAccount,
             ),
         ],

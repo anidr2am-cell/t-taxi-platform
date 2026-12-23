@@ -215,7 +215,10 @@ class _DriverSettlementListPageState extends State<DriverSettlementListPage> {
                         if (_canUpload(status) &&
                             item['commissionAmount'] is num) ...[
                           highlight(
-                            'ยอดที่ต้องโอน',
+                            (Localizations.localeOf(context).languageCode ==
+                                    'ko'
+                                ? '송금할 금액'
+                                : 'ยอดที่ต้องโอน'),
                             baht(
                               item['commissionAmount'] as num,
                               item['currency'] as String?,
@@ -225,7 +228,12 @@ class _DriverSettlementListPageState extends State<DriverSettlementListPage> {
                           FilledButton.icon(
                             onPressed: openReceipt,
                             icon: const Icon(Icons.upload_file),
-                            label: const Text('ส่งหลักฐานการโอน'),
+                            label: Text(
+                              (Localizations.localeOf(context).languageCode ==
+                                      'ko'
+                                  ? '송금증 제출'
+                                  : 'ส่งหลักฐานการโอน'),
+                            ),
                           ),
                           pad,
                         ],
@@ -294,7 +302,7 @@ class _DriverSettlementListPageState extends State<DriverSettlementListPage> {
                               crossAxisAlignment: CrossAxisAlignment.end,
                               children: [
                                 AppUi.statusBadge(
-                                  status,
+                                  _settlementStatusLabel(context.l10n, status),
                                   tone: _settlementTone(status),
                                 ),
                                 const SizedBox(height: 4),
@@ -440,29 +448,6 @@ class _DriverSettlementDetailPageState
       amount,
       item[currencyKey] as String? ?? item['currency'] as String?,
     );
-  }
-
-  String _settlementStatusLabel(AppLocalizations l10n, String status) {
-    switch (status) {
-      case 'NOT_DUE_YET':
-        return l10n.t('driver_settlement_status_not_due_yet');
-      case 'PENDING':
-      case 'DUE':
-        return l10n.t('driver_settlement_status_due');
-      case 'OVERDUE':
-        return l10n.t('driver_settlement_status_overdue');
-      case 'RECEIPT_SUBMITTED':
-        return l10n.t('driver_settlement_status_receipt_submitted');
-      case 'REJECTED':
-        return l10n.t('driver_settlement_status_rejected');
-      case 'PAID':
-      case 'APPROVED':
-        return l10n.t('driver_settlement_status_completed');
-      case 'WAIVED':
-        return l10n.t('driver_settlement_status_waived');
-      default:
-        return l10n.t('driver_settlement_status_unknown');
-    }
   }
 
   String _receiptStatusLabel(AppLocalizations l10n, String? status) {
@@ -623,7 +608,7 @@ class _DriverSettlementDetailPageState
                             ),
                           ),
                           AppUi.statusBadge(
-                            status,
+                            _settlementStatusLabel(l10n, status),
                             tone: _settlementTone(status),
                           ),
                         ],
@@ -827,15 +812,15 @@ class _DriverSettlementDetailPageState
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           AppUi.summaryRow(
-            label: l10n.t('admin_settings_bank_name'),
+            label: l10n.t('driver_application_bank_name'),
             value: payment['bankName'] as String? ?? '-',
           ),
           AppUi.summaryRow(
-            label: l10n.t('admin_settings_account_name'),
+            label: l10n.t('driver_application_bank_account_holder'),
             value: payment['accountName'] as String? ?? '-',
           ),
           AppUi.summaryRow(
-            label: l10n.t('admin_settings_account_number'),
+            label: l10n.t('driver_application_bank_account_number'),
             value: payment['accountNumber'] as String? ?? '-',
           ),
           AppUi.summaryRow(
@@ -857,5 +842,28 @@ class _DriverSettlementDetailPageState
         ],
       ),
     );
+  }
+}
+
+String _settlementStatusLabel(AppLocalizations l10n, String status) {
+  switch (status) {
+    case 'NOT_DUE_YET':
+      return l10n.t('driver_settlement_status_not_due_yet');
+    case 'PENDING':
+    case 'DUE':
+      return l10n.t('driver_settlement_status_due');
+    case 'OVERDUE':
+      return l10n.t('driver_settlement_status_overdue');
+    case 'RECEIPT_SUBMITTED':
+      return l10n.t('driver_settlement_status_receipt_submitted');
+    case 'REJECTED':
+      return l10n.t('driver_settlement_status_rejected');
+    case 'PAID':
+    case 'APPROVED':
+      return l10n.t('driver_settlement_status_completed');
+    case 'WAIVED':
+      return l10n.t('driver_settlement_status_waived');
+    default:
+      return l10n.t('driver_settlement_status_unknown');
   }
 }

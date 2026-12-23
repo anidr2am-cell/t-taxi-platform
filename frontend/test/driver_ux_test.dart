@@ -195,12 +195,12 @@ void main() {
 
     await tester.enterText(find.byType(TextField).first, 'driver@test.com');
     await tester.enterText(find.byType(TextField).last, 'secret');
-    await tester.tap(find.text('로그인 / เข้าสู่ระบบ'));
+    await tester.tap(find.text('เข้าสู่ระบบ'));
     await tester.pump();
     await tester.pumpAndSettle();
 
     expect(find.byType(NavigationBar), findsOneWidget);
-    expect(find.textContaining('예정된 운행이 없습니다'), findsOneWidget);
+    expect(find.textContaining('ไม่มีงานที่กำหนดไว้'), findsOneWidget);
 
     await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();
@@ -218,7 +218,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byType(NavigationBar), findsOneWidget);
-    expect(find.text('기사 로그인\n(เข้าสู่ระบบคนขับ)'), findsNothing);
+    expect(find.text('เข้าสู่ระบบคนขับ'), findsNothing);
   });
 
   testWidgets('expired token on jobs redirects to login', (tester) async {
@@ -235,7 +235,7 @@ void main() {
     await tester.pump();
     await tester.pumpAndSettle();
 
-    expect(find.text('기사 로그인\n(เข้าสู่ระบบคนขับ)'), findsOneWidget);
+    expect(find.text('เข้าสู่ระบบคนขับ'), findsOneWidget);
   });
 
   testWidgets('today page shows remaining trips excluding current card', (
@@ -271,13 +271,13 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('운행 계속하기 / ดำเนินงานต่อ'), findsOneWidget);
+    expect(find.text('ดำเนินงานต่อ'), findsOneWidget);
     await tester.scrollUntilVisible(
-      find.textContaining('오늘 남은 예약'),
+      find.textContaining('งานที่เหลือวันนี้'),
       120,
       scrollable: find.byType(Scrollable),
     );
-    expect(find.textContaining('오늘 남은 예약'), findsOneWidget);
+    expect(find.textContaining('งานที่เหลือวันนี้'), findsOneWidget);
     expect(find.text('Kim'), findsWidgets);
   });
 
@@ -307,13 +307,13 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('정산 및 송금증 제출 / ชำระเงินและส่งหลักฐาน'), findsOneWidget);
+    expect(find.text('ชำระเงินและส่งหลักฐาน'), findsOneWidget);
     await tester.scrollUntilVisible(
-      find.text('정산 및 송금증 제출 / ชำระเงินและส่งหลักฐาน'),
+      find.text('ชำระเงินและส่งหลักฐาน'),
       120,
       scrollable: find.byType(Scrollable),
     );
-    await tester.tap(find.text('정산 및 송금증 제출 / ชำระเงินและส่งหลักฐาน'));
+    await tester.tap(find.text('ชำระเงินและส่งหลักฐาน'));
     await tester.pumpAndSettle();
 
     expect(api.startRouteCalls, 0);
@@ -334,8 +334,8 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.textContaining('이용약관'), findsNothing);
-    expect(find.textContaining('개인정보처리방침'), findsNothing);
+    expect(find.textContaining('ข้อกำหนดการใช้งาน'), findsNothing);
+    expect(find.textContaining('นโยบายความเป็นส่วนตัว'), findsNothing);
   });
 
   testWidgets('today page fetches phone only for current trip', (tester) async {
@@ -374,7 +374,7 @@ void main() {
     expect(find.textContaining('งาน'), findsWidgets);
     expect(find.textContaining('รายได้'), findsOneWidget);
     expect(find.textContaining('บัญชี'), findsOneWidget);
-    expect(find.textContaining('운행 기록'), findsNothing);
+    expect(find.textContaining('ประวัติการเดินทาง'), findsNothing);
   });
 
   testWidgets('today page shows current trip CTA without status mutation', (
@@ -392,15 +392,15 @@ void main() {
     await tester.pumpWidget(MaterialApp(home: DriverTodayPage(api: api)));
     await tester.pumpAndSettle();
 
-    expect(find.text('픽업 장소로 이동 시작 / เริ่มเดินทางไปยังจุดรับ'), findsNothing);
-    expect(find.text('운행 계속하기 / ดำเนินงานต่อ'), findsOneWidget);
+    expect(find.text('픽업 장소로 เริ่มเดินทางไปยังจุดรับ'), findsNothing);
+    expect(find.text('ดำเนินงานต่อ'), findsOneWidget);
 
     await tester.scrollUntilVisible(
-      find.text('운행 계속하기 / ดำเนินงานต่อ'),
+      find.text('ดำเนินงานต่อ'),
       120,
       scrollable: find.byType(Scrollable),
     );
-    await tester.tap(find.text('운행 계속하기 / ดำเนินงานต่อ'));
+    await tester.tap(find.text('ดำเนินงานต่อ'));
     await tester.pumpAndSettle();
 
     expect(api.startRouteCalls, 0);
@@ -424,11 +424,11 @@ void main() {
     await tester.pumpAndSettle();
 
     await tester.scrollUntilVisible(
-      find.text('운행 계속하기 / ดำเนินงานต่อ'),
+      find.text('ดำเนินงานต่อ'),
       120,
       scrollable: find.byType(Scrollable).last,
     );
-    await tester.tap(find.text('운행 계속하기 / ดำเนินงานต่อ'));
+    await tester.tap(find.text('ดำเนินงานต่อ'));
     await tester.pumpAndSettle();
 
     expect(find.byType(DriverBookingDetailPage), findsOneWidget);
@@ -468,7 +468,7 @@ void main() {
       await tester.pumpWidget(MaterialApp(home: _driverTestShell(api: api)));
       await tester.pumpAndSettle();
 
-      expect(find.textContaining('오프라인'), findsWidgets);
+      expect(find.textContaining('ออฟไลน์'), findsWidgets);
       await tester.tap(
         find.widgetWithIcon(FilledButton, Icons.play_circle_fill),
       );
@@ -476,7 +476,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(api.onlineCalls, 1);
-      expect(find.textContaining('온라인'), findsWidgets);
+      expect(find.textContaining('ออนไลน์'), findsWidgets);
     },
   );
 
@@ -528,8 +528,8 @@ void main() {
       find.widgetWithIcon(OutlinedButton, Icons.power_settings_new),
     );
     expect(button.onPressed, isNull);
-    expect(find.textContaining('온라인'), findsWidgets);
-    expect(find.textContaining('운행 중'), findsNothing);
+    expect(find.textContaining('ออนไลน์'), findsWidgets);
+    expect(find.textContaining('กำลังให้บริการ'), findsNothing);
   });
 
   testWidgets('driver shell status control shows API error', (tester) async {
@@ -637,13 +637,13 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.textContaining('온라인'), findsWidgets);
-    expect(find.textContaining('콜 수신 가능'), findsOneWidget);
+    expect(find.textContaining('ออนไลน์'), findsWidgets);
+    expect(find.textContaining('พร้อมรับงาน'), findsOneWidget);
 
-    await tester.tap(find.textContaining('콜 수신 가능'));
+    await tester.tap(find.textContaining('พร้อมรับงาน'));
     await tester.pumpAndSettle();
-    expect(find.textContaining('콜 수신 상태'), findsOneWidget);
-    expect(find.textContaining('새 예약 콜을 받을 수 있습니다'), findsOneWidget);
+    expect(find.textContaining('สถานะการรับงาน'), findsOneWidget);
+    expect(find.textContaining('สามารถรับงานใหม่ได้'), findsOneWidget);
   });
 
   for (final reason in [
@@ -678,23 +678,42 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      expect(find.textContaining('운행 중'), findsNothing);
+      expect(find.textContaining('กำลังให้บริการ'), findsNothing);
       if (ready) {
-        expect(find.textContaining('시간이 겹치지 않는 콜을 받을 수 있습니다'), findsOneWidget);
+        expect(
+          find.textContaining(
+            'มีงานที่ได้รับมอบหมายแล้ว คุณยังรับงานที่เวลาไม่ทับซ้อนกันได้',
+          ),
+          findsOneWidget,
+        );
         expect(find.textContaining('เวลาไม่ทับซ้อนกัน'), findsOneWidget);
-        expect(find.textContaining('새 콜 수신 불가'), findsNothing);
+        expect(find.textContaining('ยังรับงานใหม่ไม่ได้'), findsNothing);
         // Existing restriction on going offline with an assignment is unchanged.
         expect(
           tester.widget<OutlinedButton>(find.byType(OutlinedButton)).onPressed,
           isNull,
         );
-        await tester.tap(find.textContaining('시간이 겹치지 않는 콜을 받을 수 있습니다'));
+        await tester.tap(
+          find.textContaining(
+            'มีงานที่ได้รับมอบหมายแล้ว คุณยังรับงานที่เวลาไม่ทับซ้อนกันได้',
+          ),
+        );
         await tester.pumpAndSettle();
-        expect(find.textContaining('시간이 겹치지 않는 콜을 받을 수 있습니다'), findsWidgets);
+        expect(
+          find.textContaining(
+            'มีงานที่ได้รับมอบหมายแล้ว คุณยังรับงานที่เวลาไม่ทับซ้อนกันได้',
+          ),
+          findsWidgets,
+        );
       } else {
-        expect(find.textContaining('시간이 겹치지 않는 콜을 받을 수 있습니다'), findsNothing);
+        expect(
+          find.textContaining(
+            'มีงานที่ได้รับมอบหมายแล้ว คุณยังรับงานที่เวลาไม่ทับซ้อนกันได้',
+          ),
+          findsNothing,
+        );
         if (reason == DriverCallEligibilityReason.unpaidSettlement) {
-          expect(find.textContaining('정산 확인 필요'), findsOneWidget);
+          expect(find.textContaining('ต้องตรวจสอบยอดชำระ'), findsOneWidget);
         }
       }
       expect(tester.takeException(), isNull);
@@ -749,8 +768,8 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.textContaining('정산 확인 필요'), findsOneWidget);
-    expect(find.textContaining('온라인'), findsWidgets);
+    expect(find.textContaining('ต้องตรวจสอบยอดชำระ'), findsOneWidget);
+    expect(find.textContaining('ออนไลน์'), findsWidgets);
   });
 
   testWidgets('today empty state', (tester) async {
@@ -765,7 +784,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.textContaining('예정된 운행이 없습니다'), findsOneWidget);
+    expect(find.textContaining('ไม่มีงานที่กำหนดไว้'), findsOneWidget);
   });
 
   testWidgets('today page shows new calls prompt without inline claim cards', (
@@ -779,7 +798,7 @@ void main() {
     await tester.pumpWidget(MaterialApp(home: DriverTodayPage(api: api)));
     await tester.pumpAndSettle();
 
-    expect(find.textContaining('새 콜 보기 / ดูงานใหม่'), findsOneWidget);
+    expect(find.textContaining('ดูงานใหม่'), findsOneWidget);
     expect(find.textContaining('Claim call'), findsNothing);
     expect(find.textContaining('Waiting calls'), findsNothing);
   });
@@ -899,7 +918,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(api.claimCalls, 1);
-    expect(find.textContaining('다른 기사가 먼저 수락했습니다'), findsOneWidget);
+    expect(find.textContaining('งานนี้มีคนขับรับไปแล้ว'), findsOneWidget);
   });
 
   testWidgets('jobs page urgent accept opens ETA dialog and submits', (
@@ -918,7 +937,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    final acceptButton = find.widgetWithText(FilledButton, '수락 / รับงาน');
+    final acceptButton = find.widgetWithText(FilledButton, 'รับงาน');
     await tester.scrollUntilVisible(
       acceptButton,
       400,
@@ -931,14 +950,17 @@ void main() {
 
     expect(api.lockCalls, 1);
     expect(find.byType(AlertDialog), findsOneWidget);
-    expect(find.textContaining('도착 예상 시간을 입력하시면'), findsOneWidget);
+    expect(
+      find.textContaining('กรอกเวลาที่จะถึง ลูกค้ายืนยันแล้วจึงจะยืนยันการจอง'),
+      findsOneWidget,
+    );
 
     await tester.enterText(find.byType(TextFormField), '20');
-    await tester.tap(find.widgetWithText(TextButton, '제출 / ส่ง'));
+    await tester.tap(find.widgetWithText(TextButton, 'ส่ง'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 300));
 
-    expect(find.textContaining('고객 확인 대기 중'), findsOneWidget);
+    expect(find.textContaining('รอลูกค้ายืนยัน เหลือ'), findsOneWidget);
     expect(find.textContaining('02:00'), findsNothing);
   });
 
@@ -961,7 +983,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    final acceptButton = find.widgetWithText(FilledButton, '수락 / รับงาน');
+    final acceptButton = find.widgetWithText(FilledButton, 'รับงาน');
     await tester.scrollUntilVisible(
       acceptButton,
       400,
@@ -971,7 +993,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(api.lockCalls, 1);
-    expect(find.textContaining('다른 기사가 이미 수락한 콜입니다'), findsOneWidget);
+    expect(find.textContaining('คนขับคนอื่นรับงานนี้แล้ว'), findsOneWidget);
     expect(find.text('TX202607130100'), findsNothing);
   });
 
@@ -1027,7 +1049,7 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    expect(find.text('고객에게 메시지 보내기 / ส่งข้อความหาลูกค้า'), findsNothing);
+    expect(find.text('ส่งข้อความหาลูกค้า'), findsNothing);
   });
 
   testWidgets('cancelled booking is read-only without primary action', (
@@ -1046,7 +1068,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('픽업지로 출발 / ออกเดินทางไปรับลูกค้า'), findsNothing);
+    expect(find.text('ออกเดินทางไปรับลูกค้า'), findsNothing);
     expect(find.text('Cancelled'), findsOneWidget);
   });
 
@@ -1073,16 +1095,14 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    await tester.tap(
-      find.widgetWithText(FilledButton, '픽업지 도착 / ถึงจุดรับแล้ว'),
-    );
+    await tester.tap(find.widgetWithText(FilledButton, 'ถึงจุดรับแล้ว'));
     await tester.pumpAndSettle();
-    await tester.tap(find.widgetWithText(FilledButton, '도착 / ถึงแล้ว'));
+    await tester.tap(find.widgetWithText(FilledButton, 'ถึงแล้ว'));
     await tester.pumpAndSettle();
 
     expect(find.textContaining('current trip stage'), findsOneWidget);
     expect(
-      find.widgetWithText(FilledButton, '고객 탑승 확인 / รับลูกค้าขึ้นรถแล้ว'),
+      find.widgetWithText(FilledButton, 'รับลูกค้าขึ้นรถแล้ว'),
       findsOneWidget,
     );
   });
