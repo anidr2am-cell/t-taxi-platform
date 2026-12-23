@@ -97,6 +97,7 @@ class _DriverLoginPageState extends State<DriverLoginPage> {
         actions: [
           if (context.watch<LocaleState?>() case final locale?)
             TextButton(
+              style: TextButton.styleFrom(foregroundColor: Colors.white),
               onPressed: () =>
                   locale.setLanguage(locale.languageCode == 'ko' ? 'th' : 'ko'),
               child: Text(locale.languageCode == 'ko' ? 'ภาษาไทย' : '한국어'),
