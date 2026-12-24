@@ -1248,7 +1248,7 @@ class _AdminBookingDetailPageState extends State<AdminBookingDetailPage> {
                         },
                         onChanged: () {
                           _load();
-                          widget.onChanged?.call();
+                          widget.onChanged();
                         },
                       ),
                     AdminReviewRequestCard(
@@ -1256,6 +1256,9 @@ class _AdminBookingDetailPageState extends State<AdminBookingDetailPage> {
                         'admin_review_request_${widget.bookingNumber}',
                       ),
                       bookingNumber: widget.bookingNumber,
+                      contactChannel:
+                          (detail['customer'] as Map?)?['contactChannel']
+                              as String?,
                       api: widget.api,
                       onChanged: widget.onChanged,
                     ),
