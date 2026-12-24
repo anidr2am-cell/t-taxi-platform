@@ -1,5 +1,5 @@
 const copy = {
-  ko: ['태국에서 처음 만나는','편안한 출발','예약금 없음','통행료 포함','항공편 지연 대응','노선별 요금·차량 안내','차량 선택 단계에서 최종 요금을 확인하세요.'],
+  ko: ['방콕·파타야 이동','공항 택시','예약금 없음','통행료 포함','항공편 지연 대응','노선별 요금·차량 안내','차량 선택 단계에서 최종 요금을 확인하세요.'],
   en: ['A smooth start','in Thailand with','No deposit','Tolls included','Flight delay support','Route fares and vehicles','See the final fare when you choose your vehicle.'],
   ja: ['タイでの移動を','快適に。','予約金不要','高速料金込み','フライト遅延対応','区間別料金・車種','車種選択時に最終料金をご確認ください。'],
   zh: ['泰国之旅，','舒适启程。','无需订金','含高速费','航班延误服务','路线价格与车型','选择车型时可查看最终价格。'],
@@ -34,7 +34,7 @@ exports.home = lang => {
   const [first, second, deposit, tolls, delay, fares, hint] = copy[lang];
   return {
     HOW_LINK: guides[lang][0], FAQ_LINK: guides[lang][1],
-    HEADLINE: first+'<br>'+second+' <span>TRider</span>',
+    HEADLINE: lang==='ko' ? first+'<br><span>TRider</span> '+second : first+'<br>'+second+' <span>TRider</span>',
     ROUTE_LINK: fares+' '+icon('arrow'),
     TRUST: [deposit,tolls,delay].map((label,i)=>'<span>'+icon(['card','shield','clock'][i])+label+'</span>').join(''),
     FARE_HELP: hint,

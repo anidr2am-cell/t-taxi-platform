@@ -166,7 +166,7 @@ function page({ title, description, canonical, lang = 'ko', body, image, jsonLd 
   <header class="site-header"><div class="header-inner"><a class="brand" href="${listPath(lang)}">TRider</a><a class="book-button" href="${escapeHtml(primaryCta?.href || bookingHref)}">${escapeHtml(primaryCta?.label || UI[lang].book)}</a></div></header>
   ${lang === 'ru' ? '<p class="booking-language-note" lang="ru">Форма бронирования доступна на русском. Язык общения с поддержкой уточняйте при обращении.</p>' : ''}
   ${body}
-  <footer>© TRider · Thailand transfer guide</footer>
+  <footer>${lang === 'ko' ? '<a href="/">TRider 공항 택시 공식 홈페이지</a> · © TRider' : '© TRider · Thailand transfer guide'}</footer>
 </body>
 </html>\n`;
 }

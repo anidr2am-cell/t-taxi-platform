@@ -23,7 +23,11 @@ test('landing guide links retain the existing blog language and English SEO is s
 });
 test('all blog headers, article CTAs and inline booking links preserve page language',()=>{
  for(const post of posts){
-  const html=read(blog,post.slug),links=[...html.matchAll(/href="([^"#]+)"/g)].map(m=>new URL(m[1].replaceAll('&amp;','&'),'https://trider.taxi'));
+  const html=read(blog,post.slug);
+  // Only the Korean footer links home. Every booking CTA still goes to /booking.
+  const homeLink='<footer><a href="/">TRider 공항 택시 공식 홈페이지</a>';
+  assert.equal(html.includes(homeLink),post.lang==='ko',post.slug);
+  const links=[...html.replace(homeLink,'<footer>').matchAll(/href="([^"#]+)"/g)].map(m=>new URL(m[1].replaceAll('&amp;','&'),'https://trider.taxi'));
   const booking=links.filter(u=>u.origin==='https://trider.taxi'&&['/','/booking'].includes(u.pathname));
   assert(booking.length>=2,post.slug);for(const url of booking){assert.equal(url.pathname,'/booking',post.slug);assert.equal(url.searchParams.get('lang'),post.lang,post.slug);}
  }
@@ -128,4 +132,21 @@ test('BKK to Pattaya keeps pickup and language on every article booking link',()
   assert.ok(links.length>=2,lang);
   for(const [,href] of links)assert.equal(href,'/booking?service=AIRPORT_PICKUP&amp;lang='+lang);
  }
+});
+
+test('Korean landing identifies TRider and its booking service on a single canonical homepage',()=>{
+ const html=read(landing,'');
+ assert.ok(html.includes('<title>TRider 공항 택시 |'));
+ assert.ok(html.includes('<link rel="canonical" href="https://trider.taxi/">'));
+ assert.ok(html.includes('<meta property="og:site_name" content="TRider">'));
+ assert.ok(html.includes('<span>TRider</span> 공항 택시</h1>'));
+ const graph=JSON.parse(html.split('<script type="application/ld+json">')[1].split('</script>')[0])['@graph'];
+ const sites=graph.filter(n=>n['@type']==='WebSite');
+ assert.equal(sites.length,1);
+ assert.equal(sites[0].name,'TRider');
+ assert.equal(sites[0].url,'https://trider.taxi/');
+ assert.ok(sites[0].alternateName.includes('티라이더'));
+ const org=graph.find(n=>n['@type']==='Organization');
+ assert.equal(org['@id'],sites[0].publisher['@id']);
+ assert.equal(org['@id'],graph.find(n=>n['@type']==='TaxiService').provider['@id']);
 });
