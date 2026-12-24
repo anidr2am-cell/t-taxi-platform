@@ -1,6 +1,6 @@
 ---
 title: 수완나품 공항 파타야 택시 요금｜세단 1,000바트와 버스 비교
-description: 수완나품 공항(BKK)에서 파타야까지 차량별 픽업 요금과 버스 이용 차이, 픽업 만남 장소을 확인하세요.
+description: 수완나품 공항(BKK)에서 파타야까지 차량별 픽업 요금과 버스 이용 차이, 픽업 만남 장소를 확인하세요.
 slug: suvarnabhumi-to-pattaya
 lang: ko
 bookingService: AIRPORT_PICKUP
