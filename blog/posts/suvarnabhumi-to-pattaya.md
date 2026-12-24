@@ -1,16 +1,18 @@
 ---
-title: 수완나품 공항에서 파타야 가는 법 총정리 (택시·버스·픽업 비교)
-description: 수완나품 공항에서 파타야까지 택시, 버스, 정찰제 픽업의 특징과 차량별 요금, 미팅 장소를 한눈에 비교합니다.
+title: 수완나품 공항 파타야 택시 요금｜세단 1,000바트와 버스 비교
+description: 수완나품 공항(BKK)에서 파타야까지 차량별 픽업 요금과 버스 이용 차이, 픽업 만남 장소을 확인하세요.
 slug: suvarnabhumi-to-pattaya
 lang: ko
 bookingService: AIRPORT_PICKUP
 category: airport
 translationKey: suvarnabhumi-to-pattaya
 date: 2026-10-01
-updated: 2026-12-15
+updated: 2026-12-24
 ---
 
-수완나품 공항에서 파타야로 이동할 때는 공항 택시, 버스, 사전 예약 픽업을 이용할 수 있습니다. 짐의 양과 인원, 도착 시간에 맞춰 이동 방법을 고르면 됩니다.
+수완나품 공항(BKK)에서 파타야 숙소까지 TRider 세단은 **차량 한 대 기준 1,000바트**입니다. 통행료와 공항 주차비가 포함됩니다. 실제 숙소 주소와 옵션에 따라 최종 금액이 달라질 수 있습니다.
+
+[공항 픽업 요금 확인 및 신청](/booking?service=AIRPORT_PICKUP&lang=ko) · [돈므앙(DMK) 도착 안내](/blog/don-mueang-to-pattaya)
 
 ## 이동 방법 간단 비교
 

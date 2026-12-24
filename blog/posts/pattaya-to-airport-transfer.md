@@ -1,20 +1,22 @@
 ---
-title: 파타야 공항 샌딩｜파타야 수완나품 택시·돈므앙 요금 안내
-description: 파타야에서 수완나품·돈므앙 공항으로 가는 귀국 샌딩의 차량별 정찰제 요금과 출발 공항 확인법, 인원·캐리어·골프백에 맞는 차량 선택, 항공편에 맞춘 픽업 시간과 결제·취소 조건, 배정 차량 사진 확인과 온라인 예약 방법까지 안내합니다.
+title: 파타야 공항택시 예약｜숙소에서 수완나품·돈므앙으로 귀국 샌딩
+description: 파타야 숙소에서 방콕 두 공항까지 샌딩 요금과 차량 선택 방법을 확인하세요. 태국 도착일 픽업 안내도 연결됩니다.
 slug: pattaya-to-airport-transfer
 lang: ko
 category: airport
 bookingService: AIRPORT_DROPOFF
 translationKey: pattaya-to-airport-transfer
 date: 2026-10-08
-updated: 2026-10-30
+updated: 2026-12-24
 related:
   - suvarnabhumi-to-pattaya
   - don-mueang-to-pattaya
   - trider-airport-transfer-faq
 ---
 
-파타야 공항 샌딩은 귀국일 체크아웃과 짐 정리를 마친 뒤 공항까지 이동하는 일정입니다. 파타야 수완나품 택시와 파타야 돈므앙 차량은 요금이 다르므로 항공권에 표시된 출발 공항부터 확인하고 차량을 예약하세요.
+**파타야 숙소에서 공항으로** 출발한다면 항공권의 출발 공항과 체크아웃 시간을 확인하고 [귀국 샌딩 요금 확인 및 신청](/booking?service=AIRPORT_DROPOFF&lang=ko)을 선택하세요.
+
+**공항에서 파타야로** 가시나요? 도착 공항에 맞춰 [수완나품 픽업](/blog/suvarnabhumi-to-pattaya) 또는 [돈므앙 픽업](/blog/don-mueang-to-pattaya)을 확인하세요.
 
 ## 내 항공편의 출발 공항부터 확인하세요
 

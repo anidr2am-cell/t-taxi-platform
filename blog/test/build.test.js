@@ -14,8 +14,13 @@ const updatedFor = (slug) => fs.readFileSync(path.join(root, 'blog', 'posts', `$
 test('blog build emits crawlable pages and SEO metadata', () => {
   execFileSync(process.execPath, ['blog/build.js'], { cwd: root });
   const html = fs.readFileSync(path.join(dist, 'suvarnabhumi-to-pattaya', 'index.html'), 'utf8');
+  for (const slug of ['suvarnabhumi-to-pattaya', 'don-mueang-to-pattaya', 'thailand-airport-taxi-booking-guide', 'pattaya-to-airport-transfer']) {
+    const page = fs.readFileSync(path.join(dist, slug, 'index.html'), 'utf8');
+    const service = slug === 'pattaya-to-airport-transfer' ? 'AIRPORT_DROPOFF' : 'AIRPORT_PICKUP';
+    assert.ok(page.includes('class="cta-primary" href="/booking?service=' + service + '&amp;lang=ko"'), slug);
+  }
   assert.match(html, /<html lang="ko">/);
-  assert.match(html, /<title>수완나품 공항에서 파타야 가는 법 총정리/);
+  assert.match(html, /<title>수완나품 공항 파타야 택시 요금｜세단 1,000바트와 버스 비교/);
   assert.match(html, /name="description"/);
   assert.match(html, /rel="canonical" href="https:\/\/trider\.taxi\/blog\/suvarnabhumi-to-pattaya"/);
   assert.match(html, /application\/ld\+json/);

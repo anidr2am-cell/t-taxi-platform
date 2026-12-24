@@ -1,19 +1,22 @@
 ---
-title: 돈므앙 파타야 가는 법｜돈므앙 공항 파타야 택시·픽업 비교
-description: 돈므앙 공항에서 파타야로 이동하는 사전 예약 픽업·공항 택시·대중교통의 차이와 차량별 정찰제 요금, 인원·캐리어·골프백에 맞는 차량 선택법, 늦은 밤 도착과 항공편·짐 지연 시 대기 조건, 결제·취소 방법까지 정리했습니다.
+title: 돈므앙 공항 파타야 택시 요금｜세단 1,400바트와 차량 선택법
+description: 돈므앙 공항(DMK)에서 파타야까지 차량별 픽업 요금과 짐에 맞는 차종, 항공편 지연 시 대기 조건을 확인하세요.
 slug: don-mueang-to-pattaya
 lang: ko
+bookingService: AIRPORT_PICKUP
 category: airport
 translationKey: don-mueang-to-pattaya
 date: 2026-10-08
-updated: 2026-10-28
+updated: 2026-12-24
 related:
   - suvarnabhumi-to-pattaya
   - pattaya-to-airport-transfer
   - thailand-airport-taxi-fare-tips
 ---
 
-돈므앙 파타야 이동을 준비할 때는 도착 후 차량을 찾을지, 출발 전에 픽업을 예약할지 먼저 결정하면 좋습니다. 돈므앙 공항은 저가항공 이용객이 많이 찾는 공항이라 짐과 인원에 맞는 이동 방법을 미리 비교해 두면 도착 후 선택이 한결 간단해집니다.
+돈므앙 공항(DMK)에서 파타야 숙소까지 TRider 세단은 **차량 한 대 기준 1,400바트**입니다. 통행료와 공항 주차비가 포함됩니다. 실제 숙소 주소와 옵션에 따라 최종 금액이 달라질 수 있습니다.
+
+[공항 픽업 요금 확인 및 신청](/booking?service=AIRPORT_PICKUP&lang=ko) · [수완나품(BKK) 도착 안내](/blog/suvarnabhumi-to-pattaya)
 
 ## 돈므앙 파타야 이동 방법 비교
 
