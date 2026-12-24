@@ -34,8 +34,15 @@ class ReviewRequestApiFake extends AdminDispatchApiService {
 
 Widget host(Widget child, String locale) => MaterialApp(
   locale: Locale(locale),
-  supportedLocales: AppLocalizations.supportedLanguages.map((code) => Locale(code)).toList(),
-  localizationsDelegates: [AppLocalizationsDelegate(locale), GlobalMaterialLocalizations.delegate, GlobalWidgetsLocalizations.delegate, GlobalCupertinoLocalizations.delegate],
+  supportedLocales: AppLocalizations.supportedLanguages
+      .map((code) => Locale(code))
+      .toList(),
+  localizationsDelegates: [
+    AppLocalizationsDelegate(locale),
+    GlobalMaterialLocalizations.delegate,
+    GlobalWidgetsLocalizations.delegate,
+    GlobalCupertinoLocalizations.delegate,
+  ],
   home: Scaffold(body: SingleChildScrollView(child: child)),
 );
 
@@ -60,22 +67,29 @@ void main() {
       final api = ReviewRequestApiFake();
       await tester.pumpWidget(
         host(
-          AdminReviewRequestCard(bookingNumber: 'TX202610140001', api: api),
+          AdminReviewRequestCard(
+            bookingNumber: 'TX202610140001',
+            api: api,
+            contactChannel: 'LINE',
+          ),
           'ko',
         ),
       );
       await tester.pumpAndSettle();
-      expect(tester.widget<OutlinedButton>(find.widgetWithText(OutlinedButton, '메시지 복사')).onPressed, isNull);
-      await tester.tap(find.byKey(const ValueKey('review_contact_check')));
-      await tester.pumpAndSettle();
+      expect(api.actions, isEmpty);
+      expect(find.text('LINE'), findsOneWidget);
       await tester.tap(find.text('메시지 복사'));
       await tester.pumpAndSettle();
       expect(api.actions.single['action'], 'COPY');
-      expect(find.text('복사함'), findsWidgets);
-      await tester.tap(find.text('보냈음 표시'));
+      expect(find.text('복사함 · 발송 미확인'), findsWidgets);
+      await tester.tap(find.text('직접 발송 완료'));
       await tester.pumpAndSettle();
-      expect(api.actions.last['action'], 'SENT');
-      expect(find.text('보냈음 표시'), findsNothing);
+      expect(api.actions.last, {
+        'action': 'SENT',
+        'locale': 'ko',
+        'channel': 'LINE',
+      });
+      expect(find.text('직접 발송 완료'), findsNothing);
       expect(api.actions.length, 2);
       await tester.tap(find.byType(Checkbox));
       await tester.pumpAndSettle();
@@ -83,6 +97,57 @@ void main() {
       expect(find.text('메시지 복사'), findsNothing);
     },
   );
+
+  testWidgets(
+    '375px manual card does not guess the channel or duplicate a stale request',
+    (tester) async {
+      tester.view.physicalSize = const Size(375, 900);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      final api = ReviewRequestApiFake();
+      await tester.pumpWidget(
+        host(
+          AdminReviewRequestCard(bookingNumber: 'TX202610140001', api: api),
+          'ko',
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      final sent = find.byKey(const ValueKey('manual_review_sent'));
+      expect(tester.widget<CheckboxListTile>(sent).onChanged, isNull);
+      final copy = find.byKey(const ValueKey('manual_review_copy'));
+      expect(tester.widget<OutlinedButton>(copy).onPressed, isNotNull);
+      api.state['status'] = 'SENT';
+      await tester.ensureVisible(copy);
+      await tester.tap(copy);
+      await tester.pumpAndSettle();
+      expect(api.actions, isEmpty);
+      expect(copy, findsNothing);
+      expect(sent, findsNothing);
+      expect(find.text('보냄'), findsOneWidget);
+    },
+  );
+  for (final status in ['HOLD', 'DELIVERED', 'REVIEWED', 'OPT_OUT']) {
+    testWidgets('manual controls absent for $status', (tester) async {
+      final api = ReviewRequestApiFake();
+      if (status == 'OPT_OUT') {
+        api.state['optedOut'] = true;
+      } else {
+        api.state['followUp'] = status;
+      }
+      await tester.pumpWidget(
+        host(
+          AdminReviewRequestCard(bookingNumber: 'TX202610140001', api: api),
+          'ko',
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('manual_review_copy')), findsNothing);
+      expect(find.byKey(const ValueKey('manual_review_sent')), findsNothing);
+      expect(api.actions, isEmpty);
+    });
+  }
   for (final locale in AppLocalizations.supportedLanguages) {
     test(
       'manual message $locale contains both links, no token or incentives',
@@ -100,11 +165,17 @@ void main() {
           ),
         );
         expect(text, contains('https://g.page/r/abc/review'));
-        expect(text.indexOf('https://g.page/r/abc/review'),
-            lessThan(text.indexOf('https://trider.taxi/booking/lookup')));
+        expect(
+          text.indexOf('https://g.page/r/abc/review'),
+          lessThan(text.indexOf('https://trider.taxi/booking/lookup')),
+        );
         expect(text, contains('😊'));
-        final withoutGoogle = reviewRequestMessage(locale, 'TX202610140001', '',
-            origin: 'https://trider.taxi');
+        final withoutGoogle = reviewRequestMessage(
+          locale,
+          'TX202610140001',
+          '',
+          origin: 'https://trider.taxi',
+        );
         expect(withoutGoogle, isNot(contains('{googleLine}')));
         expect(withoutGoogle, isNot(contains('g.page')));
         expect(withoutGoogle, contains('/booking/lookup?'));
