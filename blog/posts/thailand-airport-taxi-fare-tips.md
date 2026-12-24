@@ -1,12 +1,12 @@
 ---
 title: 태국 공항에서 택시 요금 때문에 당황하지 않는 법 (요금 확인 체크리스트)
-description: 태국 공항 택시의 차량 한 대 요금과 포함 항목을 확인하고 한국어로 픽업·샌딩을 예약하는 방법입니다. 카카오톡 견적 문의 양식과 카드·현금 동일 차량요금 안내도 확인하세요.
+description: 태국 공항택시 요금을 비교할 때 차량 한 대 기준인지, 통행료와 주차비가 포함되는지 확인하세요. 픽업과 샌딩 예약 경로도 안내합니다.
 slug: thailand-airport-taxi-fare-tips
 lang: ko
 category: travel
 translationKey: thailand-airport-taxi-fare-tips
 date: 2026-10-01
-updated: 2026-11-05
+updated: 2026-12-24
 related:
   - suvarnabhumi-to-pattaya
   - trider-airport-transfer-faq
@@ -14,7 +14,7 @@ related:
 
 처음 태국에 도착하면 공항에서 목적지까지 얼마를 내야 하는지 바로 판단하기 어려울 수 있습니다. 차량에 타기 전에 요금에 무엇이 포함되는지 확인하면 예상하지 못한 추가 비용 때문에 당황하는 일을 줄일 수 있습니다.
 
-[TRider 한국어 예약 화면에서 내 이동 요금을 확인하세요](/booking?lang=ko). 이동 방향과 실제 주소, 인원·짐을 입력하고 차량 한 대의 최종 요금과 선택한 옵션을 확인한 뒤 예약할 수 있습니다.
+파타야 공항택시 예약은 이동 방향에 따라 시작 화면이 다릅니다. [공항에서 숙소로 픽업 신청](/booking?service=AIRPORT_PICKUP&lang=ko) 또는 [숙소에서 공항으로 샌딩 신청](/booking?service=AIRPORT_DROPOFF&lang=ko)을 선택하세요. 입력 순서는 [태국 공항택시 한국어 예약 안내](/blog/thailand-airport-taxi-booking-guide)에서 확인하세요.
 
 ## 탑승 전에 확인할 요금 항목
 

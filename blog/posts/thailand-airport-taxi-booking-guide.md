@@ -1,21 +1,26 @@
 ---
-title: 태국 공항 택시 예약 방법｜항공편·숙소·짐 입력부터 기사 확인까지
-description: 태국 공항 택시를 처음 예약하는 여행자를 위해 수완나품·돈므앙 공항 구분, 항공편과 태국 도착일 확인, 숙소 위치와 수하물 입력, 차량 배정 확인까지 순서대로 정리했습니다. 방콕·파타야 공항 픽업을 준비할 때 기존 노선별 요금 안내와 함께 확인하세요.
+title: 태국 공항택시 한국어 예약 방법｜방콕 두 공항에서 파타야 픽업까지
+description: 방콕 공항에서 파타야로 가는 픽업을 한국어로 신청하세요. 도착 공항 구분, 항공편과 숙소 입력, 예약 확정 확인까지 안내합니다.
 slug: thailand-airport-taxi-booking-guide
 lang: ko
+bookingService: AIRPORT_PICKUP
 category: airport
 translationKey: thailand-airport-taxi-booking-guide
 date: 2026-10-17
-updated: 2026-10-20
+updated: 2026-12-24
 related:
   - suvarnabhumi-to-pattaya
   - don-mueang-to-pattaya
   - trider-airport-transfer-faq
 ---
 
-태국 공항 택시를 예약할 때는 가격만큼 입력 정보도 중요합니다. 항공편과 도착 공항, 숙소 위치, 인원과 짐을 정확히 전달해야 실제 여행에 맞는 차량을 준비하기 쉽습니다. 이번 글은 TRider가 운영하는 방콕·파타야 공항 픽업을 기준으로, 처음 예약할 때 무엇을 확인하면 좋은지 정리한 안내입니다.
+방콕 공항에서 파타야로 픽업을 예약하려면 항공권의 **도착 공항 코드**부터 확인하세요. 같은 숙소라도 수완나품(BKK)과 돈므앙(DMK)은 출발지와 요금이 다릅니다.
 
-## 태국 공항 택시 예약은 도착 공항 확인부터
+[한국어로 공항 픽업 신청하기](/booking?service=AIRPORT_PICKUP&lang=ko)
+
+신청 후 예약번호를 보관하세요. 예약번호는 신청 내역을 찾을 때 사용합니다. 별도 확정 안내를 받은 뒤 날짜와 도착 공항, 숙소를 다시 확인하세요.
+
+## 방콕 공항 파타야 픽업, BKK와 DMK 중 어디를 고를까요?
 
 방콕으로 가는 항공권이라도 도착 공항은 다를 수 있습니다. 도시 이름만 보고 선택하지 말고 항공권에 적힌 공항명과 코드를 확인하세요.
 
