@@ -1,3 +1,4 @@
+import '../../admin_dispatch/widgets/driver_directory.dart';
 import '../../admin/widgets/admin_selection_area.dart';
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -56,12 +57,14 @@ class _AdminDriverMonitorPageState extends State<AdminDriverMonitorPage> {
   @override
   void initState() {
     super.initState();
+    directoryRevision.addListener(_load);
     _load();
     _connectSocket();
   }
 
   @override
   void dispose() {
+    directoryRevision.removeListener(_load);
     _search.dispose();
     _socket.disconnect();
     super.dispose();
@@ -503,7 +506,8 @@ class _AdminDriverMonitorPageState extends State<AdminDriverMonitorPage> {
                 _selected = null;
               }),
               decoration: InputDecoration(
-                labelText: l10n.t('admin_driver_search'),
+                labelText: directoryText(context,'search'),
+                hintText:l10n.t('admin_driver_search'),
                 prefixIcon: const Icon(Icons.search),
                 suffixIcon: _search.text.isEmpty ? null : IconButton(
                   tooltip: l10n.t('admin_driver_search_clear'),
@@ -685,8 +689,11 @@ class _AdminDriverMonitorPageState extends State<AdminDriverMonitorPage> {
                                           CrossAxisAlignment.start,
                                       children: [
                                         Text(
-                                          driver['displayName'] as String? ??
-                                              '',
+                                          driverLabel({...driver, 'displayName': ''}),
+                                          style: const TextStyle(fontWeight: FontWeight.w700, color: AppTokens.primary),
+                                        ),
+                                        Text(
+                                          driver['displayName'] as String? ?? '',
                                           style: const TextStyle(
                                             fontWeight: FontWeight.w800,
                                             fontSize: 16,

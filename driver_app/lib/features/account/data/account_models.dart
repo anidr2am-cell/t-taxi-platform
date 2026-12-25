@@ -3,10 +3,12 @@ class DriverProfile {
     required this.name,
     required this.phone,
     required this.email,
+    this.driverNumber,
     this.avatarUrl,
     this.vehicle,
   });
 
+  final String? driverNumber;
   final String name;
   final String phone;
   final String email;
@@ -16,6 +18,7 @@ class DriverProfile {
   factory DriverProfile.fromJson(Map<String, dynamic> json) {
     final vehicle = json['vehicle'];
     return DriverProfile(
+      driverNumber: json['driverNumber'] as String?,
       name: json['name'] as String? ?? '',
       phone: json['phone'] as String? ?? '',
       email: json['email'] as String? ?? '',

@@ -22,6 +22,8 @@ Map<String, dynamic> sample({bool assigned = true}) => {
   'specialRequests': 'QA child seat request',
   'flight': {'flightNumber': 'QA123'},
   'customer': {'phone': 'PRIVATE_CUSTOMER', 'email': 'PRIVATE_EMAIL'},
+  'adminAlias': 'PRIVATE_ALIAS',
+  'messengerName': 'PRIVATE_CHAT',
   'driverFinancialSummary': {'commissionAmount': 'PRIVATE_FINANCE'},
   'activeAssignment': assigned
       ? {

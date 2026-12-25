@@ -245,6 +245,8 @@ class _ProfileEditPageState extends State<ProfileEditPage> {
         child: ListView(
           padding: const EdgeInsets.all(16),
           children: [
+            if(_profile.driverNumber!=null)
+              ListTile(leading:const Icon(Icons.badge_outlined),title:Text(Localizations.localeOf(context).languageCode=='ko'?'기사번호':'รหัสคนขับ'),trailing:Text(_profile.driverNumber!)),
             _networkImage(_profile.avatarUrl, avatar: true),
             OutlinedButton(
               key: const Key('replaceAvatar'),

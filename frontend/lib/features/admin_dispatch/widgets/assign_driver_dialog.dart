@@ -1,3 +1,5 @@
+import 'driver_directory.dart';
+import '../../driver_location/utils/driver_search.dart';
 import 'package:flutter/material.dart';
 
 import '../../../l10n/app_localizations.dart';
@@ -53,6 +55,7 @@ class AssignDriverDialog extends StatefulWidget {
 class _AssignDriverDialogState extends State<AssignDriverDialog> {
   bool _loading = true;
   String? _error;
+  String _query='';
   List<dynamic> _drivers = [];
   int? _selectedDriverId;
   final _reasonController = TextEditingController();
@@ -143,6 +146,8 @@ class _AssignDriverDialogState extends State<AssignDriverDialog> {
                         child: Column(
                           mainAxisSize: MainAxisSize.min,
                           children: [
+                            TextField(decoration:InputDecoration(labelText:directoryText(context,'search'),prefixIcon:const Icon(Icons.search)),onChanged:(q)=>setState((){_query=q;_selectedDriverId=null;})),
+                            if (!_drivers.any((d)=>matchesDriverSearch(d,_query))) Text(directoryText(context,'empty')),
                             if (widget.isReassign) ...[
                               TextField(
                                 key: const Key('adminReassignReason'),
@@ -155,7 +160,7 @@ class _AssignDriverDialogState extends State<AssignDriverDialog> {
                               ),
                               const SizedBox(height: AppTokens.spaceSm),
                             ],
-                            ..._drivers.map((raw) {
+                            ..._drivers.where((d)=>matchesDriverSearch(d,_query)).map((raw) {
                               final driver = Map<String, dynamic>.from(raw as Map);
                               final current = driver['driverId'] == widget.currentDriverId;
                               final eligible = driver['assignmentEligible'] == true && !current;
@@ -183,6 +188,7 @@ class _AssignDriverDialogState extends State<AssignDriverDialog> {
                                         child: Column(
                                           crossAxisAlignment: CrossAxisAlignment.start,
                                           children: [
+                                            Text([driverCode(id),if((driver['adminAlias']??'')!='')driver['adminAlias']].join(' · ')),
                                             Text(
                                               driver['displayName'] as String? ?? '',
                                               style: TextStyle(

@@ -1,3 +1,5 @@
+import '../../features/admin_dispatch/widgets/driver_directory.dart';
+import '../../features/admin_dispatch/widgets/admin_driver_detail_dialog.dart';
 import '../../features/admin/widgets/admin_selection_area.dart';
 import 'package:flutter/material.dart';
 import '../../features/admin_pricing/pages/admin_golf_prices_panel.dart';
@@ -244,6 +246,17 @@ class _AdminScreenState extends State<AdminScreen> {
                 )
               : null,
           actions: [
+            IconButton(tooltip:directoryText(context,'search'),icon:const Icon(Icons.person_search_outlined),onPressed:()async{
+              const api=AdminDispatchApiService();
+              if((await api.getSavedToken()??'').isEmpty){
+                if(context.mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text(l10n.t('login'))));
+                return;
+              }
+              if(!context.mounted)return;
+              final d=await pickDriver(context);
+              if(d==null||!context.mounted)return;
+              await showDialog<bool>(context:context,builder:(_)=>AdminDriverDetailDialog(driverId:d['driverId'],api:api,onChanged:()=>directoryRevision.value++));
+            }),
             if (_authGatedIndices.contains(_selectedIndex))
               IconButton(
                 tooltip: l10n.t('admin_logout'),
