@@ -18,6 +18,7 @@ class DriverRepository {
       `
         SELECT
           d.id,
+          labels.admin_alias, labels.messenger_name,
           d.name,
           d.phone,
           d.status,
@@ -98,6 +99,7 @@ class DriverRepository {
             ORDER BY al.id DESC LIMIT 1
           ) AS suspension_changed_at
         FROM drivers d
+        LEFT JOIN admin_driver_labels labels ON labels.driver_id=d.id
         LEFT JOIN vehicle_types vt ON vt.id = d.primary_vehicle_type_id AND vt.deleted_at IS NULL
         LEFT JOIN driver_vehicles dv ON dv.driver_id = d.id
           AND dv.is_primary = 1
@@ -1205,12 +1207,13 @@ class DriverRepository {
     if (filters.search) {
       where.push(`(
         d.name LIKE ?
+        OR ${require('./adminDriverLabels').match('d')}
         OR dv.plate_number LIKE ?
         OR vt.code LIKE ?
         OR vt.name LIKE ?
       )`);
       const like = `%${filters.search}%`;
-      params.push(like, like, like, like);
+      params.push(...Array(7).fill(like));
     }
 
     const whereSql = `WHERE ${where.join(" AND ")}`;

@@ -1,3 +1,5 @@
+import '../../admin_dispatch/widgets/driver_directory.dart';
+import '../../driver_location/utils/driver_search.dart';
 import '../../admin/widgets/admin_selection_area.dart';
 import 'package:flutter/material.dart';
 import '../../settlement/widgets/picket_remittance_breakdown.dart';
@@ -26,6 +28,8 @@ class _AdminSettlementQueuePageState extends State<AdminSettlementQueuePage> {
   bool _loading = true;
   String? _error;
   List<dynamic> _items = [];
+  Map<String,dynamic>? _driver;
+  int _generation=0;
   String? _statusFilter;
 
   @override
@@ -35,17 +39,20 @@ class _AdminSettlementQueuePageState extends State<AdminSettlementQueuePage> {
   }
 
   Future<void> _load() async {
+    final request=++_generation;
     setState(() {
       _loading = true;
       _error = null;
     });
     try {
-      final data = await _api.listSettlements(status: _statusFilter);
+      final data = _driver==null?await _api.listSettlements(status: _statusFilter):await _api.driverSettlements(_driver!['driverId'],_statusFilter);
+      if(!mounted||request!=_generation)return;
       setState(() {
         _items = data['items'] as List<dynamic>? ?? [];
         _loading = false;
       });
     } catch (err) {
+      if(!mounted||request!=_generation)return;
       setState(() {
         _error = userFacingError(
           err,
@@ -61,6 +68,11 @@ class _AdminSettlementQueuePageState extends State<AdminSettlementQueuePage> {
     return Scaffold(
       body: Column(
         children: [
+          ListTile(leading:const Icon(Icons.person_search_outlined),title:Text(_driver==null?directoryText(context,'search'):driverLabel(_driver!)),onTap:()async{
+            final d=await pickDriver(context);
+            if(!mounted||d==null)return;
+            _driver=d;_load();
+          },trailing:_driver==null?null:IconButton(icon:const Icon(Icons.clear),onPressed:(){_driver=null;_load();})),
           AppUi.adminFilterBar(
             children: [
               DropdownButton<String?>(
@@ -148,7 +160,7 @@ class _AdminSettlementQueuePageState extends State<AdminSettlementQueuePage> {
                                       ),
                                     ),
                                     Text(
-                                      item['driverName'] as String? ?? '',
+                                      [if(item['driverId']!=null)driverCode(item['driverId']),if((item['adminAlias']??'')!='')item['adminAlias'],item['driverName']??''].join(' · '),
                                       style: const TextStyle(
                                         color: AppTokens.textSecondary,
                                         fontSize: 13,

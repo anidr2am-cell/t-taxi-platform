@@ -1,3 +1,4 @@
+import 'driver_directory.dart';
 import 'package:flutter/material.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../theme/app_tokens.dart';
@@ -170,6 +171,10 @@ class _AdminDriverDetailDialogState extends State<AdminDriverDetailDialog> {
                         style: Theme.of(context).textTheme.titleLarge,
                       ),
                       Text('ID: ${widget.driverId}'),
+                      DriverLabelEditor(driver:d,api:widget.api,onSaved:(){
+                        widget.onChanged?.call();
+                        setState(()=>_detail=widget.api.getDriverDetail(widget.driverId));
+                      }),
                       row('phone', d['phone']),
                       row('status', d['driverStatus']),
                       row('online', d['onlineState']),

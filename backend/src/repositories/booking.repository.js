@@ -2085,10 +2085,12 @@ class BookingRepository {
           OR dv.plate_number LIKE ?
           OR completed_driver.name LIKE ?
           OR completed_driver.phone LIKE ?
+          OR ${require('./adminDriverLabels').match('d')}
+          OR ${require('./adminDriverLabels').match('completed_driver')}
           OR completed_vehicle.plate_number LIKE ?
         )
       `);
-      params.push(term, term, term, term, term, term, term, term, term, term, term, term, term);
+      params.push(...Array(19).fill(term));
     }
 
     return { whereSql: where.join(' AND '), params };
@@ -2184,6 +2186,8 @@ class BookingRepository {
         dv.model_name AS assigned_vehicle_model,
         av.code AS assigned_vehicle_type_code,
         av.name AS assigned_vehicle_type_name,
+        (SELECT al.admin_alias FROM admin_driver_labels al
+          WHERE al.driver_id=COALESCE(d.id,completed_driver.id)) AS admin_alias,
         completed_bda.id AS completed_assignment_id,
         completed_bda.driver_id AS completed_driver_id,
         completed_driver.name AS completed_driver_name,
@@ -2446,7 +2450,7 @@ class BookingRepository {
     return rows;
   }
 
-  async findAssignmentsByBookingId(bookingId) {
+  async findAssignmentsByBookingId(bookingId, { adminLabels = false } = {}) {
     const [rows] = await this.pool.query(
       `
         SELECT
@@ -2460,6 +2464,7 @@ class BookingRepository {
           bda.unassigned_at,
           bda.accepted_at,
           bda.completed_at,
+          ${adminLabels ? '(SELECT al.admin_alias FROM admin_driver_labels al WHERE al.driver_id=d.id) AS admin_alias,' : ''}
           d.name AS driver_name,
           d.phone AS driver_phone,
           d.status AS driver_status,
@@ -2697,7 +2702,7 @@ class BookingRepository {
     return result.insertId;
   }
 
-  settlementSelectSql() {
+  settlementSelectSql({ adminLabels = false } = {}) {
     return `
       SELECT
         b.id,
@@ -2721,6 +2726,7 @@ class BookingRepository {
         b.commission_receipt_file_id,
         b.metadata,
         b.driver_id,
+        ${adminLabels ? '(SELECT al.admin_alias FROM admin_driver_labels al WHERE al.driver_id=d.id) AS admin_alias,' : ''}
         d.name AS driver_name,
         d.phone AS driver_phone,
         f.mime_type AS receipt_mime_type,
@@ -2916,7 +2922,7 @@ class BookingRepository {
     const offset = pagination.offset;
     const [rows] = await this.pool.query(
       `
-        ${this.settlementSelectSql()}
+        ${this.settlementSelectSql({ adminLabels: true })}
         WHERE ${whereSql}
         ORDER BY COALESCE(b.completed_at, b.updated_at) DESC, b.booking_number DESC
         LIMIT ? OFFSET ?

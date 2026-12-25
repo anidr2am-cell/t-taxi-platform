@@ -394,6 +394,7 @@ class CommissionSettlementService {
     }
     if (role === ROLES.ADMIN || role === ROLES.SUPER_ADMIN) {
       item.driverId = row.driver_id;
+      if (row.admin_alias) item.adminAlias = row.admin_alias;
       item.driverName = row.driver_name;
       item.driverPhone = row.driver_phone;
       item.canApprove = this.computeCanApprove(row, metadata);

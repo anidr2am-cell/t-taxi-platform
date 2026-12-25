@@ -117,6 +117,7 @@ class DriverProfileService {
       || row.vehicle_type_code,
     );
     return {
+      driverNumber: require('../utils/driverNumber').driverNumber(row.driver_id),
       name: row.name,
       phone: row.phone,
       email: row.email,

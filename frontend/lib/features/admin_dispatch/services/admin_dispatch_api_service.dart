@@ -321,6 +321,15 @@ class AdminDispatchApiService {
     return Map<String, dynamic>.from(data as Map);
   }
 
+  Future<List<Map<String,dynamic>>> directory() async {
+    final data=await _request('GET','/admin/drivers/directory');
+    return (data as List).map((d)=>Map<String,dynamic>.from(d as Map)).toList();
+  }
+
+  Future<void> saveLabels(int id,String alias,String chat) async {
+    await _request('PATCH','/admin/drivers/$id/labels',body:{'adminAlias':alias,'messengerName':chat});
+  }
+
   Future<Map<String, dynamic>> getDriverDetail(int id) async =>
       Map<String, dynamic>.from(await _request('GET', '/admin/drivers/$id') as Map);
 

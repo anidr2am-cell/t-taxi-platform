@@ -1,3 +1,4 @@
+import '../../driver_location/utils/driver_search.dart';
 import '../../driver/utils/driver_backend_datetime.dart';
 import 'package:flutter/material.dart';
 import '../../../l10n/app_localizations.dart';
@@ -51,6 +52,7 @@ class AdminBookingDriverSection extends StatelessWidget {
                   ? adminTripDriverText(l10n, 'missing')
                   : text(assignment['driverDisplayName']),
             ),
+            if(assignment['driverId']!=null)Text([driverCode(assignment['driverId']),if((detail['adminAlias']??'')!='')detail['adminAlias']].join(' · ')),
             if (!historical && assignment['driverStatus'] != null)
               AppUi.summaryRow(
                 label: l10n.t('status'),

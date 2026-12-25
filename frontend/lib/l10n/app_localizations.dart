@@ -1110,7 +1110,7 @@ class AppLocalizations {
           'Reassign if the current driver cannot complete the trip.',
       'admin_dispatch_next_action_none':
           'No dispatch actions available for the current status.',
-      'admin_ops_search': 'Search booking, customer, phone, driver, or vehicle',
+      'admin_ops_search': 'Search booking, customer, phone, driver number, alias or vehicle',
       'admin_ops_filters': 'Filters',
       'admin_ops_filter_apply': 'Apply',
       'admin_ops_filter_reset': 'Reset',
@@ -3197,7 +3197,7 @@ class AppLocalizations {
           '현재 상태에서는 배정을 해제할 수 없습니다. 새로고침 후 다시 시도해 주세요.',
       'admin_dispatch_unassign_error_no_assignment': '활성 기사 배정이 없습니다.',
       'admin_dispatch_unassign_error_validation': '배정 해제 사유를 올바르게 입력해 주세요.',
-      'admin_ops_search': '예약번호, 고객, 전화번호, 기사, 차량번호 검색',
+      'admin_ops_search': '예약번호·고객·전화번호·기사번호·별칭·차량번호 검색',
       'admin_ops_filters': '필터',
       'admin_ops_filter_apply': '적용',
       'admin_ops_filter_reset': '초기화',

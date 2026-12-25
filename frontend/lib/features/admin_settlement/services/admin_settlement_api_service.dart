@@ -67,6 +67,11 @@ class AdminSettlementApiService {
     return decoded;
   }
 
+  Future<Map<String,dynamic>> driverSettlements(int id,String? status) async {
+    final data=await _request('GET','/admin/settlements',query:{'driverId':'$id','limit':'100',if(status!=null)'status':status});
+    return Map<String,dynamic>.from(data as Map);
+  }
+
   Future<Map<String, dynamic>> listSettlements({
     String? status,
     bool overdueOnly = false,

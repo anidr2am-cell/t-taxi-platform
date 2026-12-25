@@ -235,9 +235,9 @@ class ReviewRepository {
       params.push(filters.bookingNumber);
     }
     if (filters.search) {
-      where.push('(b.booking_number LIKE ? OR d.name LIKE ? OR r.comment LIKE ?)');
+      where.push(`(b.booking_number LIKE ? OR d.name LIKE ? OR r.comment LIKE ? OR ${require('./adminDriverLabels').match('d')})`);
       const term = `%${filters.search}%`;
-      params.push(term, term, term);
+      params.push(...Array(6).fill(term));
     }
     if (filters.dateFrom) {
       where.push('r.created_at >= ?');
