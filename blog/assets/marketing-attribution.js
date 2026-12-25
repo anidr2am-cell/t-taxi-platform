@@ -40,6 +40,11 @@
     'www.google.fr': 'google',
     'www.google.ca': 'google',
     'www.google.com.sg': 'google',
+    'daum.net': 'daum',
+    'www.daum.net': 'daum',
+    'm.daum.net': 'daum',
+    'search.daum.net': 'daum',
+    'm.search.daum.net': 'daum',
     'naver.com': 'naver',
     'www.naver.com': 'naver',
     'm.naver.com': 'naver',
@@ -66,6 +71,17 @@
     'yandex.ru': 'yandex',
     'yandex.com': 'yandex',
   }));
+  // A fragment is not sent in the HTTP request. Never relay paths, queries
+  // or user identifiers. Accept a relay only from another customer page.
+  function pendingReferral() {
+    try {
+      const ref = new URL(document.referrer);
+      if (ref.origin !== location.origin) return referrals.get(ref.hostname);
+      const label = location.hash.match(/^#tride_ref=([a-z_]+)$/)?.[1];
+      if (customerPath(ref.pathname) && [...referrals.values()].includes(label)) return label;
+    } catch {}
+    return undefined;
+  }
   function capture() {
     if (read(consentKey) === 'denied') { keys.forEach(remove); return; }
     if (read(consentKey) !== 'granted' || !customerPath(location.pathname)) return;
@@ -79,7 +95,7 @@
           && !['kauth.kakao.com', 'access.line.me', 'accounts.google.com'].includes(ref.hostname)) touch.referrer_host = ref.hostname;
     } catch {}
     try {
-      const referral = referrals.get(touch.referrer_host);
+      const referral = referrals.get(touch.referrer_host) || (internal && pendingReferral());
       if (referral && !fields.some(f => touch[f])) {
         touch.source = referral;
         touch.medium = 'referral';
@@ -90,14 +106,22 @@
       if (fields.some(f => touch[f]) && (!internal || !last)) localStorage.setItem(keys[1], JSON.stringify(touch));
     } catch {}
   }
-  function decorateUrl(raw) {
+  function decorateUrl(raw, navigating = true) {
     const url = new URL(raw, location.href);
     if (url.origin !== location.origin || !customerPath(url.pathname)) return url.href;
+    if (url.hash.startsWith('#tride_ref=')) url.hash = '';
     if (read(consentKey) === 'denied') {
       fields.forEach(f => url.searchParams.delete('utm_' + f));
     } else if (read(consentKey) !== 'granted') {
       // Carry only allowlisted campaign labels through navigation; no storage or network tracking.
-      for (const [field, value] of Object.entries(incoming())) url.searchParams.set('utm_' + field, value);
+      if (!fields.some(f => url.searchParams.has('utm_' + f))) {
+        for (const [field, value] of Object.entries(incoming())) url.searchParams.set('utm_' + field, value);
+      }
+      if (navigating && !url.hash && customerPath(location.pathname)
+          && !fields.some(f => url.searchParams.has('utm_' + f))) {
+        const label = pendingReferral();
+        if (label) url.hash = 'tride_ref=' + label;
+      }
     }
     return url.href;
   }
@@ -112,7 +136,7 @@
   capture();
   function decorateLinks() {
     document.querySelectorAll('a[href]').forEach(a => {
-      try { a.href = decorateUrl(a.href); } catch {}
+      try { a.href = decorateUrl(a.href, false); } catch {}
     });
   }
   decorateLinks();
