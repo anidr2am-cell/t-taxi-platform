@@ -254,6 +254,7 @@ class AdminDispatchService {
       paymentCurrency: metadata.customerPayment?.transferCurrency ?? null,
       totalAmount: Number(row.total_amount),
       currency: row.currency,
+      ...(row.admin_alias ? { adminAlias: row.admin_alias } : {}),
       activeAssignment: this.mapActiveAssignment(row),
       completedAssignment: this.mapCompletedAssignment(row),
       bookingGroup: row.is_new_booking ? "NEW" : "EXISTING",
@@ -309,6 +310,9 @@ class AdminDispatchService {
     const eligibilityState = this.mapDriverEligibility(row);
     return {
       driverId: row.id,
+      driverNumber: require('../utils/driverNumber').driverNumber(row.id),
+      adminAlias: row.admin_alias || '',
+      messengerName: row.messenger_name || '',
       displayName: row.name,
       phone: row.phone,
       insurance: {
@@ -525,7 +529,7 @@ class AdminDispatchService {
     const statusHistory =
       await this.bookingRepository.findStatusLogsByBookingId(row.id);
     const assignments = await this.bookingRepository.findAssignmentsByBookingId(
-      row.id,
+      row.id, { adminLabels: true },
     );
     const activeAssignment = assignments.find((a) => a.is_active === 1) ?? null;
     // Completion history is separate from the live assignment used by all action checks.
@@ -715,6 +719,7 @@ class AdminDispatchService {
       },
       driverFinancialSummary: buildAdminDriverFinancialSummary(row, chargeItems),
       commissionStatus: row.commission_status,
+      adminAlias: activeAssignment?.admin_alias ?? completedAssignment?.admin_alias ?? null,
       activeAssignment: activeAssignment
         ? {
             assignmentId: activeAssignment.id,

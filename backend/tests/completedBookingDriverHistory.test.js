@@ -139,7 +139,7 @@ test("queue SQL selects exactly one inactive completed history and preserves act
   assert.match(sql, /completed_driver.name AS completed_driver_name/);
   const q = repo.buildAdminBookingFilters({ search: "QA-5" });
   assert.match(q.whereSql, /completed_vehicle.plate_number LIKE/);
-  assert.equal(q.params.filter((x) => x === "%QA-5%").length, 13);
+  assert.equal(q.params.filter((x) => x === "%QA-5%").length, 19);
 });
 
 test("legacy completion timestamps use the same fallback ordering in list and detail", async () => {

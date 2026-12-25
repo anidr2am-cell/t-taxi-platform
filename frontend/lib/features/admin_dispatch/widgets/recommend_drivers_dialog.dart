@@ -1,3 +1,5 @@
+import 'driver_directory.dart';
+import '../../driver_location/utils/driver_search.dart';
 import 'package:flutter/material.dart';
 
 import '../../../l10n/app_localizations.dart';
@@ -51,6 +53,7 @@ class _RecommendDriversDialog extends StatefulWidget {
 }
 
 class _RecommendDriversDialogState extends State<_RecommendDriversDialog> {
+  String _query='';
   bool _loading = true;
   String? _error;
   Map<String, dynamic>? _data;
@@ -69,9 +72,23 @@ class _RecommendDriversDialogState extends State<_RecommendDriversDialog> {
     });
     try {
       final data = await widget.api.getDriverCandidates(widget.bookingNumber);
+      final labels = <int, Map<String,dynamic>>{};
+      try {
+        for (final row in await widget.api.directory()) {
+          labels[row['driverId']] = row;
+        }
+      } on Exception {
+        // The original recommendation remains usable without private metadata.
+      }
+      List<Map<String,dynamic>> annotated(String key) => [
+        for(final row in data[key] as List? ?? [])
+          {...Map<String, dynamic>.from(row as Map),
+           'adminAlias':labels[row['driverId']]?['adminAlias'],
+           'messengerName':labels[row['driverId']]?['messengerName']},
+      ];
       if (!mounted) return;
       setState(() {
-        _data = data;
+        _data = {...data, 'candidates':annotated('candidates'), 'excluded':annotated('excluded')};
         _selectedDriverId = data['recommendedDriverId'] as int?;
         _loading = false;
       });
@@ -108,6 +125,8 @@ class _RecommendDriversDialogState extends State<_RecommendDriversDialog> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
+                        TextField(decoration:InputDecoration(labelText:directoryText(context,'search')),onChanged:(q)=>setState((){_query=q;_selectedDriverId=null;})),
+                        if (_query.isNotEmpty && ![..._candidates,..._excluded].any((d)=>matchesDriverSearch(d,_query))) Text(directoryText(context,'empty')),
                         if (preferenceOptions.hasAny) ...[
                           AdminCustomerPreferenceBanner(
                             options: preferenceOptions,
@@ -116,7 +135,7 @@ class _RecommendDriversDialogState extends State<_RecommendDriversDialog> {
                         ],
                         if (_candidates.isEmpty)
                           AppUi.emptyState(title: context.l10n.t('admin_ui_no_eligible_drivers_found_for_this_booking')),
-                        ..._candidates.asMap().entries.map((entry) {
+                        ..._candidates.asMap().entries.where((e)=>matchesDriverSearch(e.value,_query)).map((entry) {
                           final index = entry.key;
                           final map = Map<String, dynamic>.from(entry.value as Map);
                           return _CandidateCard(
@@ -130,7 +149,7 @@ class _RecommendDriversDialogState extends State<_RecommendDriversDialog> {
                         if (_excluded.isNotEmpty) ...[
                           const SizedBox(height: AppTokens.spaceMd),
                           AppUi.sectionHeader(context, title: context.l10n.t('admin_ui_excluded')),
-                          ..._excluded.map((row) {
+                          ..._excluded.where((d)=>matchesDriverSearch(d,_query)).map((row) {
                             final map = Map<String, dynamic>.from(row as Map);
                             return AppUi.surfaceCard(
                               backgroundColor: AppTokens.surfaceMuted,
@@ -138,8 +157,9 @@ class _RecommendDriversDialogState extends State<_RecommendDriversDialog> {
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
+                                  Text([driverCode(map['driverId']),if((map['adminAlias']??'')!='')map['adminAlias']].join(' · ')),
                                   Text(
-                                    '${map['displayName']}',
+                                    map['displayName']??'',
                                     style: const TextStyle(fontWeight: FontWeight.w600),
                                   ),
                                   const SizedBox(height: 4),
@@ -162,7 +182,7 @@ class _RecommendDriversDialogState extends State<_RecommendDriversDialog> {
           AppUi.secondaryButton(
             label: context.l10n.t('admin_ui_assign_recommended'),
             icon: Icons.star_outline,
-            onPressed: recommendedId == null
+            onPressed: _query.isNotEmpty || recommendedId == null
                 ? null
                 : () => Navigator.pop(
                       context,
@@ -225,6 +245,7 @@ class _CandidateCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+            Text([driverCode(driverId),if((map['adminAlias']??'')!='')map['adminAlias']].join(' · ')),
             Row(
               children: [
                 Container(

@@ -1,3 +1,4 @@
+import '../../driver_location/utils/driver_search.dart';
 import '../utils/admin_booking_assignment_display.dart';
 import '../widgets/admin_flight_departure_dialog.dart';
 import '../utils/admin_schedule_text.dart';
@@ -1028,6 +1029,7 @@ class _BookingListCard extends StatelessWidget {
     final assignment = adminBookingDisplayAssignment(item);
     final ended = adminBookingTripEnded(item);
     final unassigned = assignment == null && !ended;
+    final code=driverCode(assignment?['driverId']);
     final assignmentLabel = adminBookingDriverName(item,l10n);
     final status = item['status'] as String? ?? '';
     final amount = item['totalAmount'];
@@ -1200,6 +1202,7 @@ class _BookingListCard extends StatelessWidget {
             overflow: TextOverflow.ellipsis,
           ),
           const SizedBox(height: 6),
+          if(code.isNotEmpty)Text([code,if((item['adminAlias']??'')!='')item['adminAlias']].join(' · ')),
           Text(
             '${ended ? adminTripDriverText(l10n, 'driver') : l10n.t('admin_dispatch_assigned_driver')}: $assignmentLabel',
             style: TextStyle(

@@ -386,6 +386,8 @@ class _DriverProfilePageState extends State<DriverProfilePage> {
                           ),
                         ),
                         const SizedBox(height: AppTokens.spaceMd),
+                        if(snapshot.data?['driverNumber']!=null)
+                          ListTile(leading:const Icon(Icons.badge_outlined),title:Text(l10n.languageCode=='ko'?'기사번호':'รหัสคนขับ'),trailing:Text(snapshot.data!['driverNumber'])),
                         TextField(
                           controller: _nameController,
                           decoration: InputDecoration(

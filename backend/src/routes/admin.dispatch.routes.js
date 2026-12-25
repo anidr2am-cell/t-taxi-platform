@@ -48,6 +48,21 @@ router.post('/bookings/:bookingNumber/flight-departure/preview',adminOnly,
 router.post('/bookings/:bookingNumber/flight-departure/confirm',adminOnly,
  validate({params:bookingNumberParamsSchema,body:departureBody.keys({scheduledAt:Joi.string().isoDate().required()})}),
  asyncHandler(async(req,res)=>success(res,await container.get('adminFlightDepartureService').confirm(req.params.bookingNumber,req.body,req.user))));
+const labels = require('../repositories/adminDriverLabels');
+const {pool: directoryPool} = require('../config/database');
+const labelText = limit => Joi.string().trim().max(limit).allow('').pattern(/^[^\u0000-\u001f\u007f-\u009f\u2028-\u202e\u2066-\u2069]*$/u).required();
+router.get('/drivers/directory', adminOnly, asyncHandler(async (req,res) => {
+  res.set('Cache-Control','private, no-store');
+  return success(res, await labels.directory(directoryPool));
+}));
+router.patch('/drivers/:id/labels', adminOnly, validate({
+  params: driverIdParamsSchema,
+  body: Joi.object({adminAlias:labelText(60), messengerName:labelText(80)}).required(),
+}), asyncHandler(async (req,res) => {
+  const saved = await labels.save(directoryPool,Number(req.params.id),req.body);
+  if (!saved) return res.status(404).json({message:'Driver not found'});
+  return success(res,{saved:true});
+}));
 const vehicleMediaParams = Joi.object({
   id: Joi.number().integer().positive().required(),
   vehicleId: Joi.number().integer().positive().required(),

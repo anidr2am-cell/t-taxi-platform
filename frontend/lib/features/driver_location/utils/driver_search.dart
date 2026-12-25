@@ -1,3 +1,5 @@
+String driverCode(Object? id) => id==null?'':'D'+id.toString().padLeft(3,'0');
+
 String _compact(String value) =>
     value.toLowerCase().replaceAll(RegExp(r'[\s()+.\-]'), '');
 
@@ -7,6 +9,9 @@ bool matchesDriverSearch(Map<String, dynamic> driver, String query) {
   final primary = driver['primaryVehicle'];
   final phone = _compact(driver['phone']?.toString() ?? '');
   final values = <String>[
+    driverCode(driver['driverId']),
+    driver['adminAlias']?.toString()??'',
+    driver['messengerName']?.toString()??'',
     driver['displayName']?.toString() ?? '',
     driver['driverId']?.toString() ?? '',
     phone,
