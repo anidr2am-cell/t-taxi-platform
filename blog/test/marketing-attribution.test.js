@@ -149,3 +149,25 @@ test('only known hosts qualify and explicit tags win', () => {
     assert.equal(JSON.parse(storage.get(first)).source,expected);
   }
 });
+
+test('delayed consent carries only a known channel in a same-site fragment',()=>{
+  const a=page('https://trider.taxi/blog/article',{referrer:'https://m.search.naver.com/search?query=private'});
+  const link=a.links[0];
+  a.listeners.click({target:{closest:()=>link}});
+  const dest=new URL(link.href);
+  assert.equal(dest.hash,'#tride_ref=naver');
+  assert.equal(dest.searchParams.has('utm_source'),false);
+  assert.equal(a.storage.size,0);
+  assert.equal(dest.href.includes('private'),false);
+  const b=page('https://trider.taxi/en/'+dest.hash,{referrer:'https://trider.taxi/blog/article'});
+  assert.equal(new URL(b.api.decorateUrl('/booking')).hash,dest.hash);
+  for(const path of ['/admin','/booking/lookup','https://example.org/','/booking?utm_source=partner','/blog/post#section']){
+    assert.equal(a.api.decorateUrl(path).includes('tride_ref'),false);
+  }
+  a.storage.set('tride_analytics_consent','denied');
+  assert.equal(new URL(a.api.decorateUrl(link.href)).hash,'');
+  for(const referrer of ['','https://unknown.example/','https://naver.com.fake.org/']){
+    const x=page('https://trider.taxi/#tride_ref=naver',{referrer});
+    assert.equal(new URL(x.api.decorateUrl('/booking')).hash,'');
+  }
+});

@@ -63,6 +63,11 @@ abstract final class MarketingAttributionSanitizer {
     'www.google.fr': 'google',
     'www.google.ca': 'google',
     'www.google.com.sg': 'google',
+    'daum.net': 'daum',
+    'www.daum.net': 'daum',
+    'm.daum.net': 'daum',
+    'search.daum.net': 'daum',
+    'm.search.daum.net': 'daum',
     'naver.com': 'naver',
     'www.naver.com': 'naver',
     'm.naver.com': 'naver',
@@ -373,9 +378,23 @@ class MarketingAttributionService {
         ? null
         : rawReferrerHost;
     final hasUtm = utmParams.values.any((value) => value != null);
-    final referral = hasUtm
+    var referral = hasUtm
         ? null
         : MarketingAttributionSanitizer.referrals[referrerHost];
+    // A same-origin handoff carries only a coarse channel until consent.
+    // Ignore copied fragments, staff routes, unknown labels and explicit UTMs.
+    if (!hasUtm && uri.path == '/booking' && rawReferrerHost == uri.host &&
+        uri.host.isNotEmpty && uri.scheme == 'https') {
+      final ref = Uri.tryParse(documentReferrer ?? '');
+      final label = RegExp(r'^tride_ref=([a-z_]+)$')
+          .firstMatch(uri.fragment)?.group(1);
+      if (ref != null && ref.scheme == uri.scheme && ref.host == uri.host &&
+          ref.port == uri.port &&
+          RegExp(r'^/(?:$|(?:en|th|ja|zh|zh-TW|ru)/?$|blog(?:/|$))').hasMatch(ref.path) &&
+          MarketingAttributionSanitizer.referrals.containsValue(label)) {
+        referral = label;
+      }
+    }
 
     if (!hasUtm && referrerHost == null && landingPage == null) {
       return null;

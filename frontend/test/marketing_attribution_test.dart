@@ -3,6 +3,32 @@ import 'package:frontend/core/analytics/analytics_consent.dart';
 import 'package:frontend/core/analytics/marketing_attribution.dart';
 
 void main() {
+  test('internal handoff persists only after consent and does not invent source', () {
+    final c = MarketingAttributionCoordinator(service:
+        MarketingAttributionService(InMemoryMarketingAttributionStorage()));
+    final uri = Uri.parse('https://trider.taxi/booking?lang=ko#tride_ref=naver');
+    c.captureLanding(uri: uri, documentReferrer: 'https://trider.taxi/blog/post',
+        analyticsGranted: false, analyticsDenied: false);
+    expect(c.snapshotForBooking(), isNull);
+    c.onAnalyticsGranted();
+    final data = c.snapshotForBooking()!.toApiJson();
+    expect(data['lastTouch']['source'], 'naver');
+    expect(data['lastTouch']['medium'], 'referral');
+    expect(data['firstTouch']['landingPage'], '/booking');
+    c.onAnalyticsDenied();
+    expect(c.snapshotForBooking(), isNull);
+    for (final ref in ['', 'https://example.org/', 'https://trider.taxi/admin']) {
+      expect(MarketingAttributionService.touchFromUri(
+          uri: uri, documentReferrer: ref)!.source, isNull);
+    }
+    expect(MarketingAttributionService.touchFromUri(
+        uri: uri.replace(query: 'utm_source=partner'),
+        documentReferrer: 'https://trider.taxi/')!.source, 'partner');
+    expect(MarketingAttributionService.touchFromUri(
+        uri: uri.replace(fragment: 'tride_ref=madeup'),
+        documentReferrer: 'https://trider.taxi/')!.source, isNull);
+  });
+
   test('consented app referrer reaches API without inventing a campaign', () {
     final storage = InMemoryMarketingAttributionStorage();
     final coordinator = MarketingAttributionCoordinator(
