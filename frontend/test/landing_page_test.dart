@@ -31,12 +31,16 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 const _testOrigin = LocationOption(
   id: 'test:origin',
+  latitude: 13.7563,
+  longitude: 100.5018,
   displayName: 'Test Origin',
   kind: LocationKind.place,
 );
 
 const _testDestination = LocationOption(
   id: 'test:destination',
+  latitude: 12.9236,
+  longitude: 100.8825,
   displayName: 'Test Destination',
   kind: LocationKind.place,
 );
