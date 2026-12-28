@@ -8,6 +8,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../../l10n/app_localizations.dart';
 import '../config/map_provider_config.dart';
 import '../models/location_option.dart';
+import '../models/thailand.dart';
 import '../services/current_location_service.dart';
 import '../services/device_locale_resolver.dart';
 import '../services/reverse_geocoding_service.dart';
@@ -69,6 +70,15 @@ class _MapLocationPickerState extends State<MapLocationPicker> {
   late final String _reverseGeocodingLanguage;
   bool _resolving = false;
   bool _locating = false;
+  bool _outside = false;
+
+  void _choose(LatLng point) {
+    if (_resolving) return;
+    setState(() {
+      _outside = !inThailand(point.latitude, point.longitude);
+      if (!_outside) _selected = point;
+    });
+  }
 
   @override
   void initState() {
@@ -78,7 +88,8 @@ class _MapLocationPickerState extends State<MapLocationPicker> {
         (widget.deviceLocaleResolver ?? DeviceLocaleResolver()).resolve(
           appLanguage: widget.languageCode,
         );
-    _selected = current?.latitude != null && current?.longitude != null
+    _outside = current?.hasCoordinates == true && !current!.isInThailand;
+    _selected = current?.isInThailand == true
         ? LatLng(current!.latitude!, current.longitude!)
         : _thailandCenter;
   }
@@ -99,10 +110,9 @@ class _MapLocationPickerState extends State<MapLocationPicker> {
               .locate();
       if (!mounted) return;
       final point = LatLng(location.latitude, location.longitude);
-      setState(() {
-        _selected = point;
-        _locating = false;
-      });
+      setState(() => _locating = false);
+      _choose(point);
+      if (_outside) return;
       _mapController.move(point, 16);
       if (location.accuracyMeters > 100) {
         _showMessage('low_location_accuracy');
@@ -139,7 +149,7 @@ class _MapLocationPickerState extends State<MapLocationPicker> {
   }
 
   Future<void> _confirm() async {
-    if (_resolving) return;
+    if (_resolving || _outside || _locating) return;
     setState(() => _resolving = true);
     String? address;
     try {
@@ -187,28 +197,33 @@ class _MapLocationPickerState extends State<MapLocationPicker> {
               mapController: _mapController,
               options: MapOptions(
                 initialCenter: _selected,
-                initialZoom: widget.initialLocation?.latitude != null ? 15 : 6,
-                onTap: (_, point) => setState(() => _selected = point),
+                initialZoom: widget.initialLocation?.isInThailand == true
+                    ? 15
+                    : 6,
+                onTap: (_, point) {
+                  if (!_locating) _choose(point);
+                },
               ),
               children: [
                 TileLayer(
                   urlTemplate: MapProviderConfig.tileUrlTemplate,
                   userAgentPackageName: 'dev.ttaxi.frontend',
                 ),
-                MarkerLayer(
-                  markers: [
-                    Marker(
-                      point: _selected,
-                      width: 52,
-                      height: 52,
-                      child: const Icon(
-                        Icons.location_pin,
-                        color: Colors.red,
-                        size: 46,
+                if (!_outside)
+                  MarkerLayer(
+                    markers: [
+                      Marker(
+                        point: _selected,
+                        width: 52,
+                        height: 52,
+                        child: const Icon(
+                          Icons.location_pin,
+                          color: Colors.red,
+                          size: 46,
+                        ),
                       ),
-                    ),
-                  ],
-                ),
+                    ],
+                  ),
                 SimpleAttributionWidget(
                   source: const Text(
                     'OpenStreetMap contributors',
@@ -258,17 +273,32 @@ class _MapLocationPickerState extends State<MapLocationPicker> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Text(l10n.t('map_picker_hint'), textAlign: TextAlign.center),
+                  Semantics(
+                    liveRegion: true,
+                    child: Text(
+                      l10n.t(_outside ? 'places_th_only' : 'map_picker_hint'),
+                      textAlign: TextAlign.center,
+                      style: _outside
+                          ? TextStyle(
+                              color: Theme.of(context).colorScheme.error,
+                            )
+                          : null,
+                    ),
+                  ),
                   const SizedBox(height: 4),
                   Text(
-                    '${_selected.latitude.toStringAsFixed(6)}, '
-                    '${_selected.longitude.toStringAsFixed(6)}',
+                    _outside
+                        ? ''
+                        : '${_selected.latitude.toStringAsFixed(6)}, '
+                              '${_selected.longitude.toStringAsFixed(6)}',
                     textAlign: TextAlign.center,
                     style: Theme.of(context).textTheme.bodySmall,
                   ),
                   const SizedBox(height: 12),
                   FilledButton.icon(
-                    onPressed: _resolving || _locating ? null : _confirm,
+                    onPressed: _resolving || _locating || _outside
+                        ? null
+                        : _confirm,
                     icon: _resolving
                         ? const SizedBox(
                             width: 18,

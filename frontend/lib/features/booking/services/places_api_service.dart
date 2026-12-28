@@ -3,6 +3,8 @@ import 'package:http/http.dart' as http;
 import '../../../config/app_config.dart';
 import '../models/place_prediction.dart';
 
+class OutsideThailandSearch implements Exception {}
+
 class PlacesApiService {
   static final PlacesApiService _instance = PlacesApiService._();
   factory PlacesApiService() => _instance;
@@ -49,6 +51,9 @@ class PlacesApiService {
       'language': language,
     });
 
+    if (data is Map && data['outsideThailand'] == true) {
+      throw OutsideThailandSearch();
+    }
     final predictions = data is Map
         ? (data['predictions'] as List<dynamic>? ?? [])
         : (data as List<dynamic>? ?? []);
