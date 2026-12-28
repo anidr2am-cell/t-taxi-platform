@@ -155,11 +155,11 @@ class PlacesService {
     this.ensureConfigured();
 
     try {
-      const response = await this.httpClient.post(`${BASE_URL}/places:autocomplete`, {
-        input: normalizedInput,
+      const lookup = (query, timeout) => this.httpClient.post(`${BASE_URL}/places:autocomplete`, {
+        input: query,
         languageCode: language,
       }, {
-        timeout: TIMEOUT_MS,
+        timeout,
         headers: {
           'X-Goog-Api-Key': this.config.apiKey,
           'X-Goog-FieldMask': [
@@ -169,6 +169,22 @@ class PlacesService {
           ].join(','),
         },
       });
+
+      const started = performance.now();
+      let response = await lookup(normalizedInput, TIMEOUT_MS);
+      // Places may return an empty JSON object when there are no suggestions.
+      const data = response.data;
+      const empty = data && typeof data === 'object' && !Array.isArray(data) &&
+        (Object.keys(data).length === 0 ||
+          (Array.isArray(data.suggestions) && data.suggestions.length === 0));
+      if (empty && language === 'ru' && /[а-яё]/iu.test(normalizedInput) &&
+          !/(?:таиланд|тайланд|thailand|ประเทศไทย)/iu.test(normalizedInput)) {
+        const expanded = normalizedInput + ' Таиланд';
+        const remaining = TIMEOUT_MS - Math.ceil(performance.now() - started);
+        if (expanded.length <= 200 && remaining > 0) {
+          response = await lookup(expanded, remaining);
+        }
+      }
 
       return {
         predictions: (response.data?.suggestions ?? []).map((item) =>
