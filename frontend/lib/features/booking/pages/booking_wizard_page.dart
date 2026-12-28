@@ -353,10 +353,10 @@ class _BookingWizardPageState extends State<BookingWizardPage> {
         destination: snapshot.destination,
         review: review,
         serviceTypeCode: snapshot.serviceType?.apiCode,
-        originAirportCode: snapshot.origin?.kind == LocationKind.airport
+        originAirportCode: snapshot.freeBkkSign ? 'BKK' : snapshot.origin?.kind == LocationKind.airport
             ? snapshot.origin?.code
             : null,
-        nameSignRequested: snapshot.nameSign,
+        nameSignRequested: snapshot.freeBkkSign || snapshot.nameSign,
         customerPhone: snapshot.customerPhone,
         scheduledPickupAt: scheduledPickupAt,
         selectedVehicle: snapshot.selectedVehicle,
@@ -398,10 +398,10 @@ class _BookingWizardPageState extends State<BookingWizardPage> {
           destination: snapshot.destination,
           review: review,
           serviceTypeCode: snapshot.serviceType?.apiCode,
-          originAirportCode: snapshot.origin?.kind == LocationKind.airport
+          originAirportCode: snapshot.freeBkkSign ? 'BKK' : snapshot.origin?.kind == LocationKind.airport
               ? snapshot.origin?.code
               : null,
-          nameSignRequested: snapshot.nameSign,
+          nameSignRequested: snapshot.freeBkkSign || snapshot.nameSign,
           customerPhone: snapshot.customerPhone,
           scheduledPickupAt: scheduledPickupAt,
           selectedVehicle: snapshot.selectedVehicle,

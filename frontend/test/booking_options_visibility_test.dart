@@ -110,6 +110,32 @@ void main() {
           await tester.pumpAndSettle();
           expect(c.state.preferFemaleDriver, isTrue);
           expect(c.state.nameSign, isTrue);
+          // Changing a paid draft across the cutoff must suppress the paid
+          // choice without removing the independent female-driver preference.
+          await c.setPickupDateTime(DateTime(2027, 1, 1, 10, 30));
+          await c.goToStep(2);
+          await tester.pumpAndSettle();
+          expect(c.state.freeBkkSign, isTrue);
+          expect(c.state.paidNameSign, isFalse);
+          expect(sign, findsNothing);
+          final freeText = l10n.t('free_bkk_sign');
+          expect(freeText, contains(const {
+            'ko': '무료 피켓', 'en': 'Free name sign', 'ja': '無料',
+            'zh': '免费', 'zh-TW': '免費', 'th': 'ฟรี', 'ru': 'бесплатно',
+          }[locale]!));
+          expect(freeText, contains('3'));
+          expect(find.text(freeText), findsOneWidget);
+          expect(female, findsOneWidget);
+          expect(c.state.preferFemaleDriver, isTrue);
+          expect(c.state.copyWith(
+            origin: const LocationOption(
+              id: 'airport:DMK', displayName: 'DMK',
+              code: 'DMK', kind: LocationKind.airport,
+            ),
+          ).freeBkkSign, isFalse);
+          expect(c.state.copyWith(
+            serviceType: BookingServiceType.airportDropoff,
+          ).freeBkkSign, isFalse);
           expect(tester.takeException(), isNull);
           await tester.pumpWidget(const SizedBox.shrink());
         },

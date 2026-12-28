@@ -6,6 +6,56 @@ import '../utils/booking_contact_preference.dart';
 import 'vehicle_recommendation.dart';
 
 class BookingWizardState {
+  static const Map<String, String> _knownAirportIataByText = {
+    'BKK': 'BKK',
+    'SUVARNABHUMI': 'BKK',
+    'สุวรรณภูมิ': 'BKK',
+    'スワンナプーム': 'BKK',
+    '素万那普': 'BKK',
+    'DMK': 'DMK',
+    'DON MUEANG': 'DMK',
+    'DON MUANG': 'DMK',
+    'ดอนเมือง': 'DMK',
+    'ドンムアン': 'DMK',
+    '廊曼': 'DMK',
+    'HKT': 'HKT',
+    'PHUKET AIRPORT': 'HKT',
+    'CNX': 'CNX',
+    'CHIANG MAI AIRPORT': 'CNX',
+    'UTP': 'UTP',
+    'U-TAPAO': 'UTP',
+    'UTAPAO': 'UTP',
+  };
+
+  static String? airportIataFromOption(LocationOption? location) {
+    if (location == null) return null;
+    final code = location.code?.trim().toUpperCase();
+    if (code != null && _knownAirportIataByText.containsValue(code)) {
+      return code;
+    }
+
+    final text = [
+      location.code,
+      location.name,
+      location.displayName,
+      location.address,
+    ].whereType<String>().join(' ').toUpperCase();
+
+    for (final entry in _knownAirportIataByText.entries) {
+      if (text.contains(entry.key)) return entry.value;
+    }
+    return null;
+  }
+
+  // pickupDate is already formatted as a Bangkok calendar date.
+  bool get freeBkkSign =>
+      serviceType == BookingServiceType.airportPickup &&
+      airportIataFromOption(origin) == 'BKK' &&
+      (pickupDate ?? '').compareTo('2027-01-01') >= 0;
+
+  bool get paidNameSign => nameSign && !freeBkkSign;
+
+
   final Map<String, dynamic>? golf;
   final int step;
   final BookingServiceType? serviceType;

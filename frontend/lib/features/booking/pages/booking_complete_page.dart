@@ -376,6 +376,10 @@ class _BookingCompletePageState extends State<BookingCompletePage> {
                 onPressed: _openBookingLookup,
               ),
 
+              if (widget.nameSignRequested &&
+                  widget.serviceTypeCode == 'AIRPORT_PICKUP' &&
+                  widget.originAirportCode == 'BKK')
+                AppUi.surfaceCard(child: Text(l10n.t('bkk_arrivals_sign'))),
               ReturnTripCard(
                 service: widget.serviceTypeCode,
                 status: _status,

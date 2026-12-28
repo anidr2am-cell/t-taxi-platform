@@ -148,12 +148,13 @@ class StepConfirmation extends StatelessWidget {
               label: l10n.t('special_luggage'),
               value: '${state.specialLuggageCount}',
             ),
-            if (state.nameSign)
+            if (state.freeBkkSign) Text(l10n.t('free_bkk_sign')),
+            if (state.paidNameSign)
               AppUi.summaryRow(
                 label: l10n.t('name_sign'),
                 value: l10n.t('yes'),
               ),
-            if (state.nameSign &&
+            if (state.paidNameSign &&
                 (state.nameSignText?.trim().isNotEmpty ?? false))
               AppUi.summaryRow(
                 label: l10n.t('name_sign_text_label'),
