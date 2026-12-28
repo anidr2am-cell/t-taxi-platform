@@ -12,8 +12,8 @@ function payload(customer) {
     serviceTypeCode: 'AIRPORT_PICKUP',
     vehicleTypeCode: 'SEDAN',
     scheduledPickupAt: new Date(Date.now() + 86400000).toISOString(),
-    origin: { address: 'BKK' },
-    destination: { address: 'Pattaya' },
+    origin: { lat: 13.69, lng: 100.75, address: 'BKK' },
+    destination: { lat: 12.92, lng: 100.89, address: 'Pattaya' },
     passengers: { adults: 1 },
     customer: { name: 'Guest', ...customer },
   };

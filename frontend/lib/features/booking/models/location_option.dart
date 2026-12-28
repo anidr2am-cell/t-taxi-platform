@@ -1,3 +1,4 @@
+import 'thailand.dart';
 import 'place_prediction.dart';
 
 enum LocationKind { airport, place, golf, city }
@@ -26,6 +27,8 @@ class LocationOption {
     this.latitude,
     this.longitude,
   });
+
+  bool get isInThailand => inThailand(latitude, longitude);
 
   bool get hasCoordinates =>
       latitude != null &&

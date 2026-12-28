@@ -628,6 +628,7 @@ const Map<String, String> customerTraditionalChinese = {
   "wizard_required_customer_phone": "請輸入電話號碼。",
   "wizard_required_destination": "請選擇目的地。",
   "wizard_required_name_sign_text": "請輸入舉牌上顯示的姓名。",
+  "wizard_thailand_only": "請選擇泰國境內的出發地和目的地。",
   "wizard_required_origin": "請選擇出發地。",
   "wizard_required_passengers": "請輸入乘客資訊。",
   "wizard_required_service": "請選擇服務型別。",

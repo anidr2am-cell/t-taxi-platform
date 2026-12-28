@@ -4,7 +4,7 @@ const {normalizeMessengerType}=require('../src/utils/customerMessengerFields');
 const {resolveBookingContactChannel}=require('../src/utils/bookingContactChannel');
 const PlatformSettings=require('../src/services/platformSettings.service');
 const {startContactConnectionSchema}=require('../src/validators/bookingContactConnection.validator');
-const request=customer=>({serviceTypeCode:'AIRPORT_PICKUP',vehicleTypeCode:'SEDAN',scheduledPickupAt:new Date(Date.now()+86400000).toISOString(),origin:{address:'QA BKK'},destination:{address:'QA Hotel'},passengers:{adults:1},customer:{name:'QA',...customer}});
+const request=customer=>({serviceTypeCode:'AIRPORT_PICKUP',vehicleTypeCode:'SEDAN',scheduledPickupAt:new Date(Date.now()+86400000).toISOString(),origin:{lat:13.69,lng:100.75,address:'QA BKK'},destination:{lat:12.95,lng:100.89,address:'QA Hotel'},passengers:{adults:1},customer:{name:'QA',...customer}});
 for(const type of ['WECHAT','TELEGRAM'])test(type+' keeps phone mandatory, optional ID/email persist and connection channel is accepted',()=>{
  assert.equal(normalizeMessengerType(type.toLowerCase()),type);
  assert(createBookingSchema.validate(request({messengerType:type})).error);

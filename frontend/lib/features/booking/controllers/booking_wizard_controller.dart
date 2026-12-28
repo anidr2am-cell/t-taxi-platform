@@ -285,8 +285,8 @@ class BookingWizardController extends ChangeNotifier {
     final requested = BookingWizardSteps.clampStep(requestedStep);
     final routeComplete =
         state.serviceType != null &&
-        state.origin != null &&
-        state.destination != null &&
+        state.origin?.isInThailand == true &&
+        state.destination?.isInThailand == true &&
         !_isSamePlace(state.origin, state.destination) &&
         _golfComplete(state);
     if (!routeComplete) return BookingWizardSteps.route;
@@ -1381,6 +1381,12 @@ class BookingWizardController extends ChangeNotifier {
     String? locale,
   }) async {
     if (_isSubmitting || _isLoading) return null;
+    if (_state.origin?.hasCoordinates == false ||
+        _state.destination?.hasCoordinates == false) {
+      _state = _state.copyWith(errorMessage: 'booking_location_reselect_required');
+      notifyListeners();
+      return null;
+    }
     if (!canSubmitAll(validatePickup: validatePickup)) return null;
 
     _analytics.trackBookingSubmitted(
@@ -2180,8 +2186,8 @@ class BookingWizardController extends ChangeNotifier {
     switch (step) {
       case BookingWizardSteps.route:
         return _state.serviceType != null &&
-            _state.origin != null &&
-            _state.destination != null &&
+            _state.origin?.isInThailand == true &&
+            _state.destination?.isInThailand == true &&
             !isSameOriginDestination &&
             _golfComplete(_state);
       case BookingWizardSteps.schedule:
@@ -2299,6 +2305,9 @@ class BookingWizardController extends ChangeNotifier {
         if (!_golfComplete(_state)) return 'golf_required';
         if (_state.origin == null) return 'wizard_required_origin';
         if (_state.destination == null) return 'wizard_required_destination';
+        if (!_state.origin!.isInThailand || !_state.destination!.isInThailand) {
+          return 'wizard_thailand_only';
+        }
         if (isSameOriginDestination) return 'wizard_same_place_error';
         return 'wizard_required_destination';
       case BookingWizardSteps.schedule:
