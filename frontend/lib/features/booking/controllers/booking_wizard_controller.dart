@@ -170,27 +170,6 @@ class BookingWizardController extends ChangeNotifier {
     }
   }
 
-  static const Map<String, String> _knownAirportIataByText = {
-    'BKK': 'BKK',
-    'SUVARNABHUMI': 'BKK',
-    'สุวรรณภูมิ': 'BKK',
-    'スワンナプーム': 'BKK',
-    '素万那普': 'BKK',
-    'DMK': 'DMK',
-    'DON MUEANG': 'DMK',
-    'DON MUANG': 'DMK',
-    'ดอนเมือง': 'DMK',
-    'ドンムアン': 'DMK',
-    '廊曼': 'DMK',
-    'HKT': 'HKT',
-    'PHUKET AIRPORT': 'HKT',
-    'CNX': 'CNX',
-    'CHIANG MAI AIRPORT': 'CNX',
-    'UTP': 'UTP',
-    'U-TAPAO': 'UTP',
-    'UTAPAO': 'UTP',
-  };
-
   static const Map<String, String> _knownLocationCodeByText = {
     'PATTAYA': 'PATTAYA',
     '파타야': 'PATTAYA',
@@ -300,7 +279,7 @@ class BookingWizardController extends ChangeNotifier {
 
     final vehicleComplete =
         state.adults >= 1 &&
-        (!state.nameSign || (state.nameSignText?.trim().isNotEmpty ?? false)) &&
+        (!state.paidNameSign || (state.nameSignText?.trim().isNotEmpty ?? false)) &&
         state.selectedVehicle != null;
     if (!vehicleComplete) {
       return requested < BookingWizardSteps.vehicle
@@ -1145,8 +1124,8 @@ class BookingWizardController extends ChangeNotifier {
         'specialLuggageCount': _state.specialLuggageCount,
       },
       'options': {
-        'nameSign': _state.nameSign,
-        if (_state.nameSign) 'nameSignText': _state.nameSignText?.trim(),
+        'nameSign': _state.paidNameSign,
+        if (_state.paidNameSign) 'nameSignText': _state.nameSignText?.trim(),
         'preferFemaleDriver': _state.preferFemaleDriver,
       },
       if (airportIata != null)
@@ -1335,7 +1314,7 @@ class BookingWizardController extends ChangeNotifier {
       luggage24: _state.luggage24,
       golfBags: _state.golfBags,
       specialLuggageCount: _state.specialLuggageCount,
-      nameSign: _state.nameSign,
+      nameSign: _state.paidNameSign,
       selectedVehicle: _state.selectedVehicle,
       pricing: _state.pricing,
       customerName: _state.customerName,
@@ -1734,7 +1713,7 @@ class BookingWizardController extends ChangeNotifier {
     String? destinationLocationCode;
 
     if (service == BookingServiceType.airportPickup) {
-      originAirportIata = _airportIataFromOption(origin);
+      originAirportIata = BookingWizardState.airportIataFromOption(origin);
       destinationLocationCode =
           airportDestinationCodeFromOption(destination) ??
           _internalLocationCodeFromOption(destination);
@@ -1745,7 +1724,7 @@ class BookingWizardController extends ChangeNotifier {
       originLocationCode =
           _internalLocationCodeFromOption(origin) ??
           _regionFromLocation(origin);
-      final destinationAirportIata = _airportIataFromOption(destination);
+      final destinationAirportIata = BookingWizardState.airportIataFromOption(destination);
       destinationLocationCode =
           _internalLocationCodeFromOption(destination) ??
           destinationAirportIata;
@@ -1753,7 +1732,7 @@ class BookingWizardController extends ChangeNotifier {
           ? _regionFromLocation(destination)
           : null;
     } else if (service == BookingServiceType.cityTransfer) {
-      originAirportIata = _airportIataFromOption(origin);
+      originAirportIata = BookingWizardState.airportIataFromOption(origin);
       originLocationCode = originAirportIata == null
           ? (_internalLocationCodeFromOption(origin) ??
                 _regionFromLocation(origin))
@@ -1763,7 +1742,7 @@ class BookingWizardController extends ChangeNotifier {
           ? _regionFromLocation(destination)
           : null;
     } else if (service == BookingServiceType.golfTransfer) {
-      originAirportIata = _airportIataFromOption(origin);
+      originAirportIata = BookingWizardState.airportIataFromOption(origin);
       originLocationCode = originAirportIata == null
           ? (_internalLocationCodeFromOption(origin) ??
                 _regionFromLocation(origin))
@@ -1800,26 +1779,6 @@ class BookingWizardController extends ChangeNotifier {
     }
     final name = location.displayName.split(',').first.trim();
     return name.isEmpty ? null : name;
-  }
-
-  String? _airportIataFromOption(LocationOption? location) {
-    if (location == null) return null;
-    final code = location.code?.trim().toUpperCase();
-    if (code != null && _knownAirportIataByText.containsValue(code)) {
-      return code;
-    }
-
-    final text = [
-      location.code,
-      location.name,
-      location.displayName,
-      location.address,
-    ].whereType<String>().join(' ').toUpperCase();
-
-    for (final entry in _knownAirportIataByText.entries) {
-      if (text.contains(entry.key)) return entry.value;
-    }
-    return null;
   }
 
   String? _internalLocationCodeFromOption(LocationOption? location) {
@@ -1976,7 +1935,7 @@ class BookingWizardController extends ChangeNotifier {
               destinationLat: coordinates?['destinationLat'],
               destinationLng: coordinates?['destinationLng'],
               scheduledPickupAt: scheduledPickupAt,
-              nameSign: _state.nameSign,
+              nameSign: _state.paidNameSign,
               adults: _state.adults,
               children: _state.children,
               infants: _state.infants,
@@ -2177,7 +2136,7 @@ class BookingWizardController extends ChangeNotifier {
   }
 
   bool _isNameSignTextValid() {
-    if (!_state.nameSign) return true;
+    if (!_state.paidNameSign) return true;
     final text = _state.nameSignText?.trim() ?? '';
     return text.isNotEmpty && text.length <= 100;
   }

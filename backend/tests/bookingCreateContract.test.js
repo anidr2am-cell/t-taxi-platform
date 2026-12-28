@@ -329,3 +329,33 @@ test('createBooking omits metadata messenger keys when customer messenger fields
   assert.equal(metadata.messengerType, undefined);
   assert.equal(metadata.messengerId, undefined);
 });
+
+test('BKK customer booking includes one zero-cost sign from Bangkok midnight, even for stale paid drafts', async () => {
+  for (const options of [{}, { nameSign: true, nameSignText: 'Old label', preferFemaleDriver: true }]) {
+    const { service, calls } = createHarness();
+    await service.createBooking({ ...CREATE_INPUT, options, scheduledPickupAt: '2026-12-31T17:00:00.000Z' }, null);
+    assert.equal(calls.booking.nameSignText, CREATE_INPUT.customer.name);
+    assert.equal(Boolean(calls.pricingInputs[0].options.nameSign), false);
+    assert.equal(calls.booking.preferFemaleDriver, Boolean(options.preferFemaleDriver));
+    assert.deepEqual(calls.chargeItems.filter(i => i.chargeType === 'NAME_SIGN').map(i => i.amount), [0]);
+    assert.equal(calls.chargeItems.reduce((sum, i) => sum + i.amount, 0), SERVER_PRICE.totalAmount);
+  }
+});
+
+test('BKK complimentary policy excludes earlier pickups, other airports and dropoffs', () => {
+  const { includesBkkSign, customerQuote } = require('../src/utils/freeBkkSign');
+  const input = { ...CREATE_INPUT, scheduledPickupAt: '2027-01-01T00:00:00+07:00' };
+  assert.equal(includesBkkSign(input), true);
+  assert.equal(customerQuote(input).options.nameSign, false);
+  for (const override of [{scheduledPickupAt:'2026-12-31T16:59:59Z'}, {originAirportIata:'DMK'}, {serviceTypeCode:'AIRPORT_DROPOFF'}]) {
+    const unchanged = { ...input, ...override };
+    assert.equal(customerQuote(unchanged), unchanged);
+  }
+});
+
+test('no staff surcharge is remitted for free signs, paid signs keep the existing amount', () => {
+  const { picketRemittance } = require('../src/utils/picketRemittance');
+  const row = { payment_method: 'PAY_DRIVER', currency: 'THB', commission_amount: 200 };
+  assert.equal(picketRemittance({ ...row, name_sign_amount: 0 }).amount, 200);
+  assert.equal(picketRemittance({ ...row, name_sign_amount: 100 }).amount, 300);
+});

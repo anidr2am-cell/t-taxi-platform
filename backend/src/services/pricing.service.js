@@ -1,3 +1,4 @@
+const { customerQuote } = require('../utils/freeBkkSign');
 const AppError = require('../utils/AppError');
 const HTTP_STATUS = require('../constants/httpStatus');
 const ERROR_CODES = require('../constants/errorCodes');
@@ -679,6 +680,7 @@ class PricingService {
   async calculateRegisteredRoute(input) { return this.legacyCalculate(input); }
 
   async calculate(input) {
+    input = customerQuote(input);
     if (input.serviceTypeCode === SERVICE_TYPES.GOLF_TRANSFER) {
       if (this.golfPricingService) return this.golfPricingService.calculate(input);
       throw new AppError('Fare inquiry required', { statusCode: 422, errorCode: 'INQUIRY_REQUIRED' });

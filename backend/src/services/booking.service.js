@@ -1,3 +1,4 @@
+const { includesBkkSign, customerQuote } = require('../utils/freeBkkSign');
 const {normalizeDeparture}=require('../utils/adminBookingSchedule.util');
 const { resolveBookingAirport } = require('../utils/bookingAirport.util');
 const { resolveBookingContactChannel } = require('../utils/bookingContactChannel');
@@ -1083,7 +1084,8 @@ class BookingService {
         }
       }
 
-      const pricingInput = this.buildPricingInput(input);
+      const pricingInput = customerQuote(this.buildPricingInput(input));
+      const freeSign = includesBkkSign(pricingInput);
       const pricing = await this.pricingService.calculate(pricingInput);
       require('./specialPeriodSurcharge.service').assertSurchargeAcknowledged(pricing,input.expectedSpecialPeriodSurcharge);
 
@@ -1108,6 +1110,14 @@ class BookingService {
       }
 
       const chargeItems = [...pricing.chargeItems];
+      // Preserve the existing staff briefing, guest lookup and Gate 7 guard
+      // without charging the customer or increasing driver remittance.
+      if (freeSign) {
+        chargeItems.push({
+          chargeType: 'NAME_SIGN', description: 'Complimentary BKK name sign',
+          quantity: 1, unitPrice: 0, amount: 0,
+        });
+      }
       let appliedCouponItem = null;
       if (coupon) {
         const discountBase = Number(
@@ -1267,7 +1277,9 @@ class BookingService {
         commissionStatus: COMMISSION_STATUS.NOT_DUE_YET,
         customerUserId,
         customerName: input.customer.name,
-        nameSignText: input.options?.nameSign ? input.options.nameSignText : null,
+        nameSignText: freeSign
+          ? input.customer.name.trim()
+          : (input.options?.nameSign ? input.options.nameSignText : null),
         customerEmail: input.customer?.email ?? null,
         customerPhone: input.customer.phone || null,
         customerCountryCode: input.customer.countryCode?.trim() || null,

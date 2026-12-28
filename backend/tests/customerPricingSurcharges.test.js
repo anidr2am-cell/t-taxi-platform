@@ -140,9 +140,9 @@ function createPricingService() {
   );
 }
 
-test('customer calculate excludes night and airport surcharges but keeps name sign', async () => {
+test('before 2027 customer calculate excludes night and airport surcharges but keeps paid name sign', async () => {
   const pricingService = createPricingService();
-  const nightPickup = '2099-07-01T22:30:00.000Z';
+  const nightPickup = '2026-12-30T22:30:00.000Z';
 
   const quote = await pricingService.calculate({
     serviceTypeCode: 'AIRPORT_PICKUP',
@@ -157,6 +157,23 @@ test('customer calculate excludes night and airport surcharges but keeps name si
   assert.deepEqual(chargeTypes, [CHARGE_TYPES.VEHICLE_BASE, CHARGE_TYPES.NAME_SIGN]);
   assert.equal(quote.totalAmount, 1100);
   assert.equal(quote.currency, 'THB');
+});
+
+test('from Bangkok midnight on 2027-01-01 BKK quotes have no paid name sign even on older clients', async () => {
+  const pricingService = createPricingService();
+  for (const nameSign of [true, false]) {
+    const quote = await pricingService.calculate({
+      serviceTypeCode: 'AIRPORT_PICKUP',
+      originAirportIata: 'BKK',
+      destinationLocationCode: 'PATTAYA',
+      vehicleTypeCode: 'SUV',
+      scheduledPickupAt: '2026-12-31T17:00:00.000Z',
+      options: { nameSign },
+    });
+    assert.deepEqual(quote.chargeItems.map(item => item.chargeType), [CHARGE_TYPES.VEHICLE_BASE]);
+    assert.equal(quote.totalAmount, 1000);
+    assert.equal(quote.currency, 'THB');
+  }
 });
 
 test('admin simulate still includes night and airport surcharges', async () => {

@@ -158,31 +158,38 @@ class StepPassengersLuggage extends StatelessWidget {
             height: embedded ? WizardCompact.fieldGap : AppTokens.spaceSm,
           ),
         ],
+        if (showOptions && state.freeBkkSign)
+          AppUi.surfaceCard(
+            backgroundColor: AppTokens.infoLight,
+            padding: cardPadding,
+            child: Text(l10n.t('free_bkk_sign')),
+          ),
         if (showOptions)
           ExpansionTile(
             initiallyExpanded:
-                expandOptions || state.nameSign || state.preferFemaleDriver,
+                expandOptions || state.paidNameSign || state.preferFemaleDriver,
             tilePadding: EdgeInsets.zero,
             title: Text(l10n.t('ux_options')),
             children: [
-              AppUi.surfaceCard(
-                padding: cardPadding,
-                child: SwitchListTile(
-                  contentPadding: EdgeInsets.zero,
-                  dense: embedded,
-                  title: Text(
-                    l10n.t('name_sign'),
-                    style: TextStyle(
-                      fontWeight: FontWeight.w600,
-                      fontSize: embedded ? 14 : 16,
+              if (!state.freeBkkSign)
+                AppUi.surfaceCard(
+                  padding: cardPadding,
+                  child: SwitchListTile(
+                    contentPadding: EdgeInsets.zero,
+                    dense: embedded,
+                    title: Text(
+                      l10n.t('name_sign'),
+                      style: TextStyle(
+                        fontWeight: FontWeight.w600,
+                        fontSize: embedded ? 14 : 16,
+                      ),
                     ),
+                    value: state.nameSign,
+                    onChanged: (v) =>
+                        controller.updatePassengersAndLuggage(nameSign: v),
                   ),
-                  value: state.nameSign,
-                  onChanged: (v) =>
-                      controller.updatePassengersAndLuggage(nameSign: v),
                 ),
-              ),
-              if (state.nameSign) ...[
+              if (state.paidNameSign) ...[
                 SizedBox(
                   height: embedded ? WizardCompact.fieldGap : AppTokens.spaceSm,
                 ),
@@ -194,7 +201,7 @@ class StepPassengersLuggage extends StatelessWidget {
                   ),
                 ),
               ],
-              NameSignInfoCard(visible: state.nameSign),
+              NameSignInfoCard(visible: state.paidNameSign),
               SizedBox(
                 height: embedded ? WizardCompact.fieldGap : AppTokens.spaceSm,
               ),

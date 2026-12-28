@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
+import 'package:latlong2/latlong.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:frontend/features/booking/config/map_provider_config.dart';
 import 'package:frontend/features/booking/models/location_option.dart';
@@ -139,6 +140,35 @@ void main() {
     expect(result!.latitude, closeTo(13.7563, 0.000001));
     expect(result!.longitude, closeTo(100.5018, 0.000001));
     expect(result!.address, contains('13.756300'));
+  });
+
+  testWidgets('foreign pin blocks confirm until a Thai location is chosen', (
+    tester,
+  ) async {
+    var lookups = 0;
+    await tester.pumpWidget(MaterialApp(
+      home: MapLocationPicker(
+        languageCode: 'en',
+        reverseLookup: (_, _, _) async {
+          lookups++;
+          return 'Bangkok';
+        },
+      ),
+    ));
+    await tester.pumpAndSettle();
+    final map = tester.widget<FlutterMap>(find.byType(FlutterMap));
+    const tap = TapPosition(Offset.zero, Offset.zero);
+    map.options.onTap!(tap, const LatLng(12.45, 103.93));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('We operate only in Thailand'), findsOneWidget);
+    expect(find.byIcon(Icons.location_pin), findsNothing);
+    await tester.tap(find.text('Use this location'));
+    await tester.pumpAndSettle();
+    expect(lookups, 0);
+    map.options.onTap!(tap, const LatLng(13.7563, 100.5018));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('We operate only in Thailand'), findsNothing);
+    expect(find.byIcon(Icons.location_pin), findsOneWidget);
   });
 
   testWidgets('map shows attribution and geocodes only once on confirmation', (

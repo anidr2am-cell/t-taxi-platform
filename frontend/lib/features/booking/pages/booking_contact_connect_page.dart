@@ -666,6 +666,16 @@ class _BookingContactConnectPageState extends State<BookingContactConnectPage>
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
+                      if (!finished &&
+                          args?.serviceTypeCode == 'AIRPORT_PICKUP' &&
+                          args?.originAirportCode == 'BKK' &&
+                          args?.nameSignRequested == true)
+                        Card(
+                          child: Padding(
+                            padding: const EdgeInsets.all(14),
+                            child: Text(l10n.t('bkk_arrivals_sign')),
+                          ),
+                        ),
                       if (showIntro) ...[
                         CircleAvatar(
                           radius: 29,

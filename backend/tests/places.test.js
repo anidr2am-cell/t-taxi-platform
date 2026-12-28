@@ -296,3 +296,23 @@ test('customer booking endpoints use the same Thai boundary as the wizard', () =
     }
   }
 });
+
+test('explicit foreign searches never call Places, including mixed-language input', async () => {
+  const calls = [];
+  const service = new PlacesService(config, createHttpClient({}, calls));
+  for (const [language, input] of Object.entries({
+    ko: '마리나 베이 샌즈 싱가포르', en: 'Marina Bay Sands, SINGAPORE',
+    ja: 'シンガポールマリーナベイサンズ', zh: '新加坡滨海湾金沙酒店',
+    'zh-TW': '新加坡濱海灣金沙酒店', th: 'มารีนา เบย์ แซนด์ส สิงคโปร์',
+    ru: 'Марина Бэй Сэндс Сингапур', mixed: 'Mandarin Oriental Malaysia',
+  })) {
+    assert.deepEqual(await service.autocomplete({ input, language }), {
+      predictions: [], outsideThailand: true,
+    });
+  }
+  assert.equal(calls.length, 0);
+  for (const input of ['Singapore Embassy Bangkok', 'Malibu Resort', 'Mandarin Oriental', '香港飯店 曼谷']) {
+    assert.deepEqual(await service.autocomplete({ input, language: 'en' }), { predictions: [] });
+  }
+  assert.equal(calls.length, 4);
+});

@@ -1,3 +1,4 @@
+const foreignDestination = require('../utils/foreignDestination');
 const inThailand = require('../utils/thailand');
 const axios = require('axios');
 const AppError = require('../utils/AppError');
@@ -165,6 +166,9 @@ class PlacesService {
   async autocomplete(input) {
     const normalizedInput = this.normalizeInput(input.input);
     const language = this.normalizeLanguage(input.language);
+    if (foreignDestination(normalizedInput)) {
+      return { predictions: [], outsideThailand: true };
+    }
     this.ensureConfigured();
 
     try {

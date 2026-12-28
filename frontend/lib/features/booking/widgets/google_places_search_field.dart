@@ -286,6 +286,13 @@ class _GooglePlacesSearchFieldState extends State<GooglePlacesSearchField> {
       if (results.isEmpty) {
         widget.onSearchFailed?.call('no_results');
       }
+    } on OutsideThailandSearch {
+      if (!mounted || generation != _requestGeneration) return;
+      setState(() {
+        _loading = false;
+        _predictions = [];
+        _error = 'places_th_only';
+      });
     } catch (e) {
       if (!mounted || generation != _requestGeneration) return;
       setState(() {
@@ -677,7 +684,7 @@ class _GooglePlacesSearchFieldState extends State<GooglePlacesSearchField> {
               children: [
                 WizardErrorView(
                   message: _error!,
-                  onRetry: _controller.text.length >= 2
+                  onRetry: _error != 'places_th_only' && _controller.text.length >= 2
                       ? () => _fetchPredictions(
                           _controller.text,
                           ++_requestGeneration,
