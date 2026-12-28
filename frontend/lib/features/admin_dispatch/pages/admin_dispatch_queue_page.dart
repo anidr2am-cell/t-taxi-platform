@@ -1192,15 +1192,11 @@ class _BookingListCard extends StatelessWidget {
           ),
           const SizedBox(height: 4),
           AdminFlightDepartureLabel(item: item, l10n: l10n),
-          Text(
-            '${l10n.t('admin_pickup_requested_at')} : ${_formatAdminBangkokDateTime(item['scheduledPickupAt'] as String?)} · ${item['customerDisplayName'] ?? '-'} · ${item['passengerCount'] ?? '-'} pax',
-            style: const TextStyle(
-              color: AppTokens.textSecondary,
-              fontSize: 13,
-            ),
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
-          ),
+          Wrap(spacing: 10, runSpacing: 5, crossAxisAlignment: WrapCrossAlignment.center, children: [
+            Text("${l10n.t('admin_pickup_requested_at')} : ${_formatAdminBangkokDateTime(item['scheduledPickupAt'] as String?)}",
+              style: const TextStyle(color: AppTokens.primary, fontSize: 16, fontWeight: FontWeight.w800)),
+            Text("${item['customerDisplayName'] ?? '-'} · ${item['passengerCount'] ?? '-'} pax"),
+          ]),
           const SizedBox(height: 6),
           if(code.isNotEmpty)Text([code,if((item['adminAlias']??'')!='')item['adminAlias']].join(' · ')),
           Text(

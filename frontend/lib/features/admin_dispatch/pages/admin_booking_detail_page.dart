@@ -1099,7 +1099,9 @@ class _AdminBookingDetailPageState extends State<AdminBookingDetailPage> {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(widget.bookingNumber),
+        backgroundColor: const Color(0xff102f44),
+        foregroundColor: Colors.white,
+        title: Text(widget.bookingNumber, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800)),
         actions: [
           AdminCopyButton(
             text: widget.bookingNumber,
@@ -1118,19 +1120,30 @@ class _AdminBookingDetailPageState extends State<AdminBookingDetailPage> {
               onRetry: _load,
               retryLabel: l10n.t('admin_dispatch_retry'),
             )
+          : detail == null
+          ? AppUi.loadingState()
           : AppUi.centeredContent(
-              maxWidth: 900,
+              maxWidth: 1120,
               child: SingleChildScrollView(
                 padding: AppUi.pagePadding(context),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    _summaryHeader(l10n, detail!, actions),
-                    const SizedBox(height: AppTokens.spaceMd),
-                    KeyedSubtree(
-                      key: _operationsSummaryKey,
-                      child: _operationsSummarySection(l10n, detail),
-                    ),
+                    LayoutBuilder(builder: (context, constraints) {
+                      final overview = _summaryHeader(l10n, detail, actions);
+                      final operations = KeyedSubtree(
+                        key: _operationsSummaryKey,
+                        child: _operationsSummarySection(l10n, detail),
+                      );
+                      if (constraints.maxWidth < 1000 || MediaQuery.textScalerOf(context).scale(16) > 18) {
+                        return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                          overview, const SizedBox(height: AppTokens.spaceMd), operations,
+                        ]);
+                      }
+                      return Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                        Expanded(child: overview), const SizedBox(width: 16), Expanded(child: operations),
+                      ]);
+                    }),
                     const SizedBox(height: AppTokens.spaceMd),
                     if (const [
                       'PENDING', 'OPEN', 'CONFIRMED', 'DRIVER_ASSIGNED',

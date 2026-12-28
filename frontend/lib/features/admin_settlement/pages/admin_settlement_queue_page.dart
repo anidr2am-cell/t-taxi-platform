@@ -125,6 +125,7 @@ class _AdminSettlementQueuePageState extends State<AdminSettlementQueuePage> {
                         final status =
                             item['commissionStatus'] as String? ?? '';
                         return AppUi.adminQueueCard(
+                          backgroundColor: status == 'OVERDUE' ? AppTokens.warningLight : AppTokens.surface,
                           onTap: () => Navigator.push(
                             context,
                             AdminPageRoute(
@@ -205,7 +206,8 @@ class _AdminSettlementQueuePageState extends State<AdminSettlementQueuePage> {
                                     '${item['commissionAmount']} ${item['currency']}',
                                     style: const TextStyle(
                                       fontWeight: FontWeight.w800,
-                                      fontSize: 18,
+                                      fontSize: 19,
+                                      color: AppTokens.primary,
                                     ),
                                   ),
                                   const SizedBox(height: 4),

@@ -475,6 +475,23 @@ class _BookingWizardPageState extends State<BookingWizardPage> {
                   _controller.updateCustomerInfo(flightNumber: value),
             ),
             const SizedBox(height: WizardCompact.sectionGap),
+            ExpansionTile(
+              key: const PageStorageKey('schedule_party'),
+              tilePadding: EdgeInsets.zero,
+              leading: const Icon(Icons.groups_outlined, color: AppTokens.primary),
+              title: Text("${l10n.t('passengers')} · ${state.adults + state.children + state.infants}"),
+              subtitle: Text("${l10n.t('small_carriers')} ${state.luggage20} · ${l10n.t('large_carriers')} ${state.luggage24} · ${l10n.t('golf_bags')} ${state.golfBags}"),
+              children: [
+                StepPassengersLuggage(
+                  showOptions: false,
+                  embedded: true,
+                  state: state,
+                  controller: _controller,
+                  onRetryRecommendation: _controller.loadRecommendation,
+                ),
+              ],
+            ),
+            const SizedBox(height: WizardCompact.sectionGap),
             _buildTrustNotes(
               l10n,
               includeFlight:

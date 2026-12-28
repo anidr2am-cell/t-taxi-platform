@@ -96,7 +96,7 @@ class BookingListItem extends StatelessWidget {
                         ),
                         TextSpan(
                           text: scheduledPickup ?? l10n.noTripScheduleInfo,
-                          style: const TextStyle(fontWeight: FontWeight.bold),
+                          style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 20, color: Color(0xff102f44)),
                         ),
                       ],
                     ),

@@ -1,3 +1,4 @@
+import '../ride_ui.dart' show highlight, collectionText;
 import '../widgets/driver_name_sign_details.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
@@ -597,6 +598,8 @@ class _DriverBookingDetailPageState extends State<DriverBookingDetailPage> {
                             location: _destinationLocation(booking),
                             onOpen: _openMapsLocation,
                           ),
+                          if (!showCompletedInfo && !showSettlementInfo)
+                            highlight(l10n.t('driver_customer_payment_amount'), collectionText(context, booking.customerPaymentMethod,booking.customerPaymentAmount,booking.customerPaymentCurrency ?? booking.currency),true),
                           if (booking.customerPaymentAmount != null) ...[
                             const SizedBox(height: AppTokens.spaceXs),
                             AppUi.summaryRow(

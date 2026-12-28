@@ -1045,6 +1045,7 @@ Widget _panel(BuildContext context, OpenCall c, {bool detail = false}) {
         '20″ ${b.carriers20Inch} · 24″+ ${b.carriers24InchPlus}',
       b.specialItems ?? '',
     ].join(' ').trim(),
+    collection: collectionText(context, c.customerPaymentMethod, c.customerPaymentAmount, c.customerPaymentCurrency ?? c.currency),
     fare: baht(
       c.customerPaymentAmount ?? (c.amount > 0 ? c.amount : null),
       c.customerPaymentCurrency ?? c.currency,

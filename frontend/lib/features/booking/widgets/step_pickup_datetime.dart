@@ -641,6 +641,15 @@ class _StepPickupDateTimeState extends State<StepPickupDateTime> {
                   : const EdgeInsets.all(AppTokens.spaceMd),
               child: Column(
                 children: [
+                  Padding(
+                    padding: const EdgeInsets.only(top: 10),
+                    child: Row(children: [
+                      const Icon(Icons.schedule, size: 18, color: AppTokens.primary),
+                      const SizedBox(width: 8),
+                      Expanded(child: Text(l10n.t('admin_manual_booking_pickup_timezone'),
+                        style: const TextStyle(fontWeight: FontWeight.w700, color: AppTokens.primary))),
+                    ]),
+                  ),
                   _PickerRow(
                     key: const Key('pickup_date_picker'),
                     compact: widget.embedded,
@@ -751,9 +760,9 @@ class _StepPickupDateTimeState extends State<StepPickupDateTime> {
                     ),
                     tileColor: Colors.white,
                     selected: _flightMethod == flight,
-                    selectedTileColor: const Color(0xffedf4ff),
+                    selectedTileColor: const Color(0xffe2f6f2),
                     controlAffinity: ListTileControlAffinity.trailing,
-                    activeColor: const Color(0xff1055d4),
+                    activeColor: const Color(0xff00756c),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(14),
                     ),
