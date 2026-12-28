@@ -1,3 +1,4 @@
+import 'dart:io';
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 
@@ -14,23 +15,23 @@ import 'package:frontend/theme/app_theme.dart';
 class _FakeGuestLookupInquiryApi extends PlatformSettingsApiService {
   @override
   Future<Map<String, dynamic>> getGuestLookupInquiry() async => {
+    'enabled': true,
+    'message': '관리자에게 문의하세요',
+    'channels': [
+      {
+        'code': 'KAKAO',
+        'displayName': 'KakaoTalk',
+        'addUrl': 'https://open.kakao.com/o/s/example',
         'enabled': true,
-        'message': '관리자에게 문의하세요',
-        'channels': [
-          {
-            'code': 'KAKAO',
-            'displayName': 'KakaoTalk',
-            'addUrl': 'https://open.kakao.com/o/s/example',
-            'enabled': true,
-          },
-          {
-            'code': 'LINE',
-            'displayName': 'LINE',
-            'addUrl': 'https://line.me/R/ti/p/@example',
-            'enabled': true,
-          },
-        ],
-      };
+      },
+      {
+        'code': 'LINE',
+        'displayName': 'LINE',
+        'addUrl': 'https://line.me/R/ti/p/@example',
+        'enabled': true,
+      },
+    ],
+  };
 }
 
 const _brandAssets = [
@@ -41,9 +42,7 @@ const _brandAssets = [
 Future<void> _decodeBrandAssetsForTest() async {
   for (final asset in _brandAssets) {
     final data = await rootBundle.load(asset);
-    final codec = await ui.instantiateImageCodec(
-      Uint8List.view(data.buffer),
-    );
+    final codec = await ui.instantiateImageCodec(Uint8List.view(data.buffer));
     final frame = await codec.getNextFrame();
     expect(frame.image.width, greaterThan(0));
     frame.image.dispose();
@@ -61,61 +60,83 @@ Future<void> _precacheBrandIcons(WidgetTester tester) async {
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  setUpAll(_decodeBrandAssetsForTest);
+  setUpAll(() async {
+    await _decodeBrandAssetsForTest();
+    final bytes = await File(
+      '../backend/assets/receipt-pdf/NotoSansCJKkr-Regular.otf',
+    ).readAsBytes();
+    await (FontLoader(
+      'BannerCJK',
+    )..addFont(Future.value(ByteData.sublistView(bytes)))).load();
+  });
 
-  testWidgets('golden: inquiry banner with Kakao and LINE icons at 375px', (
-    tester,
-  ) async {
-    await tester.binding.setSurfaceSize(const Size(375, 812));
-    addTearDown(() => tester.binding.setSurfaceSize(null));
+  for (final lang in AppLocalizations.customerSupportedLanguages) {
+    testWidgets('inquiry banner with Kakao and LINE icons at 375px: $lang', (
+      tester,
+    ) async {
+      await tester.binding.setSurfaceSize(const Size(375, 812));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
 
-    await tester.pumpWidget(
-      MaterialApp(
-        theme: AppTheme.lightTheme,
-        localizationsDelegates: [
-          AppLocalizationsDelegate('ko'),
-          GlobalMaterialLocalizations.delegate,
-          GlobalWidgetsLocalizations.delegate,
-          GlobalCupertinoLocalizations.delegate,
-        ],
-        supportedLocales: AppLocalizations.supportedLanguages
-            .map((code) => Locale(code))
-            .toList(),
-        locale: const Locale('ko'),
-        home: Scaffold(
-          backgroundColor: const Color(0xFFF5F5F5),
-          body: SafeArea(
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.all(16),
-              child: RepaintBoundary(
-                key: const Key('guest_lookup_inquiry_banner_capture'),
-                child: GuestBookingLookupInquiryBanner(
-                  api: _FakeGuestLookupInquiryApi(),
-                  launchUrlOverride: (_) async => true,
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.lightTheme.copyWith(
+            textTheme: AppTheme.lightTheme.textTheme.apply(
+              fontFamily: 'BannerCJK',
+            ),
+          ),
+          localizationsDelegates: [
+            AppLocalizationsDelegate(lang),
+            GlobalMaterialLocalizations.delegate,
+            GlobalWidgetsLocalizations.delegate,
+            GlobalCupertinoLocalizations.delegate,
+          ],
+          supportedLocales: AppLocalizations.customerSupportedLanguages
+              .map(AppLocalizations.flutterLocale)
+              .toList(),
+          locale: AppLocalizations.flutterLocale(lang),
+          home: Scaffold(
+            backgroundColor: const Color(0xFFF5F5F5),
+            body: SafeArea(
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.all(16),
+                child: RepaintBoundary(
+                  key: const Key('guest_lookup_inquiry_banner_capture'),
+                  child: GuestBookingLookupInquiryBanner(
+                    api: _FakeGuestLookupInquiryApi(),
+                    launchUrlOverride: (_) async => true,
+                  ),
                 ),
               ),
             ),
           ),
         ),
-      ),
-    );
+      );
 
-    // FutureBuilder resolves on next microtask; avoid pumpAndSettle hang.
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 100));
-    await _precacheBrandIcons(tester);
-    await tester.pump();
+      // FutureBuilder resolves on next microtask; avoid pumpAndSettle hang.
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 100));
+      await _precacheBrandIcons(tester);
+      await tester.pump();
 
-    final images = tester.widgetList<Image>(find.byType(Image)).toList();
-    expect(images.length, greaterThanOrEqualTo(2));
-    expect(
-      images.map((w) => (w.image as AssetImage?)?.assetName).whereType<String>(),
-      containsAll(_brandAssets),
-    );
+      final images = tester.widgetList<Image>(find.byType(Image)).toList();
+      expect(images.length, greaterThanOrEqualTo(2));
+      expect(
+        images
+            .map((w) => (w.image as AssetImage?)?.assetName)
+            .whereType<String>(),
+        containsAll(_brandAssets),
+      );
 
-    await expectLater(
-      find.byKey(const Key('guest_lookup_inquiry_banner_capture')),
-      matchesGoldenFile('goldens/guest_lookup_inquiry_banner_375.png'),
-    );
-  });
+      expect(tester.takeException(), isNull);
+      if (lang != 'ko') return;
+      // The Windows and Linux Flutter engines rasterize CJK text differently.
+      final platformSuffix = Platform.isLinux ? '_linux' : '';
+      await expectLater(
+        find.byKey(const Key('guest_lookup_inquiry_banner_capture')),
+        matchesGoldenFile(
+          'goldens/guest_lookup_inquiry_banner_375$platformSuffix.png',
+        ),
+      );
+    });
+  }
 }
