@@ -154,8 +154,8 @@ function bookingPayload({
   if (serviceTypeCode === 'AIRPORT_DROPOFF') {
     return {
       ...common,
-      origin: { name: 'Pattaya', address: 'Pattaya, Chon Buri, Thailand', placeId: 'staging-pattaya' },
-      destination: { name: 'Suvarnabhumi Airport', address: 'Suvarnabhumi Airport, Bangkok, Thailand', placeId: 'staging-bkk' },
+      origin: { name: 'Pattaya', address: 'Pattaya, Chon Buri, Thailand', lat: 12.9236, lng: 100.8825, placeId: 'staging-pattaya' },
+      destination: { name: 'Suvarnabhumi Airport', address: 'Suvarnabhumi Airport, Bangkok, Thailand', lat: 13.69, lng: 100.75, placeId: 'staging-bkk' },
       originLocationCode: 'PATTAYA',
       destinationLocationCode: 'BKK',
       transfer: { airportIata: 'BKK', flightNumber: null },
@@ -165,8 +165,8 @@ function bookingPayload({
   if (serviceTypeCode === 'CITY_TRANSFER') {
     return {
       ...common,
-      origin: { name: 'Bangkok', address: 'Bangkok, Thailand', placeId: 'staging-bangkok' },
-      destination: { name: 'Pattaya', address: 'Pattaya, Chon Buri, Thailand', placeId: 'staging-pattaya' },
+      origin: { name: 'Bangkok', address: 'Bangkok, Thailand', lat: 13.7563, lng: 100.5018, placeId: 'staging-bangkok' },
+      destination: { name: 'Pattaya', address: 'Pattaya, Chon Buri, Thailand', lat: 12.9236, lng: 100.8825, placeId: 'staging-pattaya' },
       originLocationCode: 'BANGKOK',
       destinationLocationCode: 'PATTAYA',
     };
@@ -174,8 +174,8 @@ function bookingPayload({
 
   return {
     ...common,
-    origin: { name: 'Suvarnabhumi Airport', address: 'Suvarnabhumi Airport, Bangkok, Thailand', placeId: 'staging-bkk' },
-    destination: { name: 'Pattaya', address: 'Pattaya, Chon Buri, Thailand', placeId: 'staging-pattaya' },
+    origin: { name: 'Suvarnabhumi Airport', address: 'Suvarnabhumi Airport, Bangkok, Thailand', lat: 13.69, lng: 100.75, placeId: 'staging-bkk' },
+    destination: { name: 'Pattaya', address: 'Pattaya, Chon Buri, Thailand', lat: 12.9236, lng: 100.8825, placeId: 'staging-pattaya' },
     originAirportIata: 'BKK',
     destinationLocationCode: 'PATTAYA',
     transfer: { airportIata: 'BKK', flightNumber },
