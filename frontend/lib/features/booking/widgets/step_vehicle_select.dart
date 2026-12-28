@@ -54,7 +54,7 @@ class SelectedVehicleOverview extends StatelessWidget {
               '${l10n.t(state.selectedVehicle == null ? 'recommended' : 'vehicle')}: ${CustomerBookingFormat.vehicle(l10n, vehicle)}',
               style: const TextStyle(fontWeight: FontWeight.w700),
             ),
-            Text(price, key: const Key('selected_vehicle_overview_price')),
+            Text(price, key: const Key('selected_vehicle_overview_price'), style: const TextStyle(color: AppTokens.primary, fontWeight: FontWeight.w800, fontSize: 23)),
             Text(
               '${l10n.t('passengers')}: ${state.adults + state.children + state.infants} · '
               '${l10n.t('small_carriers')}: ${state.luggage20} · '
@@ -187,11 +187,10 @@ class StepVehicleSelect extends StatelessWidget {
                                 ),
                                 if (recommendation.recommendedVehicle ==
                                     vehicle)
-                                  Text(
-                                    l10n.t('recommended'),
-                                    style: const TextStyle(
-                                      color: AppTokens.primary,
-                                    ),
+                                  Container(
+                                    padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
+                                    decoration: BoxDecoration(color: const Color(0xffd8f6ea), borderRadius: BorderRadius.circular(16)),
+                                    child: Text(l10n.t('recommended'), style: const TextStyle(color: Color(0xff006451), fontWeight: FontWeight.w700)),
                                   ),
                                 Text(
                                   price != null
@@ -204,6 +203,7 @@ class StepVehicleSelect extends StatelessWidget {
                                       : controller.isLoading
                                       ? l10n.t('calculating_price')
                                       : l10n.t('cx_vehicle_error'),
+                                  style: TextStyle(fontWeight: FontWeight.w800, fontSize: price == null ? 16 : 20, color: enabled ? AppTokens.primary : AppTokens.textSecondary),
                                 ),
                               ],
                             ),

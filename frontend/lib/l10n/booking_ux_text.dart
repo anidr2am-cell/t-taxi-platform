@@ -1,5 +1,6 @@
 const Map<String, Map<String, String>> bookingUxText = {
   "zh-TW": {
+    "admin_manual_booking_pickup_timezone": "泰國當地時間 (UTC+7)",
     "ux_contact_verified": "已確認通訊軟體連繫。",
     "ux_find_flight": "查詢航班",
     "ux_arrival_question": "您何時抵達泰國？",

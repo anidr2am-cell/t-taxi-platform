@@ -1,4 +1,5 @@
 import 'dart:ui' as ui;
+import 'package:flutter/services.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import '../../../l10n/app_localizations.dart';
@@ -100,22 +101,31 @@ class _BookingVoucherState extends State<BookingVoucher> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Text(
-                  'T-Rider · ${l.t('cx_voucher')}',
-                  style: const TextStyle(
-                    color: AppTokens.primary,
-                    fontWeight: FontWeight.bold,
-                    fontSize: 20,
-                  ),
-                ),
-                row(l.t('guest_lookup_booking_number'), r.bookingNumber),
-                row(
-                  l.t('status'),
-                  BookingStatusDisplay.label(
-                    l,
-                    r.status,
-                    reassignmentInProgress: r.reassignmentInProgress,
-                  ),
+                Container(
+                  decoration: BoxDecoration(color: const Color(0xff102f44), borderRadius: AppTokens.borderRadiusMd),
+                  padding: const EdgeInsets.all(14),
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Text("T-Rider · ${l.t('cx_voucher')}", style: const TextStyle(color: Colors.white)),
+                    Text(l.t('guest_lookup_booking_number'), style: const TextStyle(color: Colors.white70)),
+                    Row(children: [
+                      Expanded(child: SelectableText(r.bookingNumber, style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w700, color: Color(0xff78eed0)))),
+                      IconButton(
+                        tooltip: MaterialLocalizations.of(context).copyButtonLabel,
+                        icon: const Icon(Icons.copy_outlined, color: Colors.white),
+                        onPressed: () async {
+                          try {
+                            await Clipboard.setData(ClipboardData(text: r.bookingNumber));
+                            if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(l.t('booking_number_copied'))));
+                          } catch (_) {
+                            if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(l.t('ux_booking_copy_failed'))));
+                          }
+                        },
+                      ),
+                    ]),
+                    Text(l.t('status'), style: const TextStyle(color: Colors.white70)),
+                    Text(BookingStatusDisplay.label(l, r.status, reassignmentInProgress: r.reassignmentInProgress),
+                      style: const TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.bold)),
+                  ]),
                 ),
                 row(
                   l.t('guest_lookup_pickup'),

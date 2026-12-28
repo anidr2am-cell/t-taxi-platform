@@ -196,14 +196,7 @@ class DriverTodayCurrentTripCard extends StatelessWidget {
               drop?.latitude ?? booking.destinationLatitude,
               drop?.longitude ?? booking.destinationLongitude,
             ),
-            collection:
-                booking.customerPaymentMethod == 'PAY_DRIVER_AT_DESTINATION' &&
-                    booking.customerPaymentAmount != null
-                ? baht(
-                    booking.customerPaymentAmount,
-                    booking.customerPaymentCurrency ?? booking.currency,
-                  )
-                : null,
+            collection: collectionText(context,booking.customerPaymentMethod,booking.customerPaymentAmount,booking.customerPaymentCurrency ?? booking.currency),
           ),
           if (guidanceKey != null) ...[
             pad,

@@ -3,6 +3,16 @@ import 'package:frontend/features/booking/utils/booking_status_display.dart';
 import 'package:frontend/l10n/app_localizations.dart';
 
 void main() {
+  test('open is not confirmed for either customer or administrator', () {
+    for (final code in ['ko', 'en', 'ja', 'zh', 'zh-TW', 'ru', 'th']) {
+      final l = AppLocalizations(code);
+      for (final audience in [BookingStatusAudience.admin, BookingStatusAudience.customer]) {
+        expect(BookingStatusDisplay.label(l, 'OPEN', audience: audience), l.t('ux_wait_confirmation'));
+        expect(BookingStatusDisplay.label(l, 'CONFIRMED', audience: audience), isNot(l.t('ux_wait_confirmation')));
+        expect(BookingStatusDisplay.label(l, 'OPEN', audience: audience, reassignmentInProgress: true), l.t('status_reassignment_in_progress'));
+      }
+    }
+  });
   test('statusLabelKey maps booking statuses consistently', () {
     expect(BookingStatusDisplay.statusLabelKey('PENDING'), 'status_pending');
     expect(BookingStatusDisplay.statusLabelKey('ON_ROUTE'), 'status_on_route');

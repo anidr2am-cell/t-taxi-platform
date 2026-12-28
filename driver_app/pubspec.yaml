@@ -34,4 +34,7 @@ flutter:
   uses-material-design: true
   assets:
     - assets/images/driver_brand.png
+    - assets/images/vehicle_sedan.png
+    - assets/images/vehicle_suv.png
+    - assets/images/vehicle_van.png
     - assets/images/driver_line_group_qr.png

@@ -133,6 +133,7 @@ Future<Map<String, dynamic>?> pickDriver(
                         final d = rows[i];
                         final chat = d['messengerName']?.toString() ?? '';
                         return ListTile(
+                          leading: const CircleAvatar(backgroundColor: Color(0xffe2f6f2), child: Icon(Icons.local_taxi_outlined, color: Color(0xff00685f))),
                           contentPadding: EdgeInsets.zero,
                           title: Text(driverLabel(d)),
                           subtitle: chat.isEmpty ? null : Text(chat),
@@ -213,7 +214,9 @@ class _DriverLabelEditorState extends State<DriverLabelEditor> {
   Widget build(BuildContext context) => !editing
       ? ListTile(
           key: const Key('editDriverLabel'),
-          contentPadding: EdgeInsets.zero,
+          tileColor: const Color(0xffe2f6f2),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+          contentPadding: const EdgeInsets.symmetric(horizontal: 12),
           title: Text(
             [
               driverCode(widget.driver['driverId']),

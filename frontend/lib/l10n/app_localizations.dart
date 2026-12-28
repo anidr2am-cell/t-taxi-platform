@@ -10170,6 +10170,7 @@ class AppLocalizations {
     },
   };
   static const Map<String, String> _customerRussianTranslations = {
+    "admin_manual_booking_pickup_timezone": "Время Таиланда (UTC+7)",
     'landing_booking_lookup_action': 'Найти бронирование',
     'admin_phone_country_cancel': 'Отмена',
     'admin_phone_country_title': 'Страна и телефонный код',

@@ -11,7 +11,7 @@ const money=n=>n.toLocaleString('en-US');
 fs.mkdirSync(path.join(dist,'landing-assets'),{recursive:true});
 function asset(name){const bytes=fs.readFileSync(path.join(root,'assets',name)),ext=path.extname(name),base=path.basename(name,ext),hash=crypto.createHash('sha256').update(bytes).digest('hex').slice(0,12),out=`${base}.${hash}${ext}`;fs.writeFileSync(path.join(dist,'landing-assets',out),bytes);return '/landing-assets/'+out;}
 const home=require('./home.cjs');
-const assets={MAP:asset('transfer-map.svg'),HOME_CSS:asset('home.css'),DESIGN_CSS:asset('booking-design.css'),SEDAN:asset('../../frontend/assets/images/vehicle_sedan.png'),SUV:asset('../../frontend/assets/images/vehicle_suv.png'),VAN:asset('../../frontend/assets/images/vehicle_van.png'),CSS:asset('landing.css'),JS:asset('landing.js'),ATTRIBUTION:asset('../../blog/assets/marketing-attribution.js'),LOGO:asset('logo.webp'),SHARE:asset('share.png')};
+const assets={MAP:asset('../../frontend/assets/images/pattaya_hero.jpg'),HOME_CSS:asset('home.css'),DESIGN_CSS:asset('booking-design.css'),SEDAN:asset('../../frontend/assets/images/vehicle_sedan.png'),SUV:asset('../../frontend/assets/images/vehicle_suv.png'),VAN:asset('../../frontend/assets/images/vehicle_van.png'),CSS:asset('landing.css'),JS:asset('landing.js'),ATTRIBUTION:asset('../../blog/assets/marketing-attribution.js'),LOGO:asset('logo.webp'),SHARE:asset('share.png')};
 const rows=snapshot.rows.filter(r=>!r.serviceTypeCode||r.serviceTypeCode==='AIRPORT_PICKUP').map(r=>({...r,airport:r.airport||r.origin}));
 const price=rows.find(r=>r.airport==='BKK'&&r.destination==='PATTAYA')?.prices.SEDAN;
 if(typeof price!=='number'||price<=0)throw Error('BKK → Pattaya sedan fare required');
@@ -21,7 +21,7 @@ for(const lang of Object.keys(locales))if(!pageModified[lang])throw Error('Missi
 const date=new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Bangkok'}).format(new Date(snapshot.capturedAt));
 const contactOrder=['WHATSAPP','LINE','KAKAO','WECHAT','TELEGRAM'];
 for(const [lang,t]of Object.entries(locales)){
- const ux=bookingUx[lang], design=ux.design, preferredChannel={ko:'KAKAO',en:'WHATSAPP',ja:'LINE',th:'LINE',zh:'WECHAT','zh-TW':'LINE'}[lang];
+ const ux=bookingUx[lang], design=ux.design, preferredChannel={ko:'KAKAO',en:'WHATSAPP',ru:'WHATSAPP',ja:'LINE',th:'LINE',zh:'WECHAT','zh-TW':'LINE'}[lang];
  const url=origin+route(lang),alternate=Object.keys(locales).map(code=>`<link rel="alternate" hreflang="${code}" href="${origin+route(code)}">`).join('');
  const title=t.title.replace('1,000',money(price)),description=t.description.replace('1,000',money(price));
  const brandNodes=lang==='ko' ? [

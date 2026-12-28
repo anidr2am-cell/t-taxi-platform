@@ -596,7 +596,7 @@ class _NewCallsPrompt extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     return AppUi.surfaceCard(
-      backgroundColor: AppTokens.infoLight,
+      backgroundColor: const Color(0xff102f44),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -604,14 +604,14 @@ class _NewCallsPrompt extends StatelessWidget {
             l10n.t('driver_home_new_calls_title'),
             style: Theme.of(
               context,
-            ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
+            ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800, color: Colors.white, fontSize: 21),
           ),
           const SizedBox(height: AppTokens.spaceSm),
           Text(
             l10n
                 .t('driver_home_new_calls_message')
                 .replaceAll('{count}', '$count'),
-            style: const TextStyle(height: 1.4),
+            style: const TextStyle(height: 1.4, color: Color(0xff88efda), fontSize: 18),
           ),
           const SizedBox(height: AppTokens.spaceMd),
           SizedBox(

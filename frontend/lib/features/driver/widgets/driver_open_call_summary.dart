@@ -53,6 +53,7 @@ class DriverOpenCallSummary extends StatelessWidget {
           '20″ ${count('carriers20Inch')} · 24″+ ${count('carriers24InchPlus')}',
         luggage?['specialItems']?.toString() ?? '',
       ].join(' ').trim(),
+      collection: collectionText(context, call.customerPaymentMethod, call.customerPaymentAmount, call.customerPaymentCurrency ?? call.currency),
       fare: baht(total, currency),
       fee: baht(remittance, call.companyCommissionCurrency ?? currency),
       income: call.driverExpectedIncomeAmount == null

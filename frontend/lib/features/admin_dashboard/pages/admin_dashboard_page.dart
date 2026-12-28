@@ -110,6 +110,13 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
             runSpacing: 12,
             children: [
               AppUi.kpiMetricCard(
+                label: l10n.t('admin_dashboard_today_bookings'),
+                value: '${metrics.bookings.today}',
+                icon: Icons.today,
+                tone: AppStatusTone.neutral,
+                onTap: widget.onOpenDispatch,
+              ),
+              AppUi.kpiMetricCard(
                 label: l10n.t('admin_dashboard_unassigned'),
                 value: '${metrics.bookings.unassigned}',
                 icon: Icons.person_add_alt,
@@ -133,30 +140,32 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
             ],
           ),
           const SizedBox(height: AppTokens.spaceLg),
-          AppUi.sectionHeader(
-            context,
-            title: l10n.t('admin_dashboard_operational_focus'),
-            subtitle: l10n.t('admin_dashboard_operational_focus_sub'),
-          ),
-          _FocusTile(
-            label: l10n.t('admin_dashboard_bookings_needing_assignment'),
-            value: metrics.bookings.unassigned,
-            tone: AppStatusTone.warning,
-            onTap: widget.onOpenDispatch,
-          ),
-          const SizedBox(height: 8),
-          _FocusTile(
-            label: l10n.t('admin_dashboard_active_trips'),
-            value: activeTrips,
-            tone: AppStatusTone.info,
-            onTap: widget.onOpenDispatch,
-          ),
-          const SizedBox(height: 8),
-          _FocusTile(
-            label: l10n.t('admin_dashboard_overdue_settlements'),
-            value: metrics.settlements.overdue,
-            tone: metrics.settlements.overdue > 0 ? AppStatusTone.error : AppStatusTone.neutral,
-            onTap: widget.onOpenSettlements,
+          Container(
+            padding: const EdgeInsets.all(18),
+            decoration: BoxDecoration(
+              color: const Color(0xff102f44),
+              borderRadius: BorderRadius.circular(18),
+            ),
+            child: Wrap(
+              spacing: 24,
+              runSpacing: 12,
+              alignment: WrapAlignment.spaceBetween,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                Text(l10n.t('admin_dashboard_operational_focus'),
+                  style: const TextStyle(color: Colors.white, fontSize: 19, fontWeight: FontWeight.w800)),
+                for (final metric in [
+                  (l10n.t('status_pending'), metrics.bookings.pending, widget.onOpenDispatch),
+                  (l10n.t('admin_dashboard_bookings_needing_assignment'), metrics.bookings.unassigned, widget.onOpenDispatch),
+                  (l10n.t('admin_dashboard_pending_settlements'), metrics.settlements.pending, widget.onOpenSettlements),
+                ])
+                  TextButton(
+                    onPressed: metric.$3,
+                    child: Text('${metric.$1}  ·  ${metric.$2}',
+                      style: const TextStyle(color: Color(0xff88efda), fontWeight: FontWeight.w700, fontSize: 16)),
+                  ),
+              ],
+            ),
           ),
           const SizedBox(height: AppTokens.spaceLg),
           AppUi.sectionHeader(
@@ -168,12 +177,6 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
             spacing: 12,
             runSpacing: 12,
             children: [
-              AppUi.metricCard(
-                label: l10n.t('admin_dashboard_today_bookings'),
-                value: '${metrics.bookings.today}',
-                icon: Icons.today,
-                onTap: widget.onOpenDispatch,
-              ),
               AppUi.metricCard(
                 label: l10n.t('admin_dashboard_assigned'),
                 value: '${metrics.bookings.assigned}',
@@ -249,42 +252,5 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
   String _money(AppLocalizations l10n, num? amount, String currency) {
     if (amount == null) return l10n.t('admin_dashboard_mixed_currencies');
     return '${amount.toStringAsFixed(0)} $currency';
-  }
-}
-
-class _FocusTile extends StatelessWidget {
-  const _FocusTile({
-    required this.label,
-    required this.value,
-    required this.tone,
-    this.onTap,
-  });
-
-  final String label;
-  final int value;
-  final AppStatusTone tone;
-  final VoidCallback? onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return AppUi.surfaceCard(
-      onTap: onTap,
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-      child: Row(
-        children: [
-          Expanded(
-            child: Text(
-              label,
-              style: const TextStyle(fontWeight: FontWeight.w600),
-            ),
-          ),
-          AppUi.statusBadge('$value', tone: tone),
-          if (onTap != null) ...[
-            const SizedBox(width: 8),
-            const Icon(Icons.chevron_right, color: AppTokens.textMuted, size: 18),
-          ],
-        ],
-      ),
-    );
   }
 }

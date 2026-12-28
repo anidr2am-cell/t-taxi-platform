@@ -3,6 +3,36 @@ import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+const rideNavy = Color(0xff102f44);
+
+// Payment channel alone (including card) is not proof of collection.
+String collectionText(
+  BuildContext context,
+  String? method,
+  num? amount,
+  String? currency,
+) {
+  final ko = Localizations.localeOf(context).languageCode == 'ko';
+  final known = currency != null && currency.trim().isNotEmpty;
+  if (method == 'ADMIN_COLLECTED') {
+    return '${known ? baht(0, currency) : "0"} · ${ko ? "수금 완료 · 중복 수금 금지" : "ชำระแล้ว ห้ามเก็บซ้ำ"}';
+  }
+  if (method == 'PAY_DRIVER_AT_DESTINATION' &&
+      known &&
+      amount != null &&
+      amount >= 0) {
+    return baht(amount, currency);
+  }
+  return ko ? '수금 전 관리자 확인' : 'สอบถามผู้ดูแลก่อนเก็บเงิน';
+}
+
+String? vehicleArt(String name) => switch (name.trim().toUpperCase()) {
+  'SEDAN' || '세단' || 'รถเก๋ง' => 'sedan',
+  'SUV' || '에스유브이' || 'รถ SUV' => 'suv',
+  'VAN' || '밴' || 'รถตู้' => 'van',
+  _ => null,
+};
+
 const sea = Color(0xff006c67);
 const mint = Color(0xffdef8ef);
 const heavy = TextStyle(
@@ -252,28 +282,39 @@ class RidePanel extends StatelessWidget {
   Widget build(BuildContext context) => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
-      Wrap(
-        spacing: 8,
-        runSpacing: 5,
-        alignment: WrapAlignment.spaceBetween,
-        crossAxisAlignment: WrapCrossAlignment.center,
-        children: [
-          Text(
-            serviceLabel(context, service),
-            style: heavy.copyWith(fontSize: 16, color: sea),
-          ),
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
-            decoration: BoxDecoration(
-              color: mint,
-              borderRadius: BorderRadius.circular(9),
+      Container(
+        padding: const EdgeInsets.all(12),
+        decoration: BoxDecoration(
+          color: rideNavy,
+          borderRadius: BorderRadius.circular(16),
+        ),
+        child: Wrap(
+          spacing: 8,
+          runSpacing: 5,
+          alignment: WrapAlignment.spaceBetween,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          children: [
+            Text(
+              serviceLabel(context, service),
+              style: heavy.copyWith(fontSize: 16, color: Colors.white),
             ),
-            child: heading ?? Text(time, style: heavy.copyWith(color: sea)),
-          ),
-        ],
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
+              decoration: BoxDecoration(
+                color: mint,
+                borderRadius: BorderRadius.circular(9),
+              ),
+              child:
+                  heading ??
+                  Text(
+                    time,
+                    style: heavy.copyWith(color: rideNavy, fontSize: 21),
+                  ),
+            ),
+          ],
+        ),
       ),
       pad,
-      ?map,
       if (route != null)
         route!
       else ...[
@@ -290,15 +331,34 @@ class RidePanel extends StatelessWidget {
       const Divider(height: 24),
       Wrap(
         alignment: WrapAlignment.spaceBetween,
+        crossAxisAlignment: WrapCrossAlignment.center,
         spacing: 10,
         runSpacing: 6,
         children: [
+          if (vehicleArt(vehicle) case final art?)
+            Image.asset(
+              'assets/images/vehicle_$art.png',
+              width: 70,
+              height: 36,
+              fit: BoxFit.contain,
+              excludeFromSemantics: true,
+            ),
           stat(Icons.directions_car_outlined, vehicleLabel(context, vehicle)),
           stat(Icons.people_outline, people),
           stat(Icons.luggage_outlined, bags),
         ],
       ),
       if (extra.isNotEmpty) Text(extra),
+      if (collection != null) ...[
+        pad,
+        highlight(
+          (Localizations.localeOf(context).languageCode == 'ko'
+              ? '고객 수금액'
+              : 'เก็บเงินจากลูกค้า'),
+          collection!,
+          true,
+        ),
+      ],
       if (fare != null) ...[
         const Divider(height: 24),
         Wrap(
@@ -339,16 +399,7 @@ class RidePanel extends StatelessWidget {
           false,
         ),
       ],
-      if (collection != null) ...[
-        pad,
-        highlight(
-          (Localizations.localeOf(context).languageCode == 'ko'
-              ? '고객 수금액'
-              : 'เก็บเงินจากลูกค้า'),
-          collection!,
-          true,
-        ),
-      ],
+      if (map != null) ...[pad, map!],
     ],
   );
 }
@@ -356,7 +407,7 @@ class RidePanel extends StatelessWidget {
 Widget highlight(String title, String value, bool cash) => Container(
   padding: const EdgeInsets.all(12),
   decoration: BoxDecoration(
-    color: cash ? const Color(0xffffedc2) : mint,
+    color: cash ? rideNavy : mint,
     borderRadius: BorderRadius.circular(12),
   ),
   child: Wrap(
@@ -364,12 +415,18 @@ Widget highlight(String title, String value, bool cash) => Container(
     alignment: WrapAlignment.spaceBetween,
     crossAxisAlignment: WrapCrossAlignment.center,
     children: [
-      Text(title, style: heavy.copyWith(fontSize: 16, color: Colors.black87)),
+      Text(
+        title,
+        style: heavy.copyWith(
+          fontSize: 16,
+          color: cash ? Colors.white : Colors.black87,
+        ),
+      ),
       Text(
         value,
         style: heavy.copyWith(
           fontSize: 24,
-          color: cash ? Colors.brown.shade900 : sea,
+          color: cash ? const Color(0xff78eed0) : sea,
         ),
       ),
     ],
@@ -399,8 +456,6 @@ class RideReview extends StatelessWidget {
       child: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          panel,
-          pad,
           if (vehicle.isNotEmpty)
             ListTile(
               shape: RoundedRectangleBorder(
@@ -410,6 +465,8 @@ class RideReview extends StatelessWidget {
               leading: const Icon(Icons.directions_car),
               title: Text(vehicle),
             ),
+          if (vehicle.isNotEmpty) pad,
+          panel,
         ],
       ),
     ),
@@ -542,7 +599,7 @@ class _EarningsState extends State<Earnings> {
           Container(
             padding: const EdgeInsets.all(18),
             decoration: BoxDecoration(
-              color: sea,
+              color: rideNavy,
               borderRadius: BorderRadius.circular(16),
             ),
             child: Column(

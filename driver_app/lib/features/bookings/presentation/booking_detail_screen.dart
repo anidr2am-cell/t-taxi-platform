@@ -909,16 +909,7 @@ class _DetailBody extends StatelessWidget {
                               ? '골프백 ${bags.golfBags}'
                               : 'ถุงกอล์ฟ ${bags.golfBags}')
                         : '',
-                    collection:
-                        active &&
-                            detail.customerPaymentMethod ==
-                                'PAY_DRIVER_AT_DESTINATION' &&
-                            detail.customerPayment.isAvailable
-                        ? baht(
-                            detail.customerPayment.amount,
-                            detail.customerPayment.currency,
-                          )
-                        : null,
+                    collection: active ? collectionText(context, detail.customerPaymentMethod,detail.customerPayment.amount,detail.customerPayment.currency) : null,
                     map: !active
                         ? null
                         : RoutePreview.coords(
