@@ -57,12 +57,12 @@ function bookingPayload() {
     origin: {
       name: 'Suvarnabhumi Airport',
       address: 'Suvarnabhumi Airport, Bangkok, Thailand',
-      placeId: 'staging-bkk',
+      lat: 13.69, lng: 100.75, placeId: 'staging-bkk',
     },
     destination: {
       name: 'Pattaya',
       address: 'Pattaya, Chon Buri, Thailand',
-      placeId: 'staging-pattaya',
+      lat: 12.9236, lng: 100.8825, placeId: 'staging-pattaya',
     },
     originAirportIata: 'BKK',
     destinationLocationCode: 'PATTAYA',

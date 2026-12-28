@@ -191,12 +191,16 @@ void main() {
         serviceType: BookingServiceType.airportPickup,
         origin: const LocationOption(
           id: 'bkk',
+          latitude: 13.69,
+          longitude: 100.75,
           displayName: 'Suvarnabhumi Airport',
           kind: LocationKind.airport,
           code: 'BKK',
         ),
         destination: const LocationOption(
           id: 'pattaya',
+          latitude: 12.95,
+          longitude: 100.89,
           displayName: 'Pattaya',
           kind: LocationKind.city,
           code: 'PATTAYA',
@@ -422,6 +426,8 @@ void main() {
       await controller.setOrigin(
         const LocationOption(
           id: 'bkk',
+          latitude: 13.69,
+          longitude: 100.75,
           displayName: 'Suvarnabhumi Airport',
           kind: LocationKind.airport,
           code: 'BKK',
@@ -430,6 +436,8 @@ void main() {
       await controller.setDestination(
         const LocationOption(
           id: 'pattaya',
+          latitude: 12.95,
+          longitude: 100.89,
           displayName: 'Pattaya',
           kind: LocationKind.city,
           code: 'PATTAYA',
@@ -481,6 +489,8 @@ void main() {
       await controller.setOrigin(
         const LocationOption(
           id: 'bkk',
+          latitude: 13.69,
+          longitude: 100.75,
           displayName: 'Suvarnabhumi Airport',
           kind: LocationKind.airport,
           code: 'BKK',
@@ -489,6 +499,8 @@ void main() {
       await controller.setDestination(
         const LocationOption(
           id: 'pattaya',
+          latitude: 12.95,
+          longitude: 100.89,
           displayName: 'Pattaya',
           kind: LocationKind.city,
           code: 'PATTAYA',

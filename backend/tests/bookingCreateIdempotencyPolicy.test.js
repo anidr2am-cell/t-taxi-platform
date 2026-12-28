@@ -23,8 +23,8 @@ test('POST /api/v1/bookings requires Idempotency-Key in staging', async () => {
         vehicleTypeCode: 'SUV',
         vehicleCount: 1,
         scheduledPickupAt: '2099-01-01T03:30:00.000Z',
-        origin: { address: 'BKK' },
-        destination: { address: 'Hotel' },
+        origin: { lat: 13.69, lng: 100.75, address: 'BKK' },
+        destination: { lat: 12.92, lng: 100.89, address: 'Hotel' },
         passengers: { adults: 1, children: 0, infants: 0 },
         luggage: {
           carriers20Inch: 0,

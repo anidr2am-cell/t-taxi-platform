@@ -39,6 +39,7 @@ describe('Places routes', () => {
       id: 'place-1',
       displayName: { text: 'Hilton Pattaya' },
       formattedAddress: 'Pattaya',
+      addressComponents: [{ types: ['country'], shortText: 'TH' }],
       location: { latitude: 12.9348, longitude: 100.8826 },
     }, calls)));
 
@@ -66,6 +67,7 @@ describe('Places routes', () => {
     const provider = {
       suggestions: [prediction(id, name), prediction('other', '芭提雅希尔顿花园酒店')],
       id, displayName: { text: 'Hilton Pattaya' }, formattedAddress: address,
+      addressComponents: [{ types: ['country'], shortText: 'TH' }],
       location: { latitude: 12.9348521, longitude: 100.8826471 },
     };
     const calls = [];
@@ -163,6 +165,7 @@ describe('Places routes', () => {
       id: 'place-1',
       displayName: { text: 'Pattaya Beach' },
       formattedAddress: 'Pattaya Beach, Chon Buri, Thailand',
+      addressComponents: [{ types: ['country'], shortText: 'TH' }],
       location: { latitude: 12.9236, longitude: 100.8825 },
     }, calls)));
 
@@ -201,8 +204,8 @@ describe('Russian Places autocomplete', () => {
       const res = await request(app).get('/api/v1/places/autocomplete')
         .query({ language: 'ru', input: ' Хилтон Паттайя ' }).expect(200);
       assert.deepEqual(calls.map(c => c.body), [
-        { input: 'Хилтон Паттайя', languageCode: 'ru' },
-        { input: 'Хилтон Паттайя Таиланд', languageCode: 'ru' },
+        { input: 'Хилтон Паттайя', languageCode: 'ru', includedRegionCodes: ['th'] },
+        { input: 'Хилтон Паттайя Таиланд', languageCode: 'ru', includedRegionCodes: ['th'] },
       ]);
       assert.ok(calls[1].options.timeout > 0 && calls[1].options.timeout <= calls[0].options.timeout);
       assert.equal(res.body.data.predictions[0].placeId, 'original-id');
@@ -240,4 +243,56 @@ describe('Russian Places autocomplete', () => {
       assert.equal(count, failAt);
     }
   });
+});
+
+test('Thailand restriction and city ranking apply in all customer locales', async () => {
+  const row = (placeId, text) => ({ placePrediction: { placeId, text: { text } } });
+  for (const [language, city] of Object.entries({
+    ko: '방콕', en: 'Bangkok', ru: 'Бангкок', th: 'กรุงเทพ', ja: 'バンコク', zh: '曼谷', 'zh-TW': '曼谷',
+  })) {
+    const calls = [];
+    const service = new PlacesService(config, createHttpClient({
+      suggestions: [row('second', 'Hotel Pattaya'), row('first', 'Hotel Bangkok')],
+    }, calls));
+    const result = await service.autocomplete({ input: 'Hotel ' + city, language });
+    assert.deepEqual(calls[0].body.includedRegionCodes, ['th']);
+    assert.equal(result.predictions[0].placeId, 'first');
+    await assert.rejects(service.details({ placeId: 'unverified', language }), /Thailand/);
+  }
+  const foreign = new PlacesService(config, createHttpClient({
+    addressComponents: [{ types: ['country'], shortText: 'RU' }],
+  }, []));
+  await assert.rejects(foreign.details({ placeId: 'moscow' }), /Thailand/);
+});
+
+test('Mandarin Oriental retries a generic city and deduplicates provider IDs', async () => {
+  const calls = [];
+  const service = new PlacesService(config, { async post(url, body) {
+    calls.push(body);
+    const city = { placeId: 'city', text: { text: 'Бангкок' } };
+    return { data: { suggestions: calls.length === 1 ? [city] :
+      [{ placeId: 'hotel', text: { text: 'Mandarin Oriental, Bangkok' } }, city] } };
+  } });
+  const result = await service.autocomplete({ language: 'ru', input: 'Мандарин Ориентал Бангкок' });
+  assert.equal(calls[1].input, 'Отель Мандарин Ориентал Бангкок');
+  assert.deepEqual(calls[1].includedRegionCodes, ['th']);
+  assert.deepEqual(result.predictions.map(p => p.placeId), ['hotel', 'city']);
+});
+
+test('customer booking endpoints use the same Thai boundary as the wizard', () => {
+  const fs = require('node:fs');
+  const path = require('node:path');
+  const dart = fs.readFileSync(path.join(__dirname,
+    '../../frontend/lib/features/booking/models/thailand.dart'), 'utf8');
+  assert.ok(dart.includes(fs.readFileSync(require.resolve('../src/utils/thailand.json'), 'utf8').trim()));
+  const schema = require('../src/validators/booking.validator').createBookingSchema;
+  for (const field of ['origin', 'destination']) {
+    const place = schema.extract(field);
+    for (const [lat, lng] of [[13.69, 100.75], [13.7236158, 100.5143168], [12.95, 100.885]]) {
+      assert.ifError(place.validate({ address: 'Hotel', lat, lng }).error);
+    }
+    for (const [lat, lng] of [[55.75, 37.62], [17.9757, 102.6331], [13.36, 103.86], [null, null], []]) {
+      assert.ok(place.validate({ address: 'Thailand', lat, lng }).error);
+    }
+  }
 });

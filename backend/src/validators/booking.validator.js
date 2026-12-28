@@ -1,3 +1,4 @@
+const inThailand = require('../utils/thailand');
 /**
  * validators/booking.validator.js
  */
@@ -91,9 +92,12 @@ const vehicleRecommendSchema = Joi.object({
 const placeSchema = Joi.object({
   address: unicodeText({ max: 500 }),
   placeId: Joi.string().max(255).allow(null, ''),
-  lat: Joi.number().allow(null),
-  lng: Joi.number().allow(null),
+  lat: Joi.number().required(),
+  lng: Joi.number().required(),
   name: unicodeText({ max: 255, allowEmpty: true }).default(null),
+}).custom((place, helpers) => inThailand(place.lat, place.lng)
+  ? place : helpers.error('place.country')).messages({
+  'place.country': 'Please select a location in Thailand',
 });
 
 const createBookingSchema = Joi.object({

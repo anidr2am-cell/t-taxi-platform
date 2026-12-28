@@ -1,3 +1,4 @@
+const inThailand = require('../utils/thailand');
 const axios = require('axios');
 const AppError = require('../utils/AppError');
 const HTTP_STATUS = require('../constants/httpStatus');
@@ -31,6 +32,18 @@ function localizePlace(place, language, field) {
     return { ...place, mainText: label, description, secondaryText: taiwanText(place.secondaryText) };
   }
   return { ...place, name: label };
+}
+
+const cities = [
+  /bangkok|бангкок|กรุงเทพ|방콕|バンコク|曼谷/iu,
+  /patt?aya|патта?й?я|พัทยา|파타야|パタヤ|芭[提達达堤]雅/iu,
+  /phuket|пхукет|ภูเก็ต|푸켓|プーケット|普吉|布吉/iu,
+];
+
+function rankPlaces(rows, city) {
+  if (!city) return rows;
+  const score = row => Number(city.test(row.secondaryText)) * 2 + Number(city.test(row.mainText));
+  return rows.sort((a, b) => score(b) - score(a));
 }
 
 class PlacesService {
@@ -157,6 +170,7 @@ class PlacesService {
     try {
       const lookup = (query, timeout) => this.httpClient.post(`${BASE_URL}/places:autocomplete`, {
         input: query,
+        includedRegionCodes: ['th'],
         languageCode: language,
       }, {
         timeout,
@@ -171,25 +185,32 @@ class PlacesService {
       });
 
       const started = performance.now();
-      let response = await lookup(normalizedInput, TIMEOUT_MS);
-      // Places may return an empty JSON object when there are no suggestions.
-      const data = response.data;
-      const empty = data && typeof data === 'object' && !Array.isArray(data) &&
-        (Object.keys(data).length === 0 ||
-          (Array.isArray(data.suggestions) && data.suggestions.length === 0));
-      if (empty && language === 'ru' && /[а-яё]/iu.test(normalizedInput) &&
-          !/(?:таиланд|тайланд|thailand|ประเทศไทย)/iu.test(normalizedInput)) {
-        const expanded = normalizedInput + ' Таиланд';
+      const city = cities.find(pattern => pattern.test(normalizedInput));
+      const read = response => (response.data?.suggestions ?? [])
+        .map(item => localizePlace(this.normalizePrediction(item), language, 'mainText'))
+        .filter(row => row.placeId);
+      const first = await lookup(normalizedInput, TIMEOUT_MS);
+      const rows = read(first);
+      const empty = first.data && (Object.keys(first.data).length === 0 ||
+        Array.isArray(first.data.suggestions) && !rows.length);
+      const hotelQuery = city && !/аэропорт|airport|отель|вокзал|станция/iu.test(normalizedInput) &&
+        normalizedInput.replace(city, '').trim().length >= 4;
+      const generic = hotelQuery && rows.length && rows.every(row =>
+        !city.test(row.mainText + ' ' + row.secondaryText) ||
+        !row.mainText.replace(city, '').trim() || /аэропорт|airport/iu.test(row.mainText));
+      if (language === 'ru' && /[а-яё]/iu.test(normalizedInput) &&
+          !/(?:таиланд|тайланд|thailand|ประเทศไทย)/iu.test(normalizedInput) &&
+          (empty || generic)) {
+        const expanded = hotelQuery && (!empty || /\s/u.test(normalizedInput.replace(city, '').trim()))
+          ? 'Отель ' + normalizedInput : normalizedInput + ' Таиланд';
         const remaining = TIMEOUT_MS - Math.ceil(performance.now() - started);
         if (expanded.length <= 200 && remaining > 0) {
-          response = await lookup(expanded, remaining);
+          const extra = read(await lookup(expanded, remaining));
+          rows.unshift(...extra);
         }
       }
-
-      return {
-        predictions: (response.data?.suggestions ?? []).map((item) =>
-          localizePlace(this.normalizePrediction(item), language, 'mainText')),
-      };
+      const unique = [...new Map(rows.map(row => [row.placeId, row])).values()];
+      return { predictions: rankPlaces(unique, city).slice(0, 5) };
     } catch (err) {
       const mapped = this.mapRequestError(err);
       this.logProviderFailure(mapped.errorCode);
@@ -210,11 +231,18 @@ class PlacesService {
         },
         headers: {
           'X-Goog-Api-Key': this.config.apiKey,
-          'X-Goog-FieldMask': 'id,displayName,formattedAddress,location',
+          'X-Goog-FieldMask': 'id,displayName,formattedAddress,location,addressComponents',
         },
       });
 
-      return localizePlace(this.normalizeDetails(response.data ?? {}), language, 'name');
+      const country = response.data?.addressComponents?.find(c => c.types?.includes('country'));
+      const details = this.normalizeDetails(response.data);
+      if (country?.shortText?.toUpperCase() !== 'TH' || !inThailand(details.lat, details.lng)) {
+        throw new AppError('Select a place in Thailand', {
+          statusCode: HTTP_STATUS.BAD_REQUEST, errorCode: ERROR_CODES.VALIDATION_ERROR,
+        });
+      }
+      return localizePlace(details, language, 'name');
     } catch (err) {
       const mapped = this.mapRequestError(err);
       this.logProviderFailure(mapped.errorCode);

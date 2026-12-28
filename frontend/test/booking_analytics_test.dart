@@ -184,6 +184,8 @@ void main() {
       await controller.setOrigin(
         const LocationOption(
           id: 'bkk',
+          latitude: 13.69,
+          longitude: 100.75,
           displayName: 'Bangkok',
           kind: LocationKind.city,
           code: 'BANGKOK',
@@ -192,6 +194,8 @@ void main() {
       await controller.setDestination(
         const LocationOption(
           id: 'pattaya',
+          latitude: 12.95,
+          longitude: 100.89,
           displayName: 'Pattaya',
           kind: LocationKind.city,
           code: 'PATTAYA',

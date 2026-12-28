@@ -53,8 +53,8 @@ test('createBookingSchema accepts marketingAttribution and ignores unknown neste
     serviceTypeCode: 'AIRPORT_PICKUP',
     vehicleTypeCode: 'SEDAN',
     scheduledPickupAt: new Date(Date.now() + 3 * 60 * 60 * 1000).toISOString(),
-    origin: { address: 'BKK Airport' },
-    destination: { address: 'Pattaya Hotel' },
+    origin: { lat: 13.69, lng: 100.75, address: 'BKK Airport' },
+    destination: { lat: 12.92, lng: 100.89, address: 'Pattaya Hotel' },
     passengers: { adults: 2 },
     customer: { name: 'Test User', phone: '+66812345678' },
     marketingAttribution: {
