@@ -316,3 +316,41 @@ test('explicit foreign searches never call Places, including mixed-language inpu
   }
   assert.equal(calls.length, 4);
 });
+
+test('exact hotel outranks a stronger address match in all locales before truncation', async () => {
+  const hotel = 'ChIJm3fTmwWWAjERWKKhI-eRcQM';
+  const row = (placeId, name, address) => ({ placePrediction: {
+    placeId, structuredFormat: { mainText: { text: name }, secondaryText: { text: address } },
+  } });
+  const suggestions = [
+    row('garden', 'Hilton Garden Inn Pattaya City', 'Pattaya'),
+    row('other', 'Other Pattaya', 'Pattaya'),
+    row('a', 'Other', 'Pattaya'),
+    row('b', 'Another', 'Pattaya'),
+    row('c', 'Hotel', 'Bangkok'),
+    row(hotel, 'Hilton Pattaya', 'Moo 9 Nongprue'),
+  ];
+  for (const language of ['ko','en','ja','th','zh','zh-TW','ru']) {
+    const calls = [];
+    const service = new PlacesService(config, createHttpClient({ suggestions }, calls));
+    const { predictions } = await service.autocomplete({ language, input: ' ＨＩＬＴＯＮ   pattaya ' });
+    assert.deepEqual(predictions.map(p => p.placeId), [hotel,'garden','other','a','b']);
+    assert.equal(predictions[0].mainText, language === 'zh-TW' ? '芭達雅希爾頓酒店' : 'Hilton Pattaya');
+    assert.equal(calls.length, 1);
+  }
+});
+
+test('whole names in local scripts and comma variants rank first, without matching prefixes', async () => {
+  for (const [input, text] of [
+    ['ヒルトン パタヤ','ヒルトン パタヤ'], ['힐튼 파타야','힐튼 파타야'],
+    ['芭堤雅希尔顿酒店','芭堤雅希尔顿酒店'], ['芭達雅希爾頓酒店','芭達雅希爾頓酒店'],
+    ['Хилтон Паттайя','Хилтон Паттайя'], ['ฮิลตัน พัทยา','ฮิลตัน พัทยา'],
+    ['Mandarin Oriental Bangkok','Mandarin Oriental, Bangkok'], ['Aman','Aman'],
+  ]) {
+    const suggestions = [text + ' Resort', text + ' Inn', text, text].map((name, i) =>
+      ({ placeId: String(i), text: { text: name } }));
+    const service = new PlacesService(config, createHttpClient({ suggestions }, []));
+    const result = await service.autocomplete({ language: 'en', input });
+    assert.deepEqual(result.predictions.map(p => p.placeId), ['2','3','0','1']);
+  }
+});
