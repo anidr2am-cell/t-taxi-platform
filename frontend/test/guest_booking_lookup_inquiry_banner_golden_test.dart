@@ -1,4 +1,3 @@
-import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 import 'dart:ui' as ui;
@@ -130,26 +129,14 @@ void main() {
 
       expect(tester.takeException(), isNull);
       if (lang != 'ko') return;
-      try {
-        await expectLater(
-          find.byKey(const Key('guest_lookup_inquiry_banner_capture')),
-          matchesGoldenFile('goldens/guest_lookup_inquiry_banner_375.png'),
-        );
-      } finally {
-        await tester.runAsync(() async {
-          final image = File(
-            'test/failures/guest_lookup_inquiry_banner_375_testImage.png',
-          );
-          if (Platform.isLinux && image.existsSync()) {
-            final png = base64Encode(image.readAsBytesSync());
-            for (var i = 0; i < png.length; i += 400) {
-              print(
-                'BANNER_CAPTURE_$i=${png.substring(i, (i + 400).clamp(0, png.length))}',
-              );
-            }
-          }
-        });
-      }
+      // The Windows and Linux Flutter engines rasterize CJK text differently.
+      final platformSuffix = Platform.isLinux ? '_linux' : '';
+      await expectLater(
+        find.byKey(const Key('guest_lookup_inquiry_banner_capture')),
+        matchesGoldenFile(
+          'goldens/guest_lookup_inquiry_banner_375$platformSuffix.png',
+        ),
+      );
     });
   }
 }
