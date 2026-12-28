@@ -202,10 +202,10 @@ describe('Russian Places autocomplete', () => {
       });
       container.register('placesService', () => service);
       const res = await request(app).get('/api/v1/places/autocomplete')
-        .query({ language: 'ru', input: ' Хилтон Паттайя ' }).expect(200);
+        .query({ language: 'ru', input: ' Тестотель Паттайя ' }).expect(200);
       assert.deepEqual(calls.map(c => c.body), [
-        { input: 'Хилтон Паттайя', languageCode: 'ru', includedRegionCodes: ['th'] },
-        { input: 'Хилтон Паттайя Таиланд', languageCode: 'ru', includedRegionCodes: ['th'] },
+        { input: 'Тестотель Паттайя', languageCode: 'ru', includedRegionCodes: ['th'] },
+        { input: 'Тестотель Паттайя Таиланд', languageCode: 'ru', includedRegionCodes: ['th'] },
       ]);
       assert.ok(calls[1].options.timeout > 0 && calls[1].options.timeout <= calls[0].options.timeout);
       assert.equal(res.body.data.predictions[0].placeId, 'original-id');
@@ -214,7 +214,7 @@ describe('Russian Places autocomplete', () => {
 
   test('nonempty first results, other languages, Latin script and country-qualified queries never retry', async () => {
     for (const [input, language, suggestions] of [
-      ['Хилтон Паттайя', 'ru', [hotel]], ['Хилтон Паттайя', 'en', []],
+      ['Тестотель Паттайя', 'ru', [hotel]], ['Тестотель Паттайя', 'en', []],
       ['Hilton Pattaya', 'ru', []], ['Хилтон ТАИЛАНД', 'ru', []],
       ['Хилтон Тайланд', 'ru', []], ['Хилтон Thailand', 'ru', []],
       ['я'.repeat(200), 'ru', []],
@@ -229,7 +229,7 @@ describe('Russian Places autocomplete', () => {
 
   test('no loop for an unknown place or retry on upstream errors', async () => {
     const calls = [];
-    const input = { input: 'Хилтон Паттая', language: 'ru' };
+    const input = { input: 'Тестотель Паттая', language: 'ru' };
     const service = new PlacesService(config, createHttpClient({}, calls));
     assert.deepEqual(await service.autocomplete(input), { predictions: [] });
     assert.equal(calls.length, 2);
@@ -271,12 +271,13 @@ test('Mandarin Oriental retries a generic city and deduplicates provider IDs', a
     calls.push(body);
     const city = { placeId: 'city', text: { text: 'Бангкок' } };
     return { data: { suggestions: calls.length === 1 ? [city] :
-      [{ placeId: 'hotel', text: { text: 'Mandarin Oriental, Bangkok' } }, city] } };
+      [{ placeId: 'ChIJs6CnycSY4jAR5cqJZjPOsgs', text: { text: 'Mandarin Oriental, Bangkok' } }, city] } };
   } });
   const result = await service.autocomplete({ language: 'ru', input: 'Мандарин Ориентал Бангкок' });
-  assert.equal(calls[1].input, 'Отель Мандарин Ориентал Бангкок');
+  assert.equal(calls[1].input, 'Mandarin Oriental, Bangkok');
+  assert.equal(calls[1].languageCode, 'en');
   assert.deepEqual(calls[1].includedRegionCodes, ['th']);
-  assert.deepEqual(result.predictions.map(p => p.placeId), ['hotel', 'city']);
+  assert.deepEqual(result.predictions.map(p => p.placeId), ['ChIJs6CnycSY4jAR5cqJZjPOsgs', 'city']);
 });
 
 test('customer booking endpoints use the same Thai boundary as the wizard', () => {
@@ -352,5 +353,90 @@ test('whole names in local scripts and comma variants rank first, without matchi
     const service = new PlacesService(config, createHttpClient({ suggestions }, []));
     const result = await service.autocomplete({ language: 'en', input });
     assert.deepEqual(result.predictions.map(p => p.placeId), ['2','3','0','1']);
+  }
+});
+
+describe('verified hotel aliases', () => {
+  const id = 'ChIJJdjrvIq9AjERwUYbGvGnua4';
+  const name = 'Grande Centre Point Pattaya';
+  const target = { placeId: id, text: { text: name } };
+  const other = { placeId: 'nearby', text: { text: 'Grande Centre Point Space Pattaya' } };
+  const wrong = { placeId: 'restaurant', text: { text: name } };
+  const reply = suggestions => ({ data: { suggestions } });
+  for (const [language, names] of Object.entries({
+    zh: ['芭堤雅格兰德中心点酒店','芭提雅格兰德中心点酒店','芭提雅大中心点酒店','芭堤雅大中心点酒店','芭提雅中心点大酒店'],
+    'zh-TW': ['芭達雅格蘭德中心點酒店','芭達雅大中心點酒店','芭達雅格蘭德中心點飯店','芭達雅中心點大飯店','芭提雅格蘭德中心點酒店'],
+    ru: ['Гранде Центр Поинт Паттайя','Гранд Центр Поинт Паттайя','Гранде Центр Пойнт Паттайя','Гранд Центр Пойнт Паттайя','Отель Гранд Центр Поинт Паттайя'],
+    ko: ['그란데센터포인트 파타야','그랜드 센터 포인트 파타야'],
+    ja: ['グランデ・センター・ポイント・パタヤ'], th: ['แกรนด์ เซนเตอร์ พอยต์ พัทยา'], en: ['Grand Center Point Pattaya'],
+  })) {
+    test(language + ' uses one English fallback and admits only the verified ID', async () => {
+      for (const input of names) {
+        const calls = [];
+        const service = new PlacesService(config, { async post(url, body, options) {
+          calls.push({ body, options });
+          return reply(calls.length === 1 ? [other] : [wrong, target, target]);
+        } });
+        const result = await service.autocomplete({ language, input });
+        assert.deepEqual(calls.map(c => c.body), [
+          { input, languageCode: language, includedRegionCodes: ['th'] },
+          { input: name, languageCode: 'en', includedRegionCodes: ['th'] },
+        ]);
+        assert.ok(calls[1].options.timeout > 0 && calls[1].options.timeout <= calls[0].options.timeout);
+        assert.deepEqual(result.predictions.map(p => p.placeId), [id, 'nearby']);
+      }
+    });
+  }
+
+  test('no repeat for a verified native hit or an unrelated query', async () => {
+    for (const input of ['芭達雅大中心點酒店', '芭達雅大中心點酒店餐廳', name]) {
+      const calls = [];
+      const service = new PlacesService(config, createHttpClient({ suggestions: [other, target] }, calls));
+      const result = await service.autocomplete({ language: 'zh-TW', input });
+      assert.equal(calls.length, 1);
+      assert.equal(result.predictions[0].placeId, input.endsWith('餐廳') ? 'nearby' : id);
+    }
+  });
+
+  test('wrong ID, missing hotel or failed optional fallback never substitutes another branch', async () => {
+    for (const fallback of [[], [wrong], null]) {
+      let n = 0;
+      const service = new PlacesService(config, { async post() {
+        if (++n === 1) return reply([other]);
+        if (!fallback) throw Error('timeout');
+        return reply(fallback);
+      } });
+      const result = await service.autocomplete({ language: 'zh', input: '芭堤雅格兰德中心点酒店' });
+      assert.deepEqual(result.predictions.map(p => p.placeId), ['nearby']);
+      assert.equal(n, 2);
+    }
+  });
+});
+
+test('eight hotel identities across all seven customer languages', async () => {
+  const languages = ['ko', 'en', 'ja', 'zh', 'zh-TW', 'th', 'ru'];
+  const fixtures = [
+    ["ChIJm3fTmwWWAjERWKKhI-eRcQM", "힐튼 파타야", "Hilton Pattaya", "ヒルトン パタヤ", "芭堤雅希尔顿酒店", "芭達雅希爾頓酒店", "ฮิลตัน พัทยา", "Хилтон Паттайя"],
+    ["ChIJs6CnycSY4jAR5cqJZjPOsgs", "만다린 오리엔탈 방콕", "Mandarin Oriental, Bangkok", "マンダリン オリエンタル バンコク", "曼谷文华东方酒店", "曼谷文華東方酒店", "แมนดาริน โอเรียนเต็ล กรุงเทพ", "Мандарин Ориентал Бангкок"],
+    ["ChIJJdjrvIq9AjERwUYbGvGnua4", "그란데 센터 포인트 파타야", "Grande Centre Point Pattaya", "グランデ センター ポイント パタヤ", "芭堤雅格兰德中心点酒店", "芭達雅格蘭德中心點酒店", "แกรนด์ เซนเตอร์ พอยต์ พัทยา", "Гранде Центр Поинт Паттайя"],
+    ["ChIJ0ZBzXf69AjERFCesMTFiFCA", "홀리데이 인 파타야", "Holiday Inn Pattaya", "ホリデイ イン パタヤ", "芭堤雅假日酒店", "芭達雅假日酒店", "ฮอลิเดย์ อินน์ พัทยา", "Холидей Инн Паттайя"],
+    ["ChIJQeBAPwSWAjERZ1R-C9zxC_c", "두짓타니 파타야", "Dusit Thani Pattaya", "デュシタニ パタヤ", "芭堤雅都喜天丽酒店", "芭達雅都喜天麗酒店", "ดุสิตธานี พัทยา", "Дусит Тани Паттайя"],
+    ["ChIJcf_j1C-Z4jARfDy3FlDr-Wc", "샹그릴라 방콕", "Shangri-La Bangkok", "シャングリラ バンコク", "曼谷香格里拉大酒店", "曼谷香格里拉大酒店", "แชงกรีลา กรุงเทพ", "Шангри Ла Бангкок"],
+    ["ChIJp8e_7NOY4jARN83NYCd7tVc", "더 페닌슐라 방콕", "The Peninsula Bangkok", "ザ ペニンシュラ バンコク", "曼谷半岛酒店", "曼谷半島酒店", "เดอะ เพนนินซูลา กรุงเทพ", "Пенинсула Бангкок"],
+    ["ChIJP5u9pGCZ4jARukuKPYb6FeY", "반얀트리 방콕", "Banyan Tree Bangkok", "バンヤンツリー バンコク", "曼谷悦榕庄", "曼谷悅榕莊", "บันยันทรี กรุงเทพ", "Баньян Три Бангкок"],
+  ];
+  for (const [placeId, ...queries] of fixtures) {
+    for (const [i, input] of queries.entries()) {
+      const calls = [];
+      const service = new PlacesService(config, { async post(url, body) {
+        calls.push(body);
+        const suggestions = body.input === queries[1] ? [{ placeId, text: { text: queries[1] } }] : [];
+        return { data: { suggestions } };
+      } });
+      const result = await service.autocomplete({ language: languages[i], input });
+      assert.equal(result.predictions[0]?.placeId, placeId, input);
+      assert.equal(calls.length, i === 1 ? 1 : 2);
+      assert.deepEqual(calls.at(-1), { input: queries[1], includedRegionCodes: ['th'], languageCode: 'en' });
+    }
   }
 });

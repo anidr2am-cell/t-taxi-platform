@@ -1,6 +1,7 @@
 const foreignDestination = require('../utils/foreignDestination');
 const inThailand = require('../utils/thailand');
 const { cities, rankPlaces } = require('../utils/placeRanking');
+const hotelAlias = require('../utils/hotelAlias');
 const axios = require('axios');
 const AppError = require('../utils/AppError');
 const HTTP_STATUS = require('../constants/httpStatus');
@@ -161,10 +162,10 @@ class PlacesService {
     this.ensureConfigured();
 
     try {
-      const lookup = (query, timeout) => this.httpClient.post(`${BASE_URL}/places:autocomplete`, {
+      const lookup = (query, timeout, languageCode = language) => this.httpClient.post(`${BASE_URL}/places:autocomplete`, {
         input: query,
         includedRegionCodes: ['th'],
-        languageCode: language,
+        languageCode,
       }, {
         timeout,
         headers: {
@@ -196,7 +197,22 @@ class PlacesService {
       const generic = hotelQuery && rows.length && rows.every(row =>
         !city.test(row.mainText + ' ' + row.secondaryText) ||
         !row.mainText.replace(city, '').trim() || /аэропорт|airport/iu.test(row.mainText));
-      if (language === 'ru' && /[а-яё]/iu.test(normalizedInput) &&
+      const hotel = hotelAlias(normalizedInput);
+      if (hotel) {
+        const remaining = TIMEOUT_MS - Math.ceil(performance.now() - started);
+        if (!rows.some(row => row.placeId === hotel.placeId) &&
+            normalizedInput !== hotel.english && remaining > 0) {
+          // Only the reviewed ID can supplement the original provider results.
+          try {
+            const extra = read(await lookup(hotel.english, remaining, 'en'));
+            const match = extra.find(row => row.placeId === hotel.placeId);
+            if (match) rows.push(match);
+          } catch (err) {
+            if (!rows.length) throw err;
+            this.logProviderFailure(this.mapRequestError(err).errorCode);
+          }
+        }
+      } else if (language === 'ru' && /[а-яё]/iu.test(normalizedInput) &&
           !/(?:таиланд|тайланд|thailand|ประเทศไทย)/iu.test(normalizedInput) &&
           (empty || generic)) {
         const expanded = hotelQuery && (!empty || /\s/u.test(normalizedInput.replace(city, '').trim()))
@@ -208,7 +224,12 @@ class PlacesService {
         }
       }
       const unique = [...new Map(rows.map(row => [row.placeId, row])).values()];
-      return { predictions: rankPlaces(unique, normalizedInput, providerNames).slice(0, 5) };
+      const ranked = rankPlaces(unique, normalizedInput, providerNames);
+      if (hotel) {
+        const position = ranked.findIndex(row => row.placeId === hotel.placeId);
+        if (position > 0) ranked.unshift(...ranked.splice(position, 1));
+      }
+      return { predictions: ranked.slice(0, 5) };
     } catch (err) {
       const mapped = this.mapRequestError(err);
       this.logProviderFailure(mapped.errorCode);
