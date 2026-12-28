@@ -1,5 +1,6 @@
 const foreignDestination = require('../utils/foreignDestination');
 const inThailand = require('../utils/thailand');
+const { cities, rankPlaces } = require('../utils/placeRanking');
 const axios = require('axios');
 const AppError = require('../utils/AppError');
 const HTTP_STATUS = require('../constants/httpStatus');
@@ -33,18 +34,6 @@ function localizePlace(place, language, field) {
     return { ...place, mainText: label, description, secondaryText: taiwanText(place.secondaryText) };
   }
   return { ...place, name: label };
-}
-
-const cities = [
-  /bangkok|бангкок|กรุงเทพ|방콕|バンコク|曼谷/iu,
-  /patt?aya|патта?й?я|พัทยา|파타야|パタヤ|芭[提達达堤]雅/iu,
-  /phuket|пхукет|ภูเก็ต|푸켓|プーケット|普吉|布吉/iu,
-];
-
-function rankPlaces(rows, city) {
-  if (!city) return rows;
-  const score = row => Number(city.test(row.secondaryText)) * 2 + Number(city.test(row.mainText));
-  return rows.sort((a, b) => score(b) - score(a));
 }
 
 class PlacesService {
@@ -190,8 +179,13 @@ class PlacesService {
 
       const started = performance.now();
       const city = cities.find(pattern => pattern.test(normalizedInput));
+      const providerNames = new Map();
       const read = response => (response.data?.suggestions ?? [])
-        .map(item => localizePlace(this.normalizePrediction(item), language, 'mainText'))
+        .map(item => {
+          const row = this.normalizePrediction(item);
+          providerNames.set(row.placeId, row.mainText);
+          return localizePlace(row, language, 'mainText');
+        })
         .filter(row => row.placeId);
       const first = await lookup(normalizedInput, TIMEOUT_MS);
       const rows = read(first);
@@ -214,7 +208,7 @@ class PlacesService {
         }
       }
       const unique = [...new Map(rows.map(row => [row.placeId, row])).values()];
-      return { predictions: rankPlaces(unique, city).slice(0, 5) };
+      return { predictions: rankPlaces(unique, normalizedInput, providerNames).slice(0, 5) };
     } catch (err) {
       const mapped = this.mapRequestError(err);
       this.logProviderFailure(mapped.errorCode);
