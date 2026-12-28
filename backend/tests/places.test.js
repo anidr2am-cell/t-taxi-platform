@@ -42,7 +42,7 @@ describe('Places routes', () => {
       location: { latitude: 12.9348, longitude: 100.8826 },
     }, calls)));
 
-    for (const language of ['ko', 'en', 'ja', 'zh', 'zh-TW', 'zh-tw', 'th']) {
+    for (const language of ['ko', 'en', 'ja', 'zh', 'zh-TW', 'zh-tw', 'th', 'ru']) {
       const expected = language === 'zh-tw' ? 'zh-TW' : language;
       await request(app).get('/api/v1/places/autocomplete').query({ input: 'Hilton', language }).expect(200);
       assert.equal(calls.pop().body.languageCode, expected);
@@ -182,5 +182,62 @@ describe('Places routes', () => {
     assert.equal(calls[0].url, 'https://places.googleapis.com/v1/places/place-1');
     assert.equal(calls[0].options.params.languageCode, 'ko');
     assert.equal(calls[0].options.headers['X-Goog-Api-Key'], 'test-google-key');
+  });
+});
+
+describe('Russian Places autocomplete', () => {
+  const hotel = { placePrediction: { placeId: 'original-id', text: { text: 'Hilton Pattaya' } } };
+
+  test('empty results retry once with a country hint, preserving the provider ID and timeout budget', async () => {
+    for (const first of [{}, { suggestions: [] }]) {
+      const calls = [];
+      const service = new PlacesService(config, {
+        async post(url, body, options) {
+          calls.push({ body, options });
+          return { data: calls.length === 1 ? first : { suggestions: [hotel] } };
+        },
+      });
+      container.register('placesService', () => service);
+      const res = await request(app).get('/api/v1/places/autocomplete')
+        .query({ language: 'ru', input: ' Хилтон Паттайя ' }).expect(200);
+      assert.deepEqual(calls.map(c => c.body), [
+        { input: 'Хилтон Паттайя', languageCode: 'ru' },
+        { input: 'Хилтон Паттайя Таиланд', languageCode: 'ru' },
+      ]);
+      assert.ok(calls[1].options.timeout > 0 && calls[1].options.timeout <= calls[0].options.timeout);
+      assert.equal(res.body.data.predictions[0].placeId, 'original-id');
+    }
+  });
+
+  test('nonempty first results, other languages, Latin script and country-qualified queries never retry', async () => {
+    for (const [input, language, suggestions] of [
+      ['Хилтон Паттайя', 'ru', [hotel]], ['Хилтон Паттайя', 'en', []],
+      ['Hilton Pattaya', 'ru', []], ['Хилтон ТАИЛАНД', 'ru', []],
+      ['Хилтон Тайланд', 'ru', []], ['Хилтон Thailand', 'ru', []],
+      ['я'.repeat(200), 'ru', []],
+    ]) {
+      const calls = [];
+      const service = new PlacesService(config, createHttpClient({ suggestions }, calls));
+      const result = await service.autocomplete({ input, language });
+      assert.equal(result.predictions.length, suggestions.length);
+      assert.equal(calls.length, 1);
+    }
+  });
+
+  test('no loop for an unknown place or retry on upstream errors', async () => {
+    const calls = [];
+    const input = { input: 'Хилтон Паттая', language: 'ru' };
+    const service = new PlacesService(config, createHttpClient({}, calls));
+    assert.deepEqual(await service.autocomplete(input), { predictions: [] });
+    assert.equal(calls.length, 2);
+    for (const failAt of [1, 2]) {
+      let count = 0;
+      const broken = new PlacesService(config, { async post() {
+        if (++count === failAt) throw new Error('upstream');
+        return { data: {} };
+      } });
+      await assert.rejects(broken.autocomplete(input));
+      assert.equal(count, failAt);
+    }
   });
 });
