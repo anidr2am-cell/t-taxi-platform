@@ -30,9 +30,27 @@ if(out)fs.mkdirSync(out,{recursive:true});
   const initial=page.url();
   assert.equal(await page.locator('.map-art').evaluate(e=>e.naturalWidth>0),true);
   if(await page.locator('#cookie-deny').isVisible()){
-    const banner=await page.locator('#cookie-banner').boundingBox();
-    const action=await page.locator('.primary-action').boundingBox();
-    assert.ok(action.y+action.height<=banner.y,lang+' cookie covers action');
+    for(const width of [360,390,430,1280]){
+      await page.setViewportSize({width,height:844});
+      await page.waitForTimeout(150);
+      const checks=await page.evaluate(language=>{
+        function reachable(selector){
+          const el=document.querySelector(selector),box=el.getBoundingClientRect();
+          return box.height>=44 && box.top>=0 && box.bottom<=innerHeight &&
+            [.1,.5,.9].every(f=>el.contains(document.elementFromPoint(box.left+box.width/2,box.top+box.height*f)));
+        }
+        const link=document.querySelector('#hero-support a');
+        return [
+          reachable('.primary-action')||reachable('#mobile-booking-bar button'),
+          reachable('#hero-support a')||reachable('#mobile-booking-bar a'),
+          link.querySelector('img').naturalWidth>0,
+          link.pathname==='/support' && new URL(link.href).searchParams.get('lang')===language,
+          reachable('#cookie-deny')&&reachable('#cookie-accept'),
+        ];
+      },lang);
+      assert.ok(checks.every(Boolean),lang+' '+width+' CTA/help/icon/link/consent '+checks);
+    }
+    await page.setViewportSize({width:390,height:844});
     await page.click('#cookie-deny');
   }
   await page.selectOption('#airport-from','BKK');

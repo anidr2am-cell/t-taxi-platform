@@ -120,8 +120,21 @@ endpoints[side]=place('place:'+id,displayName,d.formattedAddress||d.formatted_ad
  document.querySelectorAll('a[href="#fares"]').forEach(a=>a.addEventListener('click',()=>{document.getElementById('fares').open=true;}));
  revealSection();
  const bar=document.querySelector('#mobile-booking-bar');
- function updateChrome(){const cookie= banner.hidden?0:banner.getBoundingClientRect().height;document.documentElement.style.setProperty('--cookie-height',Math.ceil(cookie)+'px');const vv=window.visualViewport;const keyboard=!!vv&&vv.height<document.documentElement.clientHeight*0.78&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName||'');document.body.classList.toggle('keyboard-open',keyboard);const rect=form.querySelector('.primary-action').getBoundingClientRect();bar.classList.toggle('is-obscured',rect.top>=0&&rect.bottom<=(vv?.height||innerHeight)-cookie);}
- new ResizeObserver(updateChrome).observe(banner);new MutationObserver(updateChrome).observe(banner,{attributes:true,attributeFilter:['hidden']});window.addEventListener('scroll',updateChrome,{passive:true});window.addEventListener('resize',updateChrome);window.visualViewport?.addEventListener('resize',updateChrome);document.addEventListener('focusin',updateChrome);document.addEventListener('focusout',()=>setTimeout(updateChrome,100));updateChrome();
+ function updateChrome(){
+  const cookie=banner.hidden?0:banner.getBoundingClientRect().height;
+  document.documentElement.style.setProperty('--cookie-height',Math.ceil(cookie)+'px');
+  const vv=window.visualViewport;
+  const keyboard=!!vv&&vv.height<document.documentElement.clientHeight*0.78&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName||'');
+  document.body.classList.toggle('keyboard-open',keyboard);
+  const main=form.querySelector('.primary-action').getBoundingClientRect();
+  const help=form.querySelector('#hero-support').getBoundingClientRect();
+  const bottom=(vv?.height||innerHeight)-cookie;
+  const editing=!!form.querySelector('.route-field:focus-within');
+  const visible=main.top>=0 && main.bottom<=bottom && (help.bottom<=bottom || !window.matchMedia('(max-width:760px)').matches);
+  bar.classList.toggle('is-obscured',keyboard || editing || visible);
+  bar.classList.toggle('show-help',help.bottom>bottom && main.top>=0);
+ }
+ const observer=new ResizeObserver(updateChrome);observer.observe(banner);observer.observe(form);new MutationObserver(updateChrome).observe(banner,{attributes:true,attributeFilter:['hidden']});window.addEventListener('scroll',updateChrome,{passive:true});window.addEventListener('resize',updateChrome);window.visualViewport?.addEventListener('resize',updateChrome);document.addEventListener('focusin',updateChrome);document.addEventListener('focusout',()=>setTimeout(updateChrome,100));updateChrome();
 
  requestAnimationFrame(()=>setTimeout(refresh,0));
 })();
