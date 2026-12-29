@@ -1,7 +1,7 @@
 const foreignDestination = require('../utils/foreignDestination');
 const inThailand = require('../utils/thailand');
 const { cities, rankPlaces } = require('../utils/placeRanking');
-const hotelAlias = require('../utils/hotelAlias');
+const { hotelAlias, displayHotel } = require('../utils/hotelAlias');
 const axios = require('axios');
 const AppError = require('../utils/AppError');
 const HTTP_STATUS = require('../constants/httpStatus');
@@ -10,12 +10,6 @@ const logger = require('../utils/logger');
 
 const BASE_URL = 'https://places.googleapis.com/v1';
 const TIMEOUT_MS = 5000;
-
-// Google can return Simplified Chinese predictions and English details for
-// the same place. Keep reviewed Taiwan names scoped to exact provider IDs.
-const taiwanNames = new Map([
-  ['ChIJm3fTmwWWAjERWKKhI-eRcQM', '芭達雅希爾頓酒店'],
-]);
 
 let convertToTraditional;
 function taiwanText(text) {
@@ -27,7 +21,7 @@ function taiwanText(text) {
 function localizePlace(place, language, field) {
   if (language !== 'zh-TW') return place;
   const original = place[field];
-  const label = original.trim() && (taiwanNames.get(place.placeId) || taiwanText(original));
+  const label = original.trim() && taiwanText(original);
   if (field === 'mainText') {
     const description = original && place.description.startsWith(original)
       ? label + taiwanText(place.description.slice(original.length))
@@ -229,7 +223,7 @@ class PlacesService {
         const position = ranked.findIndex(row => row.placeId === hotel.placeId);
         if (position > 0) ranked.unshift(...ranked.splice(position, 1));
       }
-      return { predictions: ranked.slice(0, 5) };
+      return { predictions: ranked.slice(0, 5).map(row => displayHotel(row, language, 'mainText')) };
     } catch (err) {
       const mapped = this.mapRequestError(err);
       this.logProviderFailure(mapped.errorCode);
@@ -261,7 +255,7 @@ class PlacesService {
           statusCode: HTTP_STATUS.BAD_REQUEST, errorCode: ERROR_CODES.VALIDATION_ERROR,
         });
       }
-      return localizePlace(details, language, 'name');
+      return displayHotel(localizePlace(details, language, 'name'), language, 'name');
     } catch (err) {
       const mapped = this.mapRequestError(err);
       this.logProviderFailure(mapped.errorCode);

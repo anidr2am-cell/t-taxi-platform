@@ -336,7 +336,10 @@ test('exact hotel outranks a stronger address match in all locales before trunca
     const service = new PlacesService(config, createHttpClient({ suggestions }, calls));
     const { predictions } = await service.autocomplete({ language, input: ' ＨＩＬＴＯＮ   pattaya ' });
     assert.deepEqual(predictions.map(p => p.placeId), [hotel,'garden','other','a','b']);
-    assert.equal(predictions[0].mainText, language === 'zh-TW' ? '芭達雅希爾頓酒店' : 'Hilton Pattaya');
+    assert.equal(predictions[0].mainText, {
+      ko: '힐튼 파타야', en: 'Hilton Pattaya', ja: 'ヒルトン パタヤ', th: 'ฮิลตัน พัทยา',
+      ru: 'Хилтон Паттайя', zh: '芭提雅希尔顿酒店', 'zh-TW': '芭達雅希爾頓酒店',
+    }[language]);
     assert.equal(calls.length, 1);
   }
 });
@@ -413,7 +416,7 @@ describe('verified hotel aliases', () => {
   });
 });
 
-test('eight hotel identities across all seven customer languages', async () => {
+test('eight hotel identities and consistent search and detail labels across all seven customer languages', async () => {
   const languages = ['ko', 'en', 'ja', 'zh', 'zh-TW', 'th', 'ru'];
   const fixtures = [
     ["ChIJm3fTmwWWAjERWKKhI-eRcQM", "힐튼 파타야", "Hilton Pattaya", "ヒルトン パタヤ", "芭堤雅希尔顿酒店", "芭達雅希爾頓酒店", "ฮิลตัน พัทยา", "Хилтон Паттайя"],
@@ -432,11 +435,45 @@ test('eight hotel identities across all seven customer languages', async () => {
         calls.push(body);
         const suggestions = body.input === queries[1] ? [{ placeId, text: { text: queries[1] } }] : [];
         return { data: { suggestions } };
+      }, async get(url, options) {
+        assert.ok(url.endsWith('/' + placeId));
+        assert.equal(options.params.languageCode, languages[i]);
+        return { data: {
+          id: placeId, displayName: { text: queries[1] }, formattedAddress: 'Provider address',
+          addressComponents: [{ types: ['country'], shortText: 'TH' }],
+          location: { latitude: 12.9348521, longitude: 100.8826471 },
+        } };
       } });
       const result = await service.autocomplete({ language: languages[i], input });
+      const expected = input === '芭堤雅希尔顿酒店' ? '芭提雅希尔顿酒店' : input;
+      assert.equal(result.predictions[0].mainText, expected);
+      assert.equal(result.predictions[0].description, expected);
+      const details = await service.details({ language: languages[i], placeId });
+      assert.deepEqual(details, {
+        placeId, name: expected, formattedAddress: 'Provider address', lat: 12.9348521, lng: 100.8826471,
+      });
       assert.equal(result.predictions[0]?.placeId, placeId, input);
       assert.equal(calls.length, i === 1 ? 1 : 2);
       assert.deepEqual(calls.at(-1), { input: queries[1], includedRegionCodes: ['th'], languageCode: 'en' });
     }
   }
+});
+
+test('English query uses the selected UI language; a same-name branch keeps its own label', async () => {
+  const name = 'Grande Centre Point Pattaya';
+  const id = 'ChIJJdjrvIq9AjERwUYbGvGnua4';
+  const suggestions = ['another-id', id].map(placeId => ({
+    placeId, text: { text: name + ', Pattaya' },
+    structuredFormat: { mainText: { text: name }, secondaryText: { text: 'Pattaya' } },
+  }));
+  const calls = [];
+  const service = new PlacesService(config, createHttpClient({ suggestions }, calls));
+  const result = await service.autocomplete({ language: 'ru', input: name });
+  assert.deepEqual(result.predictions.map(p => [p.placeId, p.mainText, p.description]), [
+    [id, 'Гранде Центр Поинт Паттайя', 'Гранде Центр Поинт Паттайя, Pattaya'],
+    ['another-id', name, name + ', Pattaya'],
+  ]);
+  assert.equal(calls.length, 1);
+  const otherLanguage = await service.autocomplete({ language: 'fr', input: name });
+  assert.equal(otherLanguage.predictions[0].mainText, name);
 });
