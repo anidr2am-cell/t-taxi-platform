@@ -4,12 +4,15 @@ description: 수완나품 공항 도착 후 7번 게이트에서 기사를 만�
 slug: suvarnabhumi-airport-pickup-guide
 lang: ko
 category: airport
+bookingService: AIRPORT_PICKUP
 translationKey: suvarnabhumi-airport-pickup-guide
 date: 2026-10-01
-updated: 2026-10-28
+updated: 2026-12-29
 ---
 
 수완나품 공항 픽업을 예약했다면 도착 전에 미팅 장소와 배정 차량을 확인해 두세요. TRider 픽업은 수완나품 공항 **7번 게이트**에서 기사를 만나며, 자세한 만남 안내는 예약 후 확인할 수 있습니다.
+
+아직 차량을 고르는 중이라면 [수완나품에서 파타야까지 택시 요금](/blog/suvarnabhumi-to-pattaya) 또는 [방콕 공항 픽업 예약 방법](/blog/thailand-airport-taxi-booking-guide)을 먼저 확인하세요.
 
 ## 도착 전에 확인할 것
 

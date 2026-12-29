@@ -7,7 +7,7 @@ category: airport
 bookingService: AIRPORT_DROPOFF
 translationKey: pattaya-to-airport-transfer
 date: 2026-10-08
-updated: 2026-12-24
+updated: 2026-12-29
 related:
   - suvarnabhumi-to-pattaya
   - don-mueang-to-pattaya
@@ -16,7 +16,7 @@ related:
 
 **파타야 숙소에서 공항으로** 출발한다면 항공권의 출발 공항과 체크아웃 시간을 확인하고 [귀국 샌딩 요금 확인 및 신청](/booking?service=AIRPORT_DROPOFF&lang=ko)을 선택하세요.
 
-**공항에서 파타야로** 가시나요? 도착 공항에 맞춰 [수완나품 픽업](/blog/suvarnabhumi-to-pattaya) 또는 [돈므앙 픽업](/blog/don-mueang-to-pattaya)을 확인하세요.
+**태국에 도착하는 날이라면** [수완나품 공항에서 파타야까지 택시 요금·픽업 예약](/blog/suvarnabhumi-to-pattaya) 또는 [돈므앙에서 파타야까지 픽업 예약](/blog/don-mueang-to-pattaya)을 선택하세요. 아래는 귀국하는 날의 안내입니다.
 
 ## 내 항공편의 출발 공항부터 확인하세요
 
