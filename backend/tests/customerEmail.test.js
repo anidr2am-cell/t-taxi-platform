@@ -19,8 +19,31 @@ for(const locale of ['ko','en','th','ja','zh'])for(const type of CUSTOMER_TYPES)
   if(type==='TRIP_COMPLETED')assert(!r.text.includes('g.page')&&!r.text.includes(t.google.split(':')[0])&&!r.text.includes(t.review.split('\n')[1]));
  });
 }
-for(const locale of ['ko','en','th','ja','zh'])test(`review copy matches PR152 and no gating: ${locale}`,()=>{
- const dart=fs.readFileSync(path.join(__dirname,'../../frontend/lib/l10n/app_localizations.dart'),'utf8');assert(dart.includes(JSON.stringify(copy[locale].review)));assert(dart.includes(JSON.stringify(copy[locale].google)));
+// Automated emails retain PR152 copy independently of manual admin messages.
+const emailReviewCopy={
+  "ko": [
+    "T-Rider를 이용해 주셔서 감사합니다 😊\n이번 이동은 어떠셨나요? 짧은 후기를 남겨 주시면 큰 힘이 됩니다.\n{googleLine}예약 조회에서 별점 남기기: {bookingUrl}",
+    "구글 리뷰: {googleUrl}"
+  ],
+  "en": [
+    "Thank you for choosing T-Rider 😊\nHow was your ride? A short review would mean a lot to us.\n{googleLine}Rate your ride on the booking lookup page: {bookingUrl}",
+    "Google review: {googleUrl}"
+  ],
+  "th": [
+    "ขอบคุณที่ใช้บริการ T-Rider 😊\nการเดินทางครั้งนี้เป็นอย่างไรบ้าง? ความคิดเห็นสั้น ๆ ของคุณเป็นกำลังใจสำคัญให้เรา\n{googleLine}ให้คะแนนการเดินทางผ่านหน้าตรวจสอบการจอง: {bookingUrl}",
+    "รีวิว Google: {googleUrl}"
+  ],
+  "ja": [
+    "T-Riderをご利用いただきありがとうございます 😊\n今回のご乗車はいかがでしたか？短いご感想をお寄せいただけると励みになります。\n{googleLine}予約確認ページで評価する：{bookingUrl}",
+    "Googleの口コミ：{googleUrl}"
+  ],
+  "zh": [
+    "感谢您选择T-Rider 😊\n这次乘车体验如何？您的简短评价将给予我们很大的支持。\n{googleLine}在预订查询页面为行程评分：{bookingUrl}",
+    "Google评价：{googleUrl}"
+  ]
+};
+for(const locale of Object.keys(emailReviewCopy))test(`automated email retains PR152 copy and no gating: ${locale}`,()=>{
+ assert.deepEqual([copy[locale].review,copy[locale].google],emailReviewCopy[locale]);
  const first=renderCustomerEmail({...base,booking_metadata:{locale},rating:1,review_submitted:true},{googleReviewUrl:'https://g.page/r/test/review'});
  const high=renderCustomerEmail({...base,booking_metadata:{locale},rating:5},{googleReviewUrl:'https://g.page/r/test/review'});assert.deepEqual(first,high);
  assert(first.text.indexOf('https://g.page')<first.text.indexOf('/booking/lookup'));
