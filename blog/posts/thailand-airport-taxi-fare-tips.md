@@ -7,12 +7,12 @@ category: travel
 translationKey: thailand-airport-taxi-fare-tips
 date: 2026-10-01
 updated: 2026-12-30
+travellerQuestion: "기본요금보다 결제할 금액이 큰 이유는 무엇인가요?"
+travellerAnswer: "공항 픽업 기본요금에는 통행료·공항 주차비·항공편 지연 대기가 포함됩니다. 먼저 호텔의 정확한 주소에 따른 거리 추가요금을 확인하고, 선택 옵션과 태국 픽업일의 차종별 특수기간 할증을 차례로 확인하세요. 왕복이라면 가는 날과 오는 날을 각각 비교하세요."
 related:
   - suvarnabhumi-to-pattaya
   - trider-airport-transfer-faq
 ---
-
-처음 태국에 도착하면 공항에서 목적지까지 얼마를 내야 하는지 바로 판단하기 어려울 수 있습니다. 차량에 타기 전에 요금에 무엇이 포함되는지 확인하면 예상하지 못한 추가 비용 때문에 당황하는 일을 줄일 수 있습니다.
 
 파타야 공항택시 예약은 이동 방향에 따라 시작 화면이 다릅니다. [공항에서 숙소로 픽업 신청](/booking?service=AIRPORT_PICKUP&lang=ko) 또는 [숙소에서 공항으로 샌딩 신청](/booking?service=AIRPORT_DROPOFF&lang=ko)을 선택하세요. 입력 순서는 [태국 공항택시 한국어 예약 안내](/blog/thailand-airport-taxi-booking-guide)에서 확인하세요.
 

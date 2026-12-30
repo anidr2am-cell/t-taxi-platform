@@ -93,6 +93,12 @@ abstract final class MarketingAttributionSanitizer {
     'bing.com': 'bing',
     'yandex.ru': 'yandex',
     'yandex.com': 'yandex',
+    'chatgpt.com': 'chatgpt',
+    'chat.openai.com': 'chatgpt',
+    'claude.ai': 'claude',
+    'gemini.google.com': 'gemini',
+    'perplexity.ai': 'perplexity',
+    'www.perplexity.ai': 'perplexity',
   };
 
   static bool _looksLikePii(String value) {

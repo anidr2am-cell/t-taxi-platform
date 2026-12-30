@@ -171,3 +171,33 @@ test('delayed consent carries only a known channel in a same-site fragment',()=>
     assert.equal(new URL(x.api.decorateUrl('/booking')).hash,'');
   }
 });
+
+test('AI referrals use exact hosts, respect consent and yield to explicit campaign tags', () => {
+  for (const [host, source] of Object.entries({
+    'chatgpt.com':'chatgpt', 'chat.openai.com':'chatgpt', 'claude.ai':'claude',
+    'gemini.google.com':'gemini', 'perplexity.ai':'perplexity', 'www.perplexity.ai':'perplexity',
+  })) {
+    const referrer = 'https://' + host + '/private-thread?prompt=secret';
+    const {storage, api} = page('https://trider.taxi/blog/suvarnabhumi-to-pattaya', {referrer});
+    assert.equal(storage.size, 0);
+    assert.equal(new URL(api.decorateUrl('/booking')).hash, '#tride_ref=' + source);
+    storage.set('tride_analytics_consent', 'granted');
+    api.capture();
+    for (const key of [first, last]) {
+      const touch = JSON.parse(storage.get(key));
+      assert.equal(touch.source, source);
+      assert.equal(touch.medium, 'referral');
+      assert.equal(touch.referrer_host, host);
+      assert.doesNotMatch(storage.get(key), /private-thread|secret/);
+    }
+    page('https://trider.taxi/en/?utm_source=partner', {referrer, storage});
+    assert.equal(JSON.parse(storage.get(last)).source, 'partner');
+    assert.equal(JSON.parse(storage.get(first)).source, source);
+    storage.set('tride_analytics_consent','denied');
+    api.capture();
+    assert.ok(!storage.has(last) && !storage.has(first));
+    assert.equal(new URL(api.decorateUrl('/booking')).hash, '');
+    const spoof = page('https://trider.taxi/', {referrer:'https://' + host + '.example/'});
+    assert.equal(new URL(spoof.api.decorateUrl('/booking')).hash, '');
+  }
+});

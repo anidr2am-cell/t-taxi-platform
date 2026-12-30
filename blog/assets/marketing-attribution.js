@@ -70,6 +70,12 @@
     'bing.com': 'bing',
     'yandex.ru': 'yandex',
     'yandex.com': 'yandex',
+    'chatgpt.com': 'chatgpt',
+    'chat.openai.com': 'chatgpt',
+    'claude.ai': 'claude',
+    'gemini.google.com': 'gemini',
+    'perplexity.ai': 'perplexity',
+    'www.perplexity.ai': 'perplexity',
   }));
   // A fragment is not sent in the HTTP request. Never relay paths, queries
   // or user identifiers. Accept a relay only from another customer page.

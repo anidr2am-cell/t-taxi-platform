@@ -3,6 +3,41 @@ import 'package:frontend/core/analytics/analytics_consent.dart';
 import 'package:frontend/core/analytics/marketing_attribution.dart';
 
 void main() {
+  test('AI referral reaches booking and analytics only with consent', () {
+    for (final entry in {
+      'chatgpt.com': 'chatgpt',
+      'chat.openai.com': 'chatgpt',
+      'claude.ai': 'claude',
+      'gemini.google.com': 'gemini',
+      'perplexity.ai': 'perplexity',
+      'www.perplexity.ai': 'perplexity',
+    }.entries) {
+      for (final relay in [false, true]) {
+        final c = MarketingAttributionCoordinator(
+          service: MarketingAttributionService(InMemoryMarketingAttributionStorage()),
+        );
+        c.captureLanding(
+          uri: Uri.parse('https://trider.taxi/booking').replace(
+            fragment: relay ? 'tride_ref=${entry.value}' : null,
+          ),
+          documentReferrer: relay
+              ? 'https://trider.taxi/blog/suvarnabhumi-to-pattaya'
+              : 'https://${entry.key}/private-thread?prompt=secret',
+          analyticsGranted: false,
+          analyticsDenied: false,
+        );
+        expect(c.snapshotForBooking(), isNull);
+        c.onAnalyticsGranted();
+        final snapshot = c.snapshotForBooking()!;
+        expect(snapshot.analyticsParams()['traffic_source'], entry.value);
+        expect(snapshot.toApiJson()['lastTouch']['source'], entry.value);
+        expect(snapshot.toApiJson().toString(), isNot(contains('private-thread')));
+        c.onAnalyticsDenied();
+        expect(c.snapshotForBooking(), isNull);
+      }
+    }
+  });
+
   test('internal handoff persists only after consent and does not invent source', () {
     final c = MarketingAttributionCoordinator(service:
         MarketingAttributionService(InMemoryMarketingAttributionStorage()));

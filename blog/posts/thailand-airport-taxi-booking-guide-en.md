@@ -7,6 +7,8 @@ category: airport
 translationKey: thailand-airport-taxi-booking-guide
 date: 2026-10-19
 updated: 2026-12-30
+travellerQuestion: "I leave on Friday and land after midnight. Which date should I enter?"
+travellerAnswer: "Use Friday for the flight departure search and Saturday for arrival in Thailand. For manual entry, use the local arrival time printed on the ticket. Check the airport code and pickup date before submitting, then check your booking status for confirmation."
 related:
   - thailand-airport-taxi-fare-tips-en
   - trider-airport-transfer-faq-en
