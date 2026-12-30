@@ -2,7 +2,34 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:frontend/core/analytics/analytics_consent.dart';
 import 'package:frontend/core/analytics/marketing_attribution.dart';
 
+class UnwritableStorage extends InMemoryMarketingAttributionStorage {
+  @override
+  void write(String key, String value) {}
+}
+
 void main() {
+  test('consented source survives failed writes for this page only', () {
+    for (final early in [true, false]) {
+      final store = UnwritableStorage();
+      final c = MarketingAttributionCoordinator(
+        service: MarketingAttributionService(store),
+      );
+      c.captureLanding(
+        uri: Uri.parse('https://trider.taxi/booking?utm_source=naver'),
+        analyticsGranted: early,
+        analyticsDenied: false,
+      );
+      if (!early) {
+        expect(c.snapshotForBooking(), isNull);
+        c.onAnalyticsGranted();
+      }
+      expect(c.snapshotForBooking()?.firstTouch?.source, 'naver');
+      expect(MarketingAttributionService(store).readSnapshot().isEmpty, isTrue);
+      c.onAnalyticsDenied();
+      expect(c.snapshotForBooking(), isNull);
+    }
+  });
+
   test('AI referral reaches booking and analytics only with consent', () {
     for (final entry in {
       'chatgpt.com': 'chatgpt',

@@ -287,6 +287,8 @@ class MarketingAttributionService {
   static const lastTouchKey = 'tride_marketing_last_touch';
 
   final MarketingAttributionStorage _storage;
+  // Page-local only. Never used to infer consent or persist across reloads.
+  final _failedWrites = <String, String>{};
 
   MarketingAttributionSnapshot readSnapshot({DateTime? now}) {
     final effectiveNow = now ?? DateTime.now().toUtc();
@@ -297,6 +299,7 @@ class MarketingAttributionService {
   }
 
   void clearAll() {
+    _failedWrites.clear();
     _storage.remove(firstTouchKey);
     _storage.remove(lastTouchKey);
   }
@@ -421,12 +424,12 @@ class MarketingAttributionService {
   }
 
   MarketingTouch? _readTouch(String key, DateTime now) {
-    final raw = _storage.read(key);
+    final raw = _failedWrites[key] ?? _storage.read(key);
     if (raw == null || raw.isEmpty) return null;
     try {
       final decoded = jsonDecode(raw);
       if (decoded is! Map<String, dynamic>) {
-        _storage.remove(key);
+        _discard(key);
         return null;
       }
       final touch = MarketingTouch.fromJson(decoded);
@@ -435,12 +438,12 @@ class MarketingAttributionService {
           RegExp(
             r'^/(admin|driver|auth|account|my-bookings)(/|$)',
           ).hasMatch(touch.landingPage ?? '')) {
-        _storage.remove(key);
+        _discard(key);
         return null;
       }
       return touch;
     } catch (_) {
-      _storage.remove(key);
+      _discard(key);
       return null;
     }
   }
@@ -458,7 +461,18 @@ class MarketingAttributionService {
       capturedAt: touch.capturedAt,
       expiresAt: touch.expiresAt ?? _expiresAt(now),
     );
-    _storage.write(key, jsonEncode(payload.toJson()));
+    final encoded = jsonEncode(payload.toJson());
+    _storage.write(key, encoded);
+    if (_storage.read(key) != encoded) {
+      _failedWrites[key] = encoded;
+    } else {
+      _failedWrites.remove(key);
+    }
+  }
+
+  void _discard(String key) {
+    _failedWrites.remove(key);
+    _storage.remove(key);
   }
 
   static String _expiresAt(DateTime from) {
