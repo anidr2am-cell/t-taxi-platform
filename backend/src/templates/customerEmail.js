@@ -28,9 +28,11 @@ function isCustomerEmail(notification) {
     : notification.recipient_type === 'GUEST_BOOKING' || notification.recipient_user_role === 'CUSTOMER';
   return CUSTOMER_TYPES.includes(notification.type) && customerAudience;
 }
-function httpsUrl(value) {
-  try { const url = new URL(value); return url.protocol === 'https:' && !url.username && !url.password ? url.href : ''; }
-  catch { return ''; }
+// Match the review destinations accepted by the manual admin card.
+function googleReviewLink(value) {
+  if (typeof value !== 'string') return '';
+  const link = value.trim();
+  return /^https:\/\/(?:g\.page\/r\/[a-zA-Z0-9_-]+\/review\/?|search\.google\.com\/local\/writereview\?placeid=[a-zA-Z0-9_-]+)$/.test(link) ? link : '';
 }
 function bangkokDateTime(value) {
   const ms = parseServiceDateTimeToMs(value);
@@ -58,11 +60,14 @@ function renderCustomerEmail(notification, { origin = 'https://trider.taxi', goo
   bookingUrl.searchParams.set('lang', locale);
   const supportUrl = new URL('/support', base);
   supportUrl.searchParams.set('lang', locale);
-  const googleUrl = httpsUrl(googleReviewUrl);
+  const googleUrl = googleReviewLink(googleReviewUrl);
   const review = isTripEndEmail(notification) || notification.type==='REVIEW_REQUESTED';
-  const body = review ? t.review
-    .replace('{googleLine}', googleUrl ? `${t.google.replace('{googleUrl}', googleUrl)}\n` : '')
-    .replace('{bookingUrl}', bookingUrl.href) : template.body;
+  let body = template.body;
+  if (review) {
+    body = googleUrl
+      ? [t.thanks, t.review, t.google.replace('{googleUrl}', googleUrl)].join('\n')
+      : t.thanks;
+  }
   const pickup = bangkokDateTime(notification.scheduled_pickup_at);
   const route = [notification.origin_address, notification.destination_address].filter(Boolean).join(' → ');
   const rawAmount = notification.booking_total_amount;

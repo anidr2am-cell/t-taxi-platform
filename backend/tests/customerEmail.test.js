@@ -16,39 +16,38 @@ for(const locale of ['ko','en','th','ja','zh'])for(const type of CUSTOMER_TYPES)
   if(type==='TRIP_ENDED')assert(r.subject.includes('T-Rider'));else assert.equal(r.subject,t.messages[type].subject);assert(r.text.includes(t.fare));assert(r.text.includes(t.cancel));assert(r.text.includes(t.payment));assert(r.text.includes(t.support));
   assert(r.text.includes('2026-10-15 23:30'));assert(r.text.includes('1,000 '+t.currency));assert(r.text.includes('lang='+locale));assert(r.html.includes('lang="'+locale+'"'));
   for(const secret of ['PHONE_CANARY','EMAIL_CANARY','DRIVER_PHONE_CANARY','ID_CANARY','PAYLOAD_CANARY','UNTRUSTED_BODY','SETTLEMENT_PENDING'])assert(!r.text.includes(secret)&&!r.html.includes(secret));
-  if(type==='TRIP_COMPLETED')assert(!r.text.includes('g.page')&&!r.text.includes(t.google.split(':')[0])&&!r.text.includes(t.review.split('\n')[1]));
+  if(type==='TRIP_COMPLETED')assert(!r.text.includes('g.page')&&!r.text.includes(t.google.split(':')[0])&&!r.text.includes(t.review));
  });
 }
-// Automated emails retain PR152 copy independently of manual admin messages.
-const emailReviewCopy={
-  "ko": [
-    "T-Rider를 이용해 주셔서 감사합니다 😊\n이번 이동은 어떠셨나요? 짧은 후기를 남겨 주시면 큰 힘이 됩니다.\n{googleLine}예약 조회에서 별점 남기기: {bookingUrl}",
-    "구글 리뷰: {googleUrl}"
-  ],
-  "en": [
-    "Thank you for choosing T-Rider 😊\nHow was your ride? A short review would mean a lot to us.\n{googleLine}Rate your ride on the booking lookup page: {bookingUrl}",
-    "Google review: {googleUrl}"
-  ],
-  "th": [
-    "ขอบคุณที่ใช้บริการ T-Rider 😊\nการเดินทางครั้งนี้เป็นอย่างไรบ้าง? ความคิดเห็นสั้น ๆ ของคุณเป็นกำลังใจสำคัญให้เรา\n{googleLine}ให้คะแนนการเดินทางผ่านหน้าตรวจสอบการจอง: {bookingUrl}",
-    "รีวิว Google: {googleUrl}"
-  ],
-  "ja": [
-    "T-Riderをご利用いただきありがとうございます 😊\n今回のご乗車はいかがでしたか？短いご感想をお寄せいただけると励みになります。\n{googleLine}予約確認ページで評価する：{bookingUrl}",
-    "Googleの口コミ：{googleUrl}"
-  ],
-  "zh": [
-    "感谢您选择T-Rider 😊\n这次乘车体验如何？您的简短评价将给予我们很大的支持。\n{googleLine}在预订查询页面为行程评分：{bookingUrl}",
-    "Google评价：{googleUrl}"
-  ]
-};
-for(const locale of Object.keys(emailReviewCopy))test(`automated email retains PR152 copy and no gating: ${locale}`,()=>{
- assert.deepEqual([copy[locale].review,copy[locale].google],emailReviewCopy[locale]);
- const first=renderCustomerEmail({...base,booking_metadata:{locale},rating:1,review_submitted:true},{googleReviewUrl:'https://g.page/r/test/review'});
- const high=renderCustomerEmail({...base,booking_metadata:{locale},rating:5},{googleReviewUrl:'https://g.page/r/test/review'});assert.deepEqual(first,high);
- assert(first.text.indexOf('https://g.page')<first.text.indexOf('/booking/lookup'));
- for(const googleReviewUrl of ['', 'http://unsafe.example','javascript:alert(1)'])assert(!renderCustomerEmail({...base,booking_metadata:{locale}},{googleReviewUrl}).text.includes('g.page'));
-});
+for (const locale of Object.keys(copy)) {
+  const t = copy[locale];
+  const lookup = 'https://trider.taxi/booking/lookup?bookingNumber=QA_EMAIL&lang=' + locale;
+  for (const event of [{type:'TRIP_ENDED'}, {type:'TRIP_COMPLETED', payload:{tripEndedDirectly:true}}, {type:'REVIEW_REQUESTED'}]) {
+    test('Google only in review, separate booking lookup, no gating: ' + locale + ' ' + event.type, () => {
+      const n = {...base, ...event, booking_metadata:{locale}};
+      for (const url of ['https://g.page/r/test/review','https://search.google.com/local/writereview?placeid=QA_1']) {
+        const options = {googleReviewUrl:url};
+        const r = renderCustomerEmail({...n, rating:1, review_submitted:true}, options);
+        assert.deepEqual(r, renderCustomerEmail({...n, rating:5}, options));
+        assert(r.text.includes(t.review + '\n' + t.google.replace('{googleUrl}',url)));
+        assert(!t.review.includes('{bookingUrl}'));
+        assert(r.text.includes(t.lookup + ': ' + lookup));
+        assert(r.text.indexOf(url) < r.text.indexOf(lookup));
+        for (const links of [r.text.match(/https?:\/\/\S+/g), Array.from(r.html.matchAll(/href="([^"]+)"/g), m=>m[1].replaceAll('&amp;', '&'))]) {
+          assert.deepEqual(links, [url, lookup, 'https://trider.taxi/support?lang=' + locale]);
+        }
+      }
+    });
+  }
+  test('invalid review destination keeps the receipt and lookup only: ' + locale, () => {
+    for (const googleReviewUrl of ['', 'http://g.page/r/qa/review', 'https://trider.taxi/review', 'https://g.page.example/r/x/review', 'https://user:pass@g.page/r/x/review', 'javascript:alert(1)']) {
+      const r = renderCustomerEmail({...base,booking_metadata:{locale}}, {googleReviewUrl});
+      assert(r.text.includes(t.thanks) && r.text.includes(lookup));
+      assert(!r.text.includes(t.review) && !r.html.includes(t.review));
+      assert.equal((r.html.match(/href="/g)||[]).length,2);
+    }
+  });
+}
 test('service datetime parser preserves SQL/mysql Date and converts explicit UTC across midnight',()=>{
  assert.equal(bangkokDateTime('2026-10-15 23:30:00'),'2026-10-15 23:30');
  assert.equal(bangkokDateTime(new Date('2026-10-15T23:30:00Z')),'2026-10-15 23:30');
