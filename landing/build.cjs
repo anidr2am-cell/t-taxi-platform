@@ -16,7 +16,7 @@ const rows=snapshot.rows.filter(r=>!r.serviceTypeCode||r.serviceTypeCode==='AIRP
 const price=rows.find(r=>r.airport==='BKK'&&r.destination==='PATTAYA')?.prices.SEDAN;
 if(typeof price!=='number'||price<=0)throw Error('BKK → Pattaya sedan fare required');
 // Significant homepage edits (Bangkok), independent of the fare snapshot and rebuild time.
-const pageModified=Object.fromEntries(Object.keys(locales).map(lang=>[lang,'2026-12-22']));
+const pageModified=Object.fromEntries(Object.keys(locales).map(lang=>[lang,'2026-12-30']));
 for(const lang of Object.keys(locales))if(!pageModified[lang])throw Error('Missing homepage modification date: '+lang);
 const date=new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Bangkok'}).format(new Date(snapshot.capturedAt));
 const contactOrder=['WHATSAPP','LINE','KAKAO','WECHAT','TELEGRAM'];

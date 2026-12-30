@@ -6,7 +6,7 @@ lang: ja
 category: airport
 bookingService: AIRPORT_PICKUP
 date: 2026-11-13
-updated: 2026-12-16
+updated: 2026-12-30
 translationKey: thailand-airport-taxi-golf-bags
 cover: /blog/assets/photos/airport-transfer-luggage-space.jpg
 coverWidth: 1108
@@ -18,6 +18,8 @@ related:
 ---
 
 2名での空港送迎でも、機内持ち込みバッグだけの場合と、ゴルフ用ハードケースと大型スーツケースを持参する場合では、必要な荷室が違います。[TRiderの空港お迎え予約フォーム](/booking?service=AIRPORT_PICKUP&lang=ja)で、到着空港とホテルを指定して車両と料金をご確認ください。
+
+> 基本料金は片道・車両1台あたりです。タイ現地のお迎え日が特別期間（初日・最終日を含む）にあたる場合、車種別の割増料金を別途表示します。住所とオプションを入力し、予約前に総額をご確認ください。
 
 ## ゴルフバッグ2本を積むときの測り方は？
 

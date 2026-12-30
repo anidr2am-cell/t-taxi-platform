@@ -6,7 +6,7 @@ lang: zh
 category: airport
 bookingService: AIRPORT_PICKUP
 date: 2026-11-13
-updated: 2026-12-16
+updated: 2026-12-30
 translationKey: thailand-airport-taxi-golf-bags
 cover: /blog/assets/photos/airport-transfer-luggage-space.jpg
 coverWidth: 1108
@@ -17,6 +17,8 @@ related:
 ---
 
 同样是两位乘客，只带登机箱与同时携带高尔夫硬壳箱和大行李箱，所需的行李空间不同。从机场到酒店前，请先把人数和行李分开统计，再在[TRider中文接机预约表](/booking?service=AIRPORT_PICKUP&lang=zh)查看车型和报价。
+
+> 基础价按单程每辆车计算。若泰国当地接车日在特殊期间内（含首尾两日），将单列各车型附加费。请填写地址和选项，预订前确认总价。
 
 ## 两个球包要报哪些尺寸？
 

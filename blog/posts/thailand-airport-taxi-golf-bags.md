@@ -6,7 +6,7 @@ lang: ko
 category: airport
 bookingService: AIRPORT_PICKUP
 date: 2026-11-13
-updated: 2026-12-16
+updated: 2026-12-30
 translationKey: thailand-airport-taxi-golf-bags
 cover: /blog/assets/photos/airport-transfer-luggage-space.jpg
 coverWidth: 1108
@@ -17,6 +17,8 @@ related:
 ---
 
 두 사람이 방콕 공항에 도착하는데 골프백 두 개와 큰 캐리어 두 개를 가져온다면, 탑승 인원만으로 차량을 고르기 어렵습니다. 골프백이 하드케이스에 들어 있거나 큰 캐리어가 여러 개라면 짐의 개수와 크기를 같이 적어 주세요. [TRider 공항 픽업 예약에서 차량과 요금 확인하기](/booking?service=AIRPORT_PICKUP&lang=ko).
+
+> 편도 차량 1대 기본요금입니다. 태국 현지 픽업일이 특수기간(시작일·종료일 포함)이면 차종별 할증이 별도 표시됩니다. 주소와 옵션을 반영한 최종 요금을 예약 전에 확인하세요.
 
 ## 골프백 두 개를 싣는다면 무엇을 재야 할까요?
 

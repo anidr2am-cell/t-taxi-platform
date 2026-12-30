@@ -19,7 +19,7 @@ test('landing guide links retain the existing blog language and English SEO is s
   assert.ok(html.includes(`href="${expected}"`),lang);
  }
  const en=read(landing,'en');assert.match(en,/<title>[^<]*Tolls &amp; airport parking included/);assert.doesNotMatch(en,/<title>[^<]*No extra charges/);
- assert.match(en,/optional name.sign/);assert.match(en,/Confirm the final fare/);assert.doesNotMatch(en,/address-based distance charge/);
+ assert.doesNotMatch(en,/optional name.sign/);assert.match(en,/free name sign/);assert.match(en,/Gate 3/);assert.match(en,/Confirm the final fare/);assert.doesNotMatch(en,/address-based distance charge/);
 });
 test('all blog headers, article CTAs and inline booking links preserve page language',()=>{
  for(const post of posts){
@@ -78,7 +78,7 @@ test('airport and localized golf guides preset the correct service without chang
   assert.ok(page.includes('https://wa.me/66815693445'),zhSlug);
   assert.ok(page.includes('并先确认沟通语言'),zhSlug);
  }
- assert.ok(read(blog,zhAirportSlugs[0]).includes('不要套用素万那普机场7号门的说明'));
+ assert.ok(read(blog,zhAirportSlugs[0]).includes('不要套用素万那普机场的说明'));
  assert.ok(read(blog,zhAirportSlugs[0]).includes('ZH-DMK-PATTAYA-GUIDE'));
  assert.ok(read(blog,zhAirportSlugs[1]).includes('ZH-BKK-PATTAYA-GUIDE'));
  const checklist=read(blog,'thailand-airport-taxi-booking-guide-en');

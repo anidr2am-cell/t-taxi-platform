@@ -7,7 +7,7 @@ category: airport
 bookingService: AIRPORT_DROPOFF
 translationKey: pattaya-to-airport-transfer
 date: 2026-10-28
-updated: 2026-10-30
+updated: 2026-12-30
 related:
   - suvarnabhumi-to-pattaya-ja
   - don-mueang-to-pattaya-ja
@@ -15,6 +15,8 @@ related:
 ---
 
 パタヤから空港への送迎は、帰国日のホテルのチェックアウトと一緒に準備しておきたい移動です。スワンナプーム空港行きとドンムアン空港行きでは料金が異なるため、まず航空券の出発空港を確認しましょう。到着時と同じ空港とは限りません。
+
+> 基本料金は片道・車両1台あたりです。タイ現地のお迎え日が特別期間（初日・最終日を含む）にあたる場合、車種別の割増料金を別途表示します。住所とオプションを入力し、予約前に総額をご確認ください。
 
 ## 航空券の空港名とコードを確認
 

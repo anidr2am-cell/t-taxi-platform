@@ -7,7 +7,7 @@ bookingService: AIRPORT_PICKUP
 category: airport
 translationKey: thailand-airport-taxi-booking-guide
 date: 2026-10-17
-updated: 2026-12-29
+updated: 2026-12-30
 related:
   - suvarnabhumi-to-pattaya
   - don-mueang-to-pattaya
@@ -23,6 +23,8 @@ related:
 [한국어로 공항 픽업 신청하기](/booking?service=AIRPORT_PICKUP&lang=ko)
 
 신청 후 예약번호를 보관하세요. 예약번호는 신청 내역을 찾을 때 사용합니다. 별도 확정 안내를 받은 뒤 날짜와 도착 공항, 숙소를 다시 확인하세요.
+
+> 편도 차량 1대 기본요금입니다. 태국 현지 픽업일이 특수기간(시작일·종료일 포함)이면 차종별 할증이 별도 표시됩니다. 주소와 옵션을 반영한 최종 요금을 예약 전에 확인하세요.
 
 ## 밤에 출발해 자정을 넘기면 어느 날로 예약하나요?
 
@@ -67,7 +69,7 @@ related:
   <figcaption>차량 실내 참고 사진입니다. 예약한 차종과 실제 배정 차량은 예약 조회에서 확인하세요.</figcaption>
 </figure>
 
-이름 피켓을 원한다면 네임보드는 별도 신청하는 유료 서비스입니다. 일반 픽업에 자동으로 포함된 것으로 생각하지 마세요. 수완나품 도착 일정은 [공항 픽업 미팅 안내](/blog/suvarnabhumi-airport-pickup-guide)를 참고하고, 돈므앙에서는 해당 예약의 만남 안내를 따르세요.
+2027년 1월 1일(태국 픽업일)부터 신규 수완나품 공항 픽업 예약에 무료 피켓이 포함됩니다. 수하물을 찾은 뒤 도착층 3번 게이트에서 본인 이름이 적힌 피켓을 찾으세요. 기존 예약은 예약 조회의 안내를 따르세요. 7번 게이트는 예약에 명시된 경우에만 이용하세요. [공항 픽업 미팅 안내](/blog/suvarnabhumi-airport-pickup-guide)
 
 ## 요금·결제·변경 조건까지 보고 예약하세요
 

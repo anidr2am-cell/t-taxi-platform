@@ -1,6 +1,6 @@
 ---
-title: "Suvarnabhumi Airport Pickup Guide: Gate 7, Delays and Vehicle Check"
-description: Find your TRider driver at Suvarnabhumi Gate 7, check your vehicle and final fare, and book airport pickup in English. Includes flight-delay guidance.
+title: "Suvarnabhumi Airport Pickup Guide: Meeting Point, Delays and Vehicle Check"
+description: "New BKK pickups from 1 January 2027 (Thai pickup date) include a free name sign at arrivals Gate 3. Check existing bookings for instructions."
 slug: suvarnabhumi-airport-pickup-guide-en
 lang: en
 category: airport
@@ -11,12 +11,14 @@ related:
   - pattaya-to-airport-transfer-en
   - trider-airport-transfer-faq-en
 date: 2026-10-01
-updated: 2026-10-29
+updated: 2026-12-30
 ---
 
-If you have booked a pickup from Suvarnabhumi Airport (BKK), check the meeting point and assigned vehicle before you arrive. TRider pickups meet at **Gate 7**, with detailed meeting instructions available after booking.
+Check the meeting point in your booking · BKK
 
 Still arranging your transfer? [Open airport pickup booking in English](/booking?service=AIRPORT_PICKUP&lang=en), choose **Suvarnabhumi (BKK)** and enter your destination address to check the final price before confirming.
+
+> Base fares are per vehicle, one way. A surcharge by vehicle type is shown separately if your Thai pickup date falls in a special period (including both dates). Confirm the final fare with your address and options before booking.
 
 ## What to check before arrival
 
@@ -30,9 +32,9 @@ When travelling with parents or extra luggage, check the suitcase count as well 
 
 ## Meeting point at Suvarnabhumi Airport
 
-Meet your driver at **Gate 7**. Follow the instructions provided after booking rather than relying on an assumed route inside the airport.
+New Suvarnabhumi bookings with a Thai pickup date on or after 1 January 2027 include a free name sign. After baggage claim, look for your name sign at Gate 3 on the arrivals level. Follow existing booking instructions. Use Gate 7 only if specified in your booking.
 
-These instructions are for a reserved TRider pickup at BKK. Public taxi queues and bus boarding points have their own procedures. If your ticket says **Don Mueang (DMK)**, use your DMK booking instructions; BKK's Gate 7 directions do not apply.
+For other airports, check your booking for the meeting point and options.
 
 ## What if my flight is delayed?
 
@@ -42,21 +44,21 @@ If your flight is delayed, pickup is adjusted to your actual arrival time. Enter
 
 For a BKK-to-Pattaya transfer, the route's base fare includes highway tolls and airport parking. There is no late-night surcharge. Flight-delay waiting is included, and pickup is adjusted to your actual arrival time.
 
-The **final booking amount** depends on your actual destination address and any optional services you select. Review any address-based distance charge and selected extras before confirming. A name board is a paid option, not an automatically included service.
+Review any address-based distance charge and selected extras before confirming.
 
 For vehicle base fares and route comparisons, see the [Suvarnabhumi-to-Pattaya transfer guide](/blog/suvarnabhumi-to-pattaya-en). Use the booking form with your actual address and luggage details to check your own final amount.
 
-## Requesting a name board
+## When is a name sign free?
 
-A name board is available as a paid optional service. If you need one, check the request option when booking.
+New Suvarnabhumi bookings with a Thai pickup date on or after 1 January 2027 include a free name sign. For other airports, check your booking for the meeting point and options.
 
 ## Pickup checklist
 
 - Read the meeting instructions after booking
-- Confirm Gate 7 as the meeting point
+- Check the meeting point in your booking
 - Check the assigned vehicle photo
 - Make sure the vehicle fits your group and suitcases
-- Request a name board separately if needed
+- Check selected extras
 
 ## Book your airport pickup in English
 
