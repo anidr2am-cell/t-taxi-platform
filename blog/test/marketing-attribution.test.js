@@ -201,3 +201,17 @@ test('AI referrals use exact hosts, respect consent and yield to explicit campai
     assert.equal(new URL(spoof.api.decorateUrl('/booking')).hash, '');
   }
 });
+
+test('consented write failure relays only allowlisted signals and respects denial', () => {
+  const storage = new Map([['tride_analytics_consent','granted']]);
+  storage.set = () => { throw Error('quota'); };
+  const a = page('https://trider.taxi/blog/test', {storage,referrer:'https://search.naver.com/?private'});
+  assert.equal(new URL(a.api.decorateUrl('/booking')).hash, '#tride_ref=naver');
+  const b = page('https://trider.taxi/blog/test'+campaign, {storage});
+  const target = new URL(b.api.decorateUrl('/booking'));
+  assert.equal(target.searchParams.get('utm_source'), 'facebook');
+  assert.equal(target.searchParams.has('phone'), false);
+  Map.prototype.set.call(storage, 'tride_analytics_consent', 'denied');
+  assert.equal(new URL(a.api.decorateUrl('/booking')).hash, '');
+  assert.equal(new URL(b.api.decorateUrl(target.href)).search, '');
+});
