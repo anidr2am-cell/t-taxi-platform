@@ -37,7 +37,7 @@ const adminOnly = [
 ];
 
 const Joi = require('joi');
-const { LOCALES, CHANNELS } = require('../utils/reviewRequest.util');
+const { LOCALES, MANUAL_REVIEW_LOCALES, CHANNELS } = require('../utils/reviewRequest.util');
 const { success } = require('../utils/apiResponse');
 const asyncHandler = require('../utils/asyncHandler');
 const container = require('../helpers/container');
@@ -140,7 +140,7 @@ router.get('/bookings/:bookingNumber/review-request', adminOnly,
 router.post('/bookings/:bookingNumber/review-request', adminOnly,
   validate({ params: bookingNumberParamsSchema, body: Joi.object({
     action: Joi.string().valid('COPY', 'SENT', 'OPT_OUT').required(),
-    locale: Joi.string().valid(...LOCALES).when('action', { is: 'OPT_OUT', then: Joi.optional(), otherwise: Joi.required() }),
+    locale: Joi.string().valid(...MANUAL_REVIEW_LOCALES).when('action', { is: 'OPT_OUT', then: Joi.optional(), otherwise: Joi.required() }),
     channel: Joi.string().valid(...CHANNELS).when('action', { is: 'SENT', then: Joi.required(), otherwise: Joi.forbidden() }),
     confirmResend: Joi.boolean().optional(),
     optedOut: Joi.boolean().when('action', { is: 'OPT_OUT', then: Joi.required(), otherwise: Joi.forbidden() }),

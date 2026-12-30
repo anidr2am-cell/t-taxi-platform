@@ -89,3 +89,12 @@ test('hold, delivered and reviewed block both manual actions even with resend; o
     assert.equal((await h.service.update('X',{action:'OPT_OUT',optedOut:true},actor)).optedOut,true);
   }
 });
+
+test('manual Google review language is preserved for all customer locales', async () => {
+  for (const locale of ['ko','en','ja','zh','zh-TW','ru','th']) {
+    const h = harness({metadata:{locale, reviewRequestEligibleAt:'2026-10-14T00:00:00.000Z'}});
+    assert.equal((await h.service.get('X')).locale, locale);
+    assert.equal((await h.service.update('X',{action:'COPY',locale},actor)).status,'COPIED');
+    assert.equal((await h.service.update('X',{action:'SENT',locale,channel:'LINE'},actor)).status,'SENT');
+  }
+});
