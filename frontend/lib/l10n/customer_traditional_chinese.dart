@@ -188,7 +188,7 @@ const Map<String, String> customerTraditionalChinese = {
   "booking_coupon_none": "不使用優惠券",
   "booking_coupon_section_title": "使用優惠券",
   "booking_detail_view": "檢視預訂詳情",
-  "booking_email_explanation": "填寫電子郵件，即可收到預約確認信，以及行程結束後的收據或用車明細。",
+  "booking_email_explanation": "填寫電子郵件可收到預約通知和行程結束後的收據或用車明細。信中也附上自願填寫評價的連結。",
   "booking_email_invalid": "請輸入有效的電子郵件地址。",
   "booking_email_optional": "電子郵件（選填）",
   "booking_messenger_handoff_channel": "透過 {channel} 接收通知",

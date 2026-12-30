@@ -171,7 +171,10 @@ class EmailNotificationAdapter {
     }
 
     const to = this.getRecipientEmail(notification);
-    if (!to && notification.type === 'BOOKING_CANCELLED' && !notification.recipient_email?.trim()) {
+    const tripEnd = isTripEndEmail(notification) && isCustomerEmail(notification)
+      && !notification.payload?.adminReceipt;
+    if (!to && (notification.type === 'BOOKING_CANCELLED' || tripEnd)
+        && !(notification.recipient_email ?? '').toString().trim()) {
       return { status: DELIVERY_STATUS.SKIPPED, error: 'PERMANENT_MISSING_ADDRESS', permanent: true };
     }
     if (!to) {

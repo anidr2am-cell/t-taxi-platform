@@ -10,7 +10,9 @@ const endMail = `FROM notifications rn
 const delivered = `rd.delivery_status='DELIVERED'
  OR EXISTS (SELECT 1 FROM notification_email_reviews ar WHERE ar.delivery_id=rd.id AND ar.action='ACCEPTED_CONFIRMED')
  OR EXISTS (SELECT 1 FROM notification_email_attempts ra WHERE ra.delivery_id=rd.id AND ra.outcome='ACCEPTED')`;
-const failed = `rd.delivery_status='FAILED' AND rd.last_error='PERMANENT_INVALID_RECIPIENT'`;
+const failed = `((rd.delivery_status='FAILED' AND rd.last_error='PERMANENT_INVALID_RECIPIENT')
+ OR (rd.delivery_status='SKIPPED' AND rd.last_error='PERMANENT_MISSING_ADDRESS'
+ AND NOT EXISTS (SELECT 1 FROM notification_email_attempts ma WHERE ma.delivery_id=rd.id)))`;
 const followUpSql = `CASE
  WHEN EXISTS (SELECT 1 FROM reviews rv WHERE rv.booking_id=b.id) THEN 'REVIEWED'
  WHEN EXISTS (SELECT 1 ${endMail} AND (${delivered})) THEN 'DELIVERED'

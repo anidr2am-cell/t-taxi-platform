@@ -1716,9 +1716,18 @@ class _AdminManualBookingCreatePageState
                       const SizedBox(height: AppTokens.spaceSm),
                       TextFormField(
                         controller: _guestEmailController,
+                        validator: (value) {
+                          final address = value?.trim() ?? '';
+                          if (address.isEmpty) return null;
+                          return address.length <= 254 &&
+                                  RegExp(r'^[^\s@,;<>]+@[^\s@,;<>]+\.[^\s@,;<>]+$').hasMatch(address)
+                              ? null
+                              : l10n.t('booking_email_invalid');
+                        },
                         keyboardType: TextInputType.emailAddress,
                         decoration: InputDecoration(
                           labelText: l10n.t('admin_manual_booking_guest_email'),
+                          hintText: l10n.t('admin_guest_email_note'),
                         ),
                       ),
                     ] else ...[

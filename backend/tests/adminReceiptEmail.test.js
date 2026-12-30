@@ -156,3 +156,11 @@ test('invoice claim checks phase and approval before reserving a dedicated deliv
   assert.equal((await claim(8)).allowed,false);
   assert.equal(reserved,1);
 });
+
+test('no address skip permits first admin receipt only without SMTP attempts', async () => {
+  const h = harness();
+  const row = { type:'TRIP_ENDED', delivery_status:'SKIPPED', attempt_count:1,
+    smtp_attempts:0, last_error:'PERMANENT_MISSING_ADDRESS' };
+  assert.ok(!h.service.eligibility(h.row,[row]));
+  assert.equal(h.service.eligibility(h.row,[{...row,smtp_attempts:1}]),'RECEIPT_EMAIL_EXISTING_ATTEMPT');
+});

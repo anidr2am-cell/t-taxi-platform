@@ -25,7 +25,7 @@ class AdminReceiptEmailService {
     if(!['SETTLEMENT_PENDING','COMPLETED'].includes(row.status))return 'RECEIPT_EMAIL_TRIP_NOT_ENDED';
     if(meta(row.metadata).adminReceiptEmail?.approvedAt)return 'RECEIPT_EMAIL_ALREADY_APPROVED';
     const safeNoSmtp=(h)=>!Number(h.smtp_attempts)&&(!Number(h.attempt_count)
-      || ['PERMANENT_INVALID_RECIPIENT','CONFIG_MISSING'].includes(h.last_error)
+      || ['PERMANENT_INVALID_RECIPIENT','PERMANENT_MISSING_ADDRESS','CONFIG_MISSING'].includes(h.last_error)
       || String(h.last_error||'').startsWith('EMAIL_POLICY_'));
     if(history.some(h=>h.type==='BOOKING_CREATED' && h.delivery_status!=='DELIVERED' && !['ACCEPTED','NOT_ACCEPTED'].includes(h.outcome) && !safeNoSmtp(h))) return 'RECEIPT_EMAIL_EXISTING_ATTEMPT';
     if(history.some(h=>customerEmailSlot(h.type)==='TERMINAL' && (h.delivery_status==='DELIVERED'
