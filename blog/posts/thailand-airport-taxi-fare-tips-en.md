@@ -7,12 +7,12 @@ category: travel
 translationKey: thailand-airport-taxi-fare-tips
 date: 2026-10-19
 updated: 2026-12-30
+travellerQuestion: "Why is my total higher than the base fare?"
+travellerAnswer: "Airport pickup includes tolls, airport parking and waiting for a delayed flight. Check the distance charge for your hotel address, selected extras and any special-period surcharge for your vehicle on the Thai pickup date. Check each leg separately for a return trip."
 related:
   - thailand-airport-taxi-booking-guide-en
   - trider-airport-transfer-faq-en
 ---
-
-When comparing airport transport in Thailand, a low headline fare does not tell you everything about the journey. A useful comparison starts with the same airport, exact destination, vehicle and luggage requirements, then checks what is included.
 
 This checklist helps you review a private airport transfer quote for Bangkok or Pattaya before you book.
 

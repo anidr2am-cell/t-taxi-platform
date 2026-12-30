@@ -8,6 +8,8 @@ category: airport
 translationKey: thailand-airport-taxi-booking-guide
 date: 2026-10-17
 updated: 2026-12-30
+travellerQuestion: "출발은 금요일 밤이고 태국에 토요일 새벽에 도착해요. 어느 날짜를 입력하나요?"
+travellerAnswer: "항공편 검색에는 금요일 출발일을, 태국 도착일에는 토요일을 사용하세요. 도착 시각을 직접 입력할 때는 항공권의 태국 현지 시각을 그대로 입력합니다. 예약 전 공항 코드와 픽업 날짜를 다시 대조하고, 접수 후에는 예약 조회에서 확정 여부를 확인하세요."
 related:
   - suvarnabhumi-to-pattaya
   - don-mueang-to-pattaya

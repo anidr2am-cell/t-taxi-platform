@@ -83,3 +83,15 @@ test('invalid landing page with query is dropped', () => {
   });
   assert.equal(normalized, null);
 });
+
+test('AI source survives booking metadata normalization without prompt or page query', () => {
+  for (const source of ['chatgpt','claude','gemini','perplexity']) {
+    const data = normalizeMarketingAttribution({lastTouch:{
+      source, medium:'referral', landingPage:'/booking', prompt:'private-example',
+      capturedAt:'2026-12-30T01:00:00Z',
+    }});
+    assert.equal(data.last_touch.source, source);
+    assert.equal(data.last_touch.medium, 'referral');
+    assert.ok(!JSON.stringify(data).includes('private-example'));
+  }
+});

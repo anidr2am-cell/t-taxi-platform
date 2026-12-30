@@ -7,6 +7,8 @@ category: airport
 translationKey: thailand-airport-taxi-booking-guide
 date: 2026-10-28
 updated: 2026-12-30
+travellerQuestion: "金曜夜に出発し、土曜未明に到着します。何日を入力しますか？"
+travellerAnswer: "便の検索には金曜の出発日、タイ到着日には土曜を指定します。手入力の場合は航空券のタイ現地到着時刻をそのまま入力してください。空港コードとお迎え日を照合し、申し込み後は予約詳細で確定状況を確認してください。"
 related:
   - suvarnabhumi-to-pattaya-ja
   - don-mueang-to-pattaya-ja

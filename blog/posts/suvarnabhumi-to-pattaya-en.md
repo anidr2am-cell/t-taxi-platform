@@ -12,9 +12,11 @@ related:
   - trider-airport-transfer-faq-en
 date: 2026-10-01
 updated: 2026-12-30
+travellerQuestion: "Bus, Grab or private transfer for two to Pattaya?"
+travellerAnswer: "One-way base fares from Suvarnabhumi to Pattaya are THB 1,000 per sedan, THB 1,300 per SUV and THB 1,700 per van. Add two bus tickets and the ride from the bus stop to your hotel. For Grab, check whether the quote includes tolls before comparing it with the final booking total for the same address."
 ---
 
-Travelling from Suvarnabhumi Airport to Pattaya? You can take an airport taxi, a bus or a pre-booked private transfer. TRider's BKK-to-Pattaya base fares are **THB 1,000 for a sedan, THB 1,300 for an SUV and THB 1,700 for a van, per vehicle**. Choose by passenger count, luggage and arrival plans, then check the final price for your hotel address.
+TRider airport pickup includes tolls and airport parking.
 
 Ready to arrange pickup? [Open the airport pickup booking form in English](/booking?service=AIRPORT_PICKUP&lang=en). Select **Suvarnabhumi (BKK)** and enter your Pattaya destination; Don Mueang (DMK) is a different airport and route.
 

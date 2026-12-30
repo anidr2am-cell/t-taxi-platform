@@ -12,9 +12,9 @@ related:
   - trider-airport-transfer-faq-en
 date: 2026-10-01
 updated: 2026-12-30
+travellerQuestion: "Where should I go after a delayed or early-morning arrival?"
+travellerAnswer: "Pickup follows the actual arrival if your flight is delayed. After immigration and baggage claim, check the meeting point in your booking. If you cannot find your name or vehicle there, contact support with your booking number before moving to another gate."
 ---
-
-Check the meeting point in your booking · BKK
 
 Still arranging your transfer? [Open airport pickup booking in English](/booking?service=AIRPORT_PICKUP&lang=en), choose **Suvarnabhumi (BKK)** and enter your destination address to check the final price before confirming.
 

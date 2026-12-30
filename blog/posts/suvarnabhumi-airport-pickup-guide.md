@@ -8,9 +8,9 @@ bookingService: AIRPORT_PICKUP
 translationKey: suvarnabhumi-airport-pickup-guide
 date: 2026-10-01
 updated: 2026-12-30
+travellerQuestion: "비행기가 늦거나 새벽에 도착하면 어디로 가야 하나요?"
+travellerAnswer: "항공편 지연 시 실제 도착에 맞춰 픽업을 안내합니다. 입국심사와 수하물 수령 후 예약 조회에서 만남 장소를 확인하세요. 안내된 위치에서 이름이나 차량을 찾지 못하면 다른 게이트로 이동하기 전에 예약번호를 준비해 고객센터에 문의하세요."
 ---
-
-예약별 만남 안내 확인 · BKK
 
 아직 차량을 고르는 중이라면 [수완나품에서 파타야까지 택시 요금](/blog/suvarnabhumi-to-pattaya) 또는 [방콕 공항 픽업 예약 방법](/blog/thailand-airport-taxi-booking-guide)을 먼저 확인하세요.
 

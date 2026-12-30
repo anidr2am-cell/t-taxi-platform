@@ -8,9 +8,11 @@ category: airport
 translationKey: suvarnabhumi-to-pattaya
 date: 2026-10-01
 updated: 2026-12-30
+travellerQuestion: "파타야까지 두 명이면 택시와 버스 중 어느 쪽이 유리할까요?"
+travellerAnswer: "수완나품에서 파타야까지 편도 차량 1대 기본요금은 세단 1,000바트, SUV 1,300바트, 밴 1,700바트입니다. 버스는 두 사람의 표와 하차 후 호텔까지 이동비를 합산하세요. 그랩은 같은 목적지의 앱 견적에 통행료가 포함되는지 확인한 뒤, 예약 화면의 총액과 비교하세요."
 ---
 
-수완나품 공항(BKK)에서 파타야 숙소까지 TRider 세단은 **차량 한 대 기준 1,000바트**입니다. 통행료와 공항 주차비가 포함됩니다. 실제 숙소 주소와 옵션에 따라 최종 금액이 달라질 수 있습니다.
+TRider 공항 픽업은 통행료와 공항 주차비가 포함됩니다.
 
 [공항 픽업 요금 확인 및 신청](/booking?service=AIRPORT_PICKUP&lang=ko) · [돈므앙(DMK) 도착 안내](/blog/don-mueang-to-pattaya)
 

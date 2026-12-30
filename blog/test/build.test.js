@@ -130,3 +130,20 @@ test('multilingual build emits alternates, localized CTAs, related posts, and va
     fs.rmSync(fixtureDist, { recursive: true, force: true });
   }
 });
+
+test('15 multilingual answers match visible copy and canonical publisher', () => {
+  for (const suffix of ['', '-en', '-ja']) {
+    for (const key of ['suvarnabhumi-to-pattaya','suvarnabhumi-airport-pickup-guide',
+      'thailand-airport-taxi-booking-guide','trider-airport-transfer-faq','thailand-airport-taxi-fare-tips']) {
+      const slug = key + suffix;
+      const html = fs.readFileSync(path.join(dist,slug,'index.html'),'utf8');
+      const nodes = [...html.matchAll(/<script type="application\/ld\+json">([^<]+)<\/script>/g)].map(m=>JSON.parse(m[1]));
+      const article = nodes.find(x => x['@type'] === 'Article');
+      assert.equal(article.url, 'https://trider.taxi/blog/' + slug);
+      assert.equal(article.publisher['@id'], 'https://trider.taxi/#organization');
+      const question = key.includes('faq') ? nodes.find(x=>x['@type']==='FAQPage').mainEntity[5] : article.mainEntity;
+      const content = html.split('<body')[1].replaceAll('&#39;',"'").replaceAll('&amp;','&');
+      assert.ok(content.includes(question.name) && content.includes(question.acceptedAnswer.text), slug);
+    }
+  }
+});

@@ -7,13 +7,13 @@ category: travel
 translationKey: thailand-airport-taxi-fare-tips
 date: 2026-10-28
 updated: 2026-12-30
+travellerQuestion: "基本料金より合計額が高いのはなぜですか？"
+travellerAnswer: "空港お迎えには高速料金、空港駐車料金、フライト遅延時の待機料金が含まれます。ホテルの住所による距離加算、選択したオプション、タイ現地のお迎え日に適用される車種別の特別期間割増を順に確認します。往復の場合は片道ずつ比較してください。"
 related:
   - suvarnabhumi-to-pattaya-ja
   - suvarnabhumi-to-bangkok-city-ja
   - trider-airport-transfer-faq-ja
 ---
-
-タイの空港タクシー料金を比較するときは、表示された金額だけでなく、目的地と含まれる費用を確認しましょう。乗車前に最終料金を把握しておくと、現地での追加費用の行き違いを減らせます。
 
 [TRiderの日本語予約画面で料金を確認する](/booking?lang=ja)：移動の方向、空港とホテルの住所、人数、荷物を入力し、車両1台の最終料金をご確認ください。行程や車種を先に相談したい場合は、[LINE](https://lin.ee/55A9phq)をご利用いただけます。
 

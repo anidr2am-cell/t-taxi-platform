@@ -22,8 +22,8 @@ faq:
     answer: There is no late-night surcharge.
   - question: Will the driver wait if my flight is delayed?
     answer: If your flight is delayed, pickup is adjusted to your actual arrival time.
-  - question: How do I choose a vehicle for my group and luggage?
-    answer: Enter your passenger and luggage details to receive a suitable vehicle recommendation.
+  - question: "Will a sedan fit two golfers, two golf bags and two suitcases?"
+    answer: "Seat count alone cannot tell you what will fit. Enter two passengers, two golf bags and two suitcases separately to see recommended vehicles. For hard cases or oversized luggage, check the dimensions with support before booking."
   - question: Where is the meeting point at Suvarnabhumi Airport?
     answer: "New Suvarnabhumi bookings with a Thai pickup date on or after 1 January 2027 include a free name sign. After baggage claim, look for your name sign at Gate 3 on the arrivals level. Follow existing booking instructions. Use Gate 7 only if specified in your booking."
   - question: "When is a name sign free?"
@@ -66,11 +66,9 @@ There is no late-night surcharge. Bookings and customer support are available 24
 
 If your flight is delayed, pickup is adjusted to your actual arrival time.
 
-## 6. Which vehicle should I choose?
+## 6. Will a sedan fit two golfers, two golf bags and two suitcases?
 
-Enter your passenger and luggage details to receive a suitable vehicle recommendation.
-
-Check both your group size and the number of suitcases or golf bags before choosing.
+Seat count alone cannot tell you what will fit. Enter two passengers, two golf bags and two suitcases separately to see recommended vehicles. For hard cases or oversized luggage, check the dimensions with support before booking.
 
 ## 7. Where is the meeting point at Suvarnabhumi Airport?
 

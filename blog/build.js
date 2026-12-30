@@ -89,6 +89,11 @@ function validatePost(data, file) {
   if (!LANGUAGES.includes(data.lang)) throw new Error(`${file}: unsupported lang ${data.lang}`);
   if (data.bookingService && !['AIRPORT_PICKUP', 'AIRPORT_DROPOFF', 'CITY_TRANSFER', 'GOLF_TRANSFER'].includes(data.bookingService)) throw new Error(`${file}: unsupported bookingService`);
   if (!CATEGORIES.includes(data.category)) throw new Error(`${file}: unsupported category ${data.category}`);
+  if ('travellerQuestion' in data || 'travellerAnswer' in data) {
+    if (![data.travellerQuestion, data.travellerAnswer].every(v => typeof v === 'string' && v.trim())) {
+      throw new Error(file + ': incomplete traveller question');
+    }
+  }
   if (data.cover && (!data.coverWidth || !data.coverHeight)) {
     throw new Error(`${file}: coverWidth and coverHeight are required with cover`);
   }
@@ -240,11 +245,12 @@ function build() {
     const canonical = `${BLOG_ORIGIN}/blog/${post.slug}`;
     const translations = translationAlternates(post, translationGroups);
     const ui = UI[post.lang];
+    const publisher = { '@type': 'Organization', '@id': BLOG_ORIGIN + '/#organization', name: AUTHOR, url: BLOG_ORIGIN + '/' };
     const article = {
       '@context': 'https://schema.org', '@type': 'Article',
       headline: post.title, description: post.description, datePublished: post.date,
-      dateModified: post.updated, author: { '@type': 'Organization', name: AUTHOR },
-      publisher: { '@type': 'Organization', name: AUTHOR }, mainEntityOfPage: canonical,
+      dateModified: post.updated, author: publisher,
+      publisher, mainEntityOfPage: canonical, url: canonical, '@id': canonical + '#article',
       inLanguage: post.lang,
       ...(post.cover ? { image: new URL(post.cover, BLOG_ORIGIN).href } : {}),
     };
@@ -256,10 +262,21 @@ function build() {
         { '@type': 'ListItem', position: 3, name: post.title, item: canonical },
       ],
     };
+    let answerBlock = '';
+    if (post.travellerQuestion) {
+      // The visible answer and machine-readable text always share the same source.
+      const { travellerQuestion: question, travellerAnswer: answer } = post;
+      article.mainEntity = {
+        '@type': 'Question', '@id': canonical + '#answer', name: question,
+        acceptedAnswer: { '@type': 'Answer', text: answer },
+      };
+      answerBlock = '<section id="answer"><h2>' + escapeHtml(question) +
+        '</h2><p>' + escapeHtml(answer) + '</p></section>';
+    }
     const jsonLd = [article, breadcrumb];
     if (post.category === 'faq' && Array.isArray(post.faq)) {
       jsonLd.push({
-        '@context': 'https://schema.org', '@type': 'FAQPage',
+        '@context': 'https://schema.org', '@type': 'FAQPage', url: canonical, inLanguage: post.lang,
         mainEntity: post.faq.map(({ question, answer }) => ({
           '@type': 'Question', name: question,
           acceptedAnswer: { '@type': 'Answer', text: answer },
@@ -276,7 +293,7 @@ function build() {
     const primaryCta = isGolfConsultGuide ? { href: supportUrl, label: '골프 조인·라운드 상담' } : undefined;
     const secondaryCta = isGolfConsultGuide ? { href: bookingHref, label: '골프장 차량만 예약' } : { href: supportUrl, label: ui.support };
     const ctaTitle = isGolfConsultGuide ? '⛳ 버디골프 · 조인·라운드와 이동을 함께 상담' : SERVICE_CTA[post.bookingService]?.[post.lang] || ui.cta;
-    const body = `<main><article class="article"><nav><a href="${listPath(post.lang)}">${ui.blog}</a> / <a href="${categoryPath(post.lang, post.category)}">${CATEGORY_LABELS[post.lang][post.category]}</a></nav>${languageSwitcher(translations, post.lang)}<h1>${escapeHtml(post.title)}</h1><p class="updated">${ui.updated}: <time datetime="${post.updated}">${post.updated}</time></p>${golfWidget(post,posts)}${cover}<div class="content">${localizeBookingLinks(marked.parse(post.content), post.lang)}</div>${relatedBlock(post, posts)}<aside class="cta"><strong>${escapeHtml(ctaTitle)}</strong><div><a class="cta-primary" href="${escapeHtml(primaryCta?.href || bookingHref)}">${escapeHtml(primaryCta?.label || ui.book)}</a><a class="cta-secondary" href="${escapeHtml(secondaryCta.href)}" rel="noopener noreferrer">${escapeHtml(secondaryCta.label)}</a></div></aside></article></main>`;
+    const body = `<main><article class="article"><nav><a href="${listPath(post.lang)}">${ui.blog}</a> / <a href="${categoryPath(post.lang, post.category)}">${CATEGORY_LABELS[post.lang][post.category]}</a></nav>${languageSwitcher(translations, post.lang)}<h1>${escapeHtml(post.title)}</h1><p class="updated">${ui.updated}: <time datetime="${post.updated}">${post.updated}</time></p>${golfWidget(post,posts)}${cover}<div class="content">${answerBlock}${localizeBookingLinks(marked.parse(post.content), post.lang)}</div>${relatedBlock(post, posts)}<aside class="cta"><strong>${escapeHtml(ctaTitle)}</strong><div><a class="cta-primary" href="${escapeHtml(primaryCta?.href || bookingHref)}">${escapeHtml(primaryCta?.label || ui.book)}</a><a class="cta-secondary" href="${escapeHtml(secondaryCta.href)}" rel="noopener noreferrer">${escapeHtml(secondaryCta.label)}</a></div></aside></article></main>`;
     write(path.join(post.slug, 'index.html'), page({
       title: `${post.title} | TRider`, description: post.description,
       canonical, lang: post.lang, body, image: post.cover, jsonLd, bookingHref, primaryCta,
