@@ -61,3 +61,31 @@ test('golf copy omits unverified benefits, former contact links and price guaran
     assert.match(post.content, /버디골프|Buddy Golf/, post.name);
   }
 });
+
+const localeFile = name => JSON.parse(fs.readFileSync(new URL('../../landing/' + name, import.meta.url), 'utf8'));
+const ux = localeFile('booking-ux.locales.json');
+const landing = localeFile('locales.json');
+
+test('BKK sign and conditional meeting point stay scoped to pickup and match article FAQs', () => {
+  const gates = {ko:'3번 게이트', en:'Gate 3', ja:'3番ゲート', zh:'3号门', 'zh-TW':'3 號門', th:'ประตู 3', ru:'выхода 3'};
+  for (const [lang, gate] of Object.entries(gates)) {
+    const { bkk, dmk, utp } = ux[lang].design.airportGuides;
+    assert.ok(bkk.includes('2027') && bkk.includes(gate), lang);
+    assert.ok(!dmk.includes(gate) && !utp.includes(gate), lang);
+    assert.ok(landing[lang].fares[6].includes(ux[lang].fareNote), lang);
+    assert.equal(landing[lang].faq[0][1], landing[lang].fares[6]);
+  }
+  for (const {name, data, content} of posts) {
+    const {design, fareNote} = ux[data.lang];
+    if (/^(suvarnabhumi-|trider-airport-transfer-faq|thailand-airport-taxi-booking-guide)/.test(name)) {
+      assert.ok(content.includes(design.airportGuides.bkk), name);
+    }
+    if (/^(suvarnabhumi-|don-mueang-|pattaya-to-airport-|thailand-airport-taxi-|trider-airport-transfer-faq)/.test(name)) {
+      assert.ok(content.includes(fareNote), name);
+    }
+    if (data.translationKey === 'trider-airport-transfer-faq') {
+      assert.equal(data.faq[6].answer, design.airportGuides.bkk, name);
+      assert.ok(content.includes(data.faq[7].answer), name);
+    }
+  }
+});

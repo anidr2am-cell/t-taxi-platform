@@ -6,7 +6,7 @@ lang: en
 category: travel
 translationKey: thailand-airport-taxi-fare-tips
 date: 2026-10-19
-updated: 2026-11-05
+updated: 2026-12-30
 related:
   - thailand-airport-taxi-booking-guide-en
   - trider-airport-transfer-faq-en
@@ -17,6 +17,8 @@ When comparing airport transport in Thailand, a low headline fare does not tell 
 This checklist helps you review a private airport transfer quote for Bangkok or Pattaya before you book.
 
 [Check your trip price in the TRider booking form](/booking?lang=en). Choose the direction and enter your exact addresses, passengers and luggage to review the vehicle total and selected options before booking.
+
+> Base fares are per vehicle, one way. A surcharge by vehicle type is shown separately if your Thai pickup date falls in a special period (including both dates). Confirm the final fare with your address and options before booking.
 
 ## Compare the same route and direction
 
@@ -39,10 +41,10 @@ Before confirming a quote, check:
 - Flight-delay waiting and the handling of itinerary changes.
 - Exact pickup and drop-off addresses.
 - Extra stops or separate waiting requests.
-- Optional name signs or other requested services.
+- Check selected extras
 - Vehicle suitability for the passengers and luggage.
 
-T-Rider includes highway tolls, airport parking and flight-delay waiting in airport pickup fares and states that there is no late-night surcharge. However, an address-based distance charge or optional name-sign fee may still apply. Review the final quote for your own route instead of treating a base fare as a universal total.
+Tolls, airport parking and flight-delay waiting are included.
 
 For a public metered taxi, bus or other service, consult that provider's current fare and fee information. T-Rider's inclusion policy should not be assumed to apply to another transport service.
 

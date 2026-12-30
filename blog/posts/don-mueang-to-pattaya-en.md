@@ -6,7 +6,7 @@ lang: en
 category: airport
 translationKey: don-mueang-to-pattaya
 date: 2026-10-19
-updated: 2026-11-06
+updated: 2026-12-30
 bookingService: AIRPORT_PICKUP
 related:
   - pattaya-to-airport-transfer-en
@@ -20,6 +20,8 @@ This guide explains what to check when booking a Don Mueang Airport to Pattaya t
 
 Ready to arrange your ride? [Open airport pickup booking in English](/booking?service=AIRPORT_PICKUP&lang=en). Choose **Don Mueang (DMK)** and enter your Pattaya destination to check the final per-vehicle quote before confirming.
 
+> Base fares are per vehicle, one way. A surcharge by vehicle type is shown separately if your Thai pickup date falls in a special period (including both dates). Confirm the final fare with your address and options before booking.
+
 ## Start with the correct airport and destination
 
 Select Don Mueang (DMK) in your booking, rather than Suvarnabhumi (BKK). They are separate airport pickup locations, so an airport mix-up can affect your arrangements.
@@ -30,7 +32,7 @@ Enter your flight details and the full address of your Pattaya accommodation. A 
 
 T-Rider’s advertised airport pickup base fares are per vehicle. Highway tolls, airport parking and flight-delay waiting are included.
 
-Your final quote may also include an address-based distance charge or an optional name-sign fee. Review the fare for your exact pickup, destination and vehicle rather than treating a base fare as a universal total. If something is unclear, ask the team before booking.
+Check any address-based distance charge and selected extras before confirming. Follow your Don Mueang booking instructions for the meeting point.
 
 Need help choosing a vehicle or checking your route? [Ask TRider on WhatsApp](https://wa.me/66815693445). Share your arrival date and flight, Pattaya hotel and address, number of travellers and all luggage. You can mention **EN-DMK-PATTAYA-GUIDE** so the team knows which guide you read.
 

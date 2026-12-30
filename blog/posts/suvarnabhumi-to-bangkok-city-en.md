@@ -6,7 +6,7 @@ lang: en
 category: airport
 translationKey: suvarnabhumi-to-bangkok-city
 date: 2026-10-19
-updated: 2026-10-19
+updated: 2026-12-30
 related:
   - thailand-airport-taxi-booking-guide-en
   - thailand-airport-taxi-fare-tips-en
@@ -16,6 +16,8 @@ related:
 A pre-booked private transfer from Suvarnabhumi Airport (BKK) to your Bangkok accommodation lets you check the vehicle and quote before you travel. To make the booking useful, provide the exact hotel location, arriving flight and all your luggage, not just the words “Bangkok city.”
 
 This guide covers what to check when arranging a BKK-to-Bangkok pickup with T-Rider.
+
+> Base fares are per vehicle, one way. A surcharge by vehicle type is shown separately if your Thai pickup date falls in a special period (including both dates). Confirm the final fare with your address and options before booking.
 
 ## Check the airport and your Bangkok address
 
@@ -29,7 +31,7 @@ If you need a stop before reaching the hotel, describe the full route before boo
 
 T-Rider's airport pickup fares are per vehicle. Highway tolls, airport parking and flight-delay waiting are included, and there is no late-night surcharge.
 
-A base fare is not a promise that every Bangkok address costs the same. Your final quote may include an address-based distance charge or an optional name-sign fee. Check the exact destination and selected vehicle on the booking screen, then clarify any extras with the team.
+An address outside the standard route may change the total. Check the exact hotel location before confirming.
 
 If you are comparing a private pickup with public transport or a metered taxi, check the current fares, operating hours, luggage arrangements and any separate charges for those services. This article does not quote their live prices or guarantee which option is cheapest.
 
@@ -41,9 +43,9 @@ The booking form recommends a vehicle from the details you enter. Ask about over
 
 ## Follow your confirmed meeting instructions
 
-T-Rider's published Suvarnabhumi guide identifies Gate 7 as the meeting point. Use the detailed instructions for your own booking to confirm exactly where to wait and how to meet the assigned vehicle.
+New Suvarnabhumi bookings with a Thai pickup date on or after 1 January 2027 include a free name sign. After baggage claim, look for your name sign at Gate 3 on the arrivals level. Follow existing booking instructions. Use Gate 7 only if specified in your booking.
 
-A name board is a paid option, not an automatic part of every booking. Request it if needed and check the extra charge. If you cannot find the meeting point, contact the team before moving to a different pickup location.
+For other airports, check your booking for the meeting point and options.
 
 See the [Suvarnabhumi pickup guide](/blog/suvarnabhumi-airport-pickup-guide-en) before your arrival.
 

@@ -7,7 +7,7 @@ bookingService: AIRPORT_DROPOFF
 category: airport
 translationKey: pattaya-to-airport-transfer
 date: 2026-10-19
-updated: 2026-10-30
+updated: 2026-12-30
 related:
   - thailand-airport-taxi-booking-guide-en
   - thailand-airport-taxi-fare-tips-en
@@ -17,6 +17,8 @@ related:
 Leaving Pattaya for your flight home? Start by checking which Bangkok airport is printed on your ticket. Suvarnabhumi (BKK) and Don Mueang (DMK) are different destinations, and your pickup arrangements should match the airport and departure date of your own flight.
 
 This guide explains how to prepare a Pattaya-to-airport transfer with T-Rider without leaving important details until checkout.
+
+> Base fares are per vehicle, one way. A surcharge by vehicle type is shown separately if your Thai pickup date falls in a special period (including both dates). Confirm the final fare with your address and options before booking.
 
 ## Choose BKK or DMK from your flight ticket
 

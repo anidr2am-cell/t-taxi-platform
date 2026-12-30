@@ -6,7 +6,7 @@ lang: ko
 category: travel
 translationKey: thailand-airport-taxi-fare-tips
 date: 2026-10-01
-updated: 2026-12-24
+updated: 2026-12-30
 related:
   - suvarnabhumi-to-pattaya
   - trider-airport-transfer-faq
@@ -15,6 +15,8 @@ related:
 처음 태국에 도착하면 공항에서 목적지까지 얼마를 내야 하는지 바로 판단하기 어려울 수 있습니다. 차량에 타기 전에 요금에 무엇이 포함되는지 확인하면 예상하지 못한 추가 비용 때문에 당황하는 일을 줄일 수 있습니다.
 
 파타야 공항택시 예약은 이동 방향에 따라 시작 화면이 다릅니다. [공항에서 숙소로 픽업 신청](/booking?service=AIRPORT_PICKUP&lang=ko) 또는 [숙소에서 공항으로 샌딩 신청](/booking?service=AIRPORT_DROPOFF&lang=ko)을 선택하세요. 입력 순서는 [태국 공항택시 한국어 예약 안내](/blog/thailand-airport-taxi-booking-guide)에서 확인하세요.
+
+> 편도 차량 1대 기본요금입니다. 태국 현지 픽업일이 특수기간(시작일·종료일 포함)이면 차종별 할증이 별도 표시됩니다. 주소와 옵션을 반영한 최종 요금을 예약 전에 확인하세요.
 
 ## 탑승 전에 확인할 요금 항목
 

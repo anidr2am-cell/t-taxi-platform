@@ -20,7 +20,7 @@ test('blog build emits crawlable pages and SEO metadata', () => {
     assert.ok(page.includes('class="cta-primary" href="/booking?service=' + service + '&amp;lang=ko"'), slug);
   }
   assert.match(html, /<html lang="ko">/);
-  assert.match(html, /<title>수완나품 파타야 택시 요금｜세단 1,000바트, 버스와 비교/);
+  assert.match(html, /<title>수완나품 파타야 택시 요금｜세단 기본요금 1,000바트, 버스와 비교/);
   for (const slug of ['pattaya-to-airport-transfer', 'suvarnabhumi-airport-pickup-guide', 'thailand-airport-taxi-booking-guide']) {
     const page = fs.readFileSync(path.join(dist, slug, 'index.html'), 'utf8');
     assert.ok(page.includes('href="/blog/suvarnabhumi-to-pattaya"'), slug);

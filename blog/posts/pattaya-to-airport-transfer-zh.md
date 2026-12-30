@@ -7,7 +7,7 @@ category: airport
 bookingService: AIRPORT_DROPOFF
 translationKey: pattaya-to-airport-transfer
 date: 2026-10-28
-updated: 2026-10-30
+updated: 2026-12-30
 related:
   - suvarnabhumi-to-pattaya-zh
   - don-mueang-to-pattaya-zh
@@ -15,6 +15,8 @@ related:
 ---
 
 芭提雅送机是返程当天容易忽略的一环。退房后有行李需要搬运，航班又可能从不同机场出发，因此建议先确认机票上的机场代码，再安排酒店上车位置与车辆。**素万那普BKK和廊曼DMK是不同机场**，路线与费用不能互换。
+
+> 基础价按单程每辆车计算。若泰国当地接车日在特殊期间内（含首尾两日），将单列各车型附加费。请填写地址和选项，预订前确认总价。
 
 ## 先核对离境机场和酒店上车地点
 

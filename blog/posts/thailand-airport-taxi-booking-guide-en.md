@@ -6,7 +6,7 @@ lang: en
 category: airport
 translationKey: thailand-airport-taxi-booking-guide
 date: 2026-10-19
-updated: 2026-12-08
+updated: 2026-12-30
 related:
   - thailand-airport-taxi-fare-tips-en
   - trider-airport-transfer-faq-en
@@ -20,6 +20,8 @@ Use this checklist for a pre-booked transfer between Bangkok airports and your a
 - [Book an airport drop-off: your hotel to BKK or DMK](/booking?service=AIRPORT_DROPOFF&lang=en)
 
 Not sure which journey or vehicle to choose? [Ask about your transfer on WhatsApp](https://wa.me/66815693445).
+
+> Base fares are per vehicle, one way. A surcharge by vehicle type is shown separately if your Thai pickup date falls in a special period (including both dates). Confirm the final fare with your address and options before booking.
 
 ## 1. Choose your airport and travel direction
 
@@ -65,7 +67,7 @@ Review these parts together on your own booking:
 
 - The listed vehicle fare for the selected journey
 - Any address-based distance charge shown for your exact destination
-- Paid options you selected, such as a name sign
+- Check selected extras
 
 Check the **final total**, rather than treating a listed vehicle fare as the total for every address and option.
 
@@ -77,7 +79,7 @@ After booking, check the airport, flight, pickup date and time, destination, pas
 
 If you want to check the details before booking, [ask about your transfer on WhatsApp](https://wa.me/66815693445). Let the team know your preferred language and the journey you are planning.
 
-Follow the meeting instructions issued for your own airport and booking. A name board is a separately requested paid service. The [Suvarnabhumi pickup guide](/blog/suvarnabhumi-airport-pickup-guide-en) is for BKK arrivals, not a substitute for DMK instructions.
+New Suvarnabhumi bookings with a Thai pickup date on or after 1 January 2027 include a free name sign. After baggage claim, look for your name sign at Gate 3 on the arrivals level. Follow existing booking instructions. Use Gate 7 only if specified in your booking. [Suvarnabhumi pickup guide](/blog/suvarnabhumi-airport-pickup-guide-en)
 
 ## 7. Check the return journey separately
 

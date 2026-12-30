@@ -6,7 +6,7 @@ lang: zh
 category: airport
 translationKey: thailand-airport-taxi-booking-guide
 date: 2026-10-28
-updated: 2026-10-28
+updated: 2026-12-30
 related:
   - suvarnabhumi-to-pattaya-zh
   - don-mueang-to-pattaya-zh
@@ -14,6 +14,8 @@ related:
 ---
 
 预订泰国机场接送时，信息准确与价格同样重要。航班、机场、当地到达日期、酒店位置和行李清楚，才能按实际行程安排车辆。下面以TRider的曼谷与芭提雅机场接送为例，按预订前后的顺序整理。
+
+> 基础价按单程每辆车计算。若泰国当地接车日在特殊期间内（含首尾两日），将单列各车型附加费。请填写地址和选项，预订前确认总价。
 
 ## 先分清BKK与DMK
 
@@ -61,7 +63,7 @@ related:
   <figcaption>车辆内饰资料照片。预约车型及实际分配车辆请在预订查询中确认。</figcaption>
 </figure>
 
-姓名牌是另行申请的付费服务。BKK旅客可先看[素万那普接机指南](/blog/suvarnabhumi-airport-pickup-guide-zh)；DMK应按本次预订说明会合，不能套用BKK的7号门。
+新预订的素万那普机场接机服务，自泰国当地时间2027年1月1日起接机免费举牌。 领取行李后，请到到达层3号门寻找写有您姓名的牌子。 已有预订请按订单指引会合，仅在订单指定时前往7号门。 [素万那普接机指南](/blog/suvarnabhumi-airport-pickup-guide-zh)
 
 ## 确认最终报价与支付取消条件
 

@@ -6,7 +6,7 @@ lang: en
 category: airport
 bookingService: AIRPORT_PICKUP
 date: 2026-11-13
-updated: 2026-12-16
+updated: 2026-12-30
 translationKey: thailand-airport-taxi-golf-bags
 cover: /blog/assets/photos/airport-transfer-luggage-space.jpg
 coverWidth: 1108
@@ -17,6 +17,8 @@ related:
 ---
 
 Two passengers with two golf travel cases and two large suitcases need a different luggage check from two passengers with cabin bags. For a Bangkok or Pattaya hotel transfer, list everything the vehicle must carry before choosing a vehicle. [Check your TRider airport pickup options](/booking?service=AIRPORT_PICKUP&lang=en).
+
+> Base fares are per vehicle, one way. A surcharge by vehicle type is shown separately if your Thai pickup date falls in a special period (including both dates). Confirm the final fare with your address and options before booking.
 
 ## What should two golfers tell the driver?
 

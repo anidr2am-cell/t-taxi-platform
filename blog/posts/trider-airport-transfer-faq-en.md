@@ -1,12 +1,12 @@
 ---
 title: "Thailand Airport Transfer FAQ: 10 Questions Answered"
-description: Answers about Bangkok airport transfer payments, cancellation, tolls, late-night fares, flight delays, vehicle choice and Gate 7 pickup.
+description: Answers about Bangkok airport transfer payments, cancellation, tolls, late-night fares, flight delays, vehicle choice and airport pickup.
 slug: trider-airport-transfer-faq-en
 lang: en
 category: faq
 translationKey: trider-airport-transfer-faq
 date: 2026-10-01
-updated: 2026-10-27
+updated: 2026-12-30
 related:
   - thailand-airport-taxi-booking-guide-en
   - suvarnabhumi-airport-pickup-guide-en
@@ -25,9 +25,9 @@ faq:
   - question: How do I choose a vehicle for my group and luggage?
     answer: Enter your passenger and luggage details to receive a suitable vehicle recommendation.
   - question: Where is the meeting point at Suvarnabhumi Airport?
-    answer: The meeting point is Gate 7. Detailed instructions are available after booking.
-  - question: Can I request a name board?
-    answer: A name board is available as a paid optional service.
+    answer: "New Suvarnabhumi bookings with a Thai pickup date on or after 1 January 2027 include a free name sign. After baggage claim, look for your name sign at Gate 3 on the arrivals level. Follow existing booking instructions. Use Gate 7 only if specified in your booking."
+  - question: "When is a name sign free?"
+    answer: "New Suvarnabhumi bookings with a Thai pickup date on or after 1 January 2027 include a free name sign. For other airports, check your booking for the meeting point and options."
   - question: Can I check the assigned vehicle in advance?
     answer: You can see a photo of the assigned vehicle in advance, and the driver uses a dedicated app for trip operations.
   - question: When can I book?
@@ -37,6 +37,8 @@ faq:
 Here are clear answers to ten common questions about booking a Bangkok airport transfer. TRider operates between Suvarnabhumi (BKK) and Don Mueang (DMK) airports, Bangkok and Pattaya.
 
 Start with the airport code on your ticket: [Suvarnabhumi to Pattaya](/blog/suvarnabhumi-to-pattaya-en) and [Don Mueang to Pattaya](/blog/don-mueang-to-pattaya-en) have separate route guides. For the flight, local arrival date, hotel address and luggage details to prepare, use the [Thailand airport transfer booking checklist](/blog/thailand-airport-taxi-booking-guide-en).
+
+> Base fares are per vehicle, one way. A surcharge by vehicle type is shown separately if your Thai pickup date falls in a special period (including both dates). Confirm the final fare with your address and options before booking.
 
 ## 1. Which payment methods can I use?
 
@@ -72,13 +74,13 @@ Check both your group size and the number of suitcases or golf bags before choos
 
 ## 7. Where is the meeting point at Suvarnabhumi Airport?
 
-Meet the driver at **Gate 7**. Detailed meeting instructions are available after booking.
+New Suvarnabhumi bookings with a Thai pickup date on or after 1 January 2027 include a free name sign. After baggage claim, look for your name sign at Gate 3 on the arrivals level. Follow existing booking instructions. Use Gate 7 only if specified in your booking.
 
 Read the [Suvarnabhumi airport pickup guide](/blog/suvarnabhumi-airport-pickup-guide-en) before arrival. This meeting point applies to BKK; follow the instructions issued for your own booking if you arrive at Don Mueang.
 
-## 8. Can I request a name board?
+## 8. When is a name sign free?
 
-A name board is available as a paid optional service.
+New Suvarnabhumi bookings with a Thai pickup date on or after 1 January 2027 include a free name sign. For other airports, check your booking for the meeting point and options.
 
 ## 9. Can I check the assigned vehicle in advance?
 

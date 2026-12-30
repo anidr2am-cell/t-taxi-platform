@@ -7,7 +7,7 @@ bookingService: AIRPORT_PICKUP
 category: airport
 translationKey: don-mueang-to-pattaya
 date: 2026-10-08
-updated: 2026-12-24
+updated: 2026-12-30
 related:
   - suvarnabhumi-to-pattaya
   - pattaya-to-airport-transfer
@@ -17,6 +17,8 @@ related:
 돈므앙 공항(DMK)에서 파타야 숙소까지 TRider 세단은 **차량 한 대 기준 1,400바트**입니다. 통행료와 공항 주차비가 포함됩니다. 실제 숙소 주소와 옵션에 따라 최종 금액이 달라질 수 있습니다.
 
 [공항 픽업 요금 확인 및 신청](/booking?service=AIRPORT_PICKUP&lang=ko) · [수완나품(BKK) 도착 안내](/blog/suvarnabhumi-to-pattaya)
+
+> 편도 차량 1대 기본요금입니다. 태국 현지 픽업일이 특수기간(시작일·종료일 포함)이면 차종별 할증이 별도 표시됩니다. 주소와 옵션을 반영한 최종 요금을 예약 전에 확인하세요.
 
 ## 돈므앙 파타야 이동 방법 비교
 
@@ -42,7 +44,7 @@ related:
 
 인원과 짐을 입력하면 맞는 차량을 추천해 드립니다.
 
-사람 수만 보고 차종을 고르기보다 캐리어와 골프백의 개수를 함께 확인하세요. 인원은 적어도 짐이 많다면 여유 있는 차종이 더 알맞을 수 있습니다. 기사와 쉽게 만나고 싶다면 이름 피켓이 표시되는 네임보드를 유료로 별도 신청할 수 있습니다.
+승객 수와 함께 캐리어·골프백 수를 확인하세요. 짐이 많다면 여유 있는 차량을 고르세요. 돈므앙 픽업은 예약별 만남 안내와 옵션을 확인하세요.
 
 ## 실제 탑승 인원으로 계산한 1인 요금
 

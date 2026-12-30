@@ -1,6 +1,6 @@
 ---
 title: "Suvarnabhumi Airport to Pattaya Transfer: Taxi Fares & Booking"
-description: "Compare BKK to Pattaya taxi, bus and private transfer options. See TRider fares from THB 1,000 per vehicle, Gate 7 pickup and how to check your final price."
+description: Compare BKK to Pattaya taxi, bus and private transfer options, per-vehicle base fares, meeting instructions and the final quote.
 slug: suvarnabhumi-to-pattaya-en
 lang: en
 category: airport
@@ -11,12 +11,14 @@ related:
   - pattaya-to-airport-transfer-en
   - trider-airport-transfer-faq-en
 date: 2026-10-01
-updated: 2026-10-28
+updated: 2026-12-30
 ---
 
 Travelling from Suvarnabhumi Airport to Pattaya? You can take an airport taxi, a bus or a pre-booked private transfer. TRider's BKK-to-Pattaya base fares are **THB 1,000 for a sedan, THB 1,300 for an SUV and THB 1,700 for a van, per vehicle**. Choose by passenger count, luggage and arrival plans, then check the final price for your hotel address.
 
 Ready to arrange pickup? [Open the airport pickup booking form in English](/booking?service=AIRPORT_PICKUP&lang=en). Select **Suvarnabhumi (BKK)** and enter your Pattaya destination; Don Mueang (DMK) is a different airport and route.
+
+> Base fares are per vehicle, one way. A surcharge by vehicle type is shown separately if your Thai pickup date falls in a special period (including both dates). Confirm the final fare with your address and options before booking.
 
 ## Quick comparison
 
@@ -24,7 +26,7 @@ Ready to arrange pickup? [Open the airport pickup booking form in English](/book
 | --- | --- | --- |
 | Airport taxi | Arrange a taxi after landing | Travellers who want to find a car on arrival |
 | Bus | Uses fixed boarding points and schedules | Travellers with light luggage and a flexible schedule |
-| TRider fixed-price transfer | Check the assigned car and driver in advance, then meet at Gate 7 | Travellers who want the price and vehicle confirmed before departure |
+| TRider fixed-price transfer | Check the meeting point in your booking | Travellers who want the price and vehicle confirmed before departure |
 
 Airport taxi and bus conditions can change, so check the latest information before you travel.
 
@@ -58,9 +60,9 @@ Enter the correct flight details when booking and use the contact details in you
 
 ## Where do I meet the driver?
 
-The TRider meeting point at Suvarnabhumi Airport is **Gate 7**. Keep your booking details and assigned vehicle photo ready, and follow the meeting instructions supplied for your reservation. A name board is a paid optional service, rather than an automatically included extra.
+New Suvarnabhumi bookings with a Thai pickup date on or after 1 January 2027 include a free name sign. After baggage claim, look for your name sign at Gate 3 on the arrivals level. Follow existing booking instructions. Use Gate 7 only if specified in your booking.
 
-The public taxi queue and bus boarding points use their own procedures. For a reserved TRider pickup, follow [the BKK driver meeting guide](/blog/suvarnabhumi-airport-pickup-guide-en). Do not apply BKK Gate 7 instructions to DMK.
+For other airports, check your booking for the meeting point and options. [the BKK driver meeting guide](/blog/suvarnabhumi-airport-pickup-guide-en)
 
 ## Payment and cancellation
 
