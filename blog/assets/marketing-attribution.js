@@ -88,7 +88,17 @@
     } catch {}
     return undefined;
   }
+  // When consent is readable but writes fail, reuse the safe internal relay.
+  let relayOnFailure = false;
+  function save(key, touch) {
+    const value = JSON.stringify(touch);
+    try {
+      localStorage.setItem(key, value);
+      if (read(key) !== value) relayOnFailure = true;
+    } catch { relayOnFailure = true; }
+  }
   function capture() {
+    relayOnFailure = false;
     if (read(consentKey) === 'denied') { keys.forEach(remove); return; }
     if (read(consentKey) !== 'granted' || !customerPath(location.pathname)) return;
     const now = Date.now(), touch = {schema_version: 2, ...incoming(), landing_page: location.pathname,
@@ -107,9 +117,9 @@
         touch.medium = 'referral';
       }
       const first = stored(keys[0]), last = stored(keys[1]);
-      if (!first) localStorage.setItem(keys[0], JSON.stringify(touch));
+      if (!first) save(keys[0], touch);
       // Same-site article/locale navigation must not replace an external campaign.
-      if (fields.some(f => touch[f]) && (!internal || !last)) localStorage.setItem(keys[1], JSON.stringify(touch));
+      if (fields.some(f => touch[f]) && (!internal || !last)) save(keys[1], touch);
     } catch {}
   }
   function decorateUrl(raw, navigating = true) {
@@ -118,7 +128,7 @@
     if (url.hash.startsWith('#tride_ref=')) url.hash = '';
     if (read(consentKey) === 'denied') {
       fields.forEach(f => url.searchParams.delete('utm_' + f));
-    } else if (read(consentKey) !== 'granted') {
+    } else if (relayOnFailure || read(consentKey) !== 'granted') {
       // Carry only allowlisted campaign labels through navigation; no storage or network tracking.
       if (!fields.some(f => url.searchParams.has('utm_' + f))) {
         for (const [field, value] of Object.entries(incoming())) url.searchParams.set('utm_' + field, value);
