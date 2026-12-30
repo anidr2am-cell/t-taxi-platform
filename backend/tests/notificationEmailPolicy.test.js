@@ -210,3 +210,21 @@ test('automated order email opt-out precedes reservations and preserves push and
     assert.equal(adapter.excludesOrderEmail({...n,payload:{[flag]:true}}), false);
   }
 });
+
+test('trip email without destination is skipped before transport, not a bounce', async () => {
+  const adapter = new EmailNotificationAdapter({
+    smtp: { host: 'mock', from: 'no-reply@example.org' },
+    transport: { sendMail: assert.fail },
+  });
+  for (const type of ['TRIP_ENDED', 'TRIP_COMPLETED']) {
+    const n = { type, recipient_type: 'GUEST_BOOKING', payload: { tripEndedDirectly: true } };
+    for (const recipient_email of [null, '', '  ']) {
+      const result = await adapter.send({ ...n, recipient_email });
+      assert.equal(result.status, 'SKIPPED');
+      assert.equal(result.error, 'PERMANENT_MISSING_ADDRESS');
+    }
+    const bad = await adapter.send({ ...n, recipient_email: 'bad' });
+    assert.equal(bad.status, 'FAILED');
+    assert.equal(bad.error, 'PERMANENT_INVALID_RECIPIENT');
+  }
+});
