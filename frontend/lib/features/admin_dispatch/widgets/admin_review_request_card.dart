@@ -1,34 +1,10 @@
 import 'package:flutter/material.dart';
 import '../../../l10n/app_localizations.dart';
-import '../../../config/app_config.dart';
+import '../../../l10n/review_request_message.dart';
 import '../../../theme/app_tokens.dart';
 import '../../../utils/clipboard_writer.dart';
 import '../../../widgets/app_ui.dart';
 import '../services/admin_dispatch_api_service.dart';
-
-String reviewRequestMessage(
-  String locale,
-  String bookingNumber,
-  String googleUrl, {
-  String? origin,
-}) {
-  final l10n = AppLocalizations(locale);
-  final baseOrigin =
-      origin ??
-      (const ['http', 'https'].contains(Uri.base.scheme)
-          ? Uri.base.origin
-          : Uri.parse(AppConfig.apiBaseUrl).origin);
-  final bookingUrl = Uri.parse(
-    '$baseOrigin/booking/lookup',
-  ).replace(queryParameters: {'bookingNumber': bookingNumber, 'lang': locale});
-  final text = l10n
-      .t('admin_review_request_template')
-      .replaceAll('{bookingUrl}', bookingUrl.toString());
-  final googleLine = googleUrl.isEmpty
-      ? ''
-      : '${l10n.t('admin_review_request_google_line').replaceAll('{googleUrl}', googleUrl)}\n';
-  return text.replaceAll('{googleLine}', googleLine);
-}
 
 class AdminReviewRequestCard extends StatefulWidget {
   const AdminReviewRequestCard({
@@ -84,7 +60,10 @@ class _AdminReviewRequestCardState extends State<AdminReviewRequestCard> {
       if (!mounted || number != widget.bookingNumber) return;
       setState(() {
         _data = data;
-        _locale = data['locale'] as String?;
+        _locale =
+            AppLocalizations.customerSupportedLanguages.contains(data['locale'])
+            ? data['locale'] as String
+            : null;
         final channel = widget.contactChannel?.trim().toUpperCase();
         _channel = _channels.contains(channel) ? channel : null;
         _error = null;
@@ -126,7 +105,13 @@ class _AdminReviewRequestCardState extends State<AdminReviewRequestCard> {
     final number = widget.bookingNumber;
     final fresh = await widget.api.getReviewRequest(number);
     if (!mounted || number != widget.bookingNumber) return;
-    if (fresh['eligible'] != true ||
+    if (_locale == null ||
+        message !=
+            reviewRequestMessage(
+              _locale!,
+              fresh['googleReviewUrl'] as String? ?? '',
+            ) ||
+        fresh['eligible'] != true ||
         fresh['followUp'] != 'MANUAL' ||
         fresh['optedOut'] == true ||
         fresh['status'] == 'SENT') {
@@ -186,7 +171,6 @@ class _AdminReviewRequestCardState extends State<AdminReviewRequestCard> {
         ? ''
         : reviewRequestMessage(
             _locale!,
-            widget.bookingNumber,
             data['googleReviewUrl'] as String? ?? '',
           );
     return AppUi.surfaceCard(
@@ -243,7 +227,7 @@ class _AdminReviewRequestCardState extends State<AdminReviewRequestCard> {
                 labelText: l10n.t('admin_review_request_locale'),
               ),
               hint: Text(l10n.t('admin_review_request_choose_locale')),
-              items: AppLocalizations.supportedLanguages
+              items: AppLocalizations.customerSupportedLanguages
                   .map(
                     (language) => DropdownMenuItem(
                       value: language,
@@ -257,12 +241,14 @@ class _AdminReviewRequestCardState extends State<AdminReviewRequestCard> {
             ),
             const SizedBox(height: AppTokens.spaceMd),
             if (message.isNotEmpty) SelectableText(message),
+            if (_locale != null && message.isEmpty)
+              Text(l10n.t('admin_review_request_check_url')),
             const SizedBox(height: AppTokens.spaceMd),
             Text(l10n.t('admin_review_request_manual_note')),
             const SizedBox(height: AppTokens.spaceMd),
             OutlinedButton.icon(
               key: const ValueKey('manual_review_copy'),
-              onPressed: _busy || _locale == null
+              onPressed: _busy || message.isEmpty
                   ? null
                   : () => _run(() => _copy(message)),
               icon: const Icon(Icons.copy),
@@ -292,7 +278,7 @@ class _AdminReviewRequestCardState extends State<AdminReviewRequestCard> {
               key: const ValueKey('manual_review_sent'),
               contentPadding: EdgeInsets.zero,
               value: false,
-              onChanged: _busy || _locale == null || _channel == null
+              onChanged: _busy || message.isEmpty || _channel == null
                   ? null
                   : (value) {
                       if (value == true) _run(_sent);

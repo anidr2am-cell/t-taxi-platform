@@ -1,3 +1,4 @@
+import 'package:frontend/l10n/review_request_message.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter/services.dart';
@@ -148,50 +149,85 @@ void main() {
       expect(api.actions, isEmpty);
     });
   }
-  for (final locale in AppLocalizations.supportedLanguages) {
-    test(
-      'manual message $locale contains both links, no token or incentives',
-      () {
-        final text = reviewRequestMessage(
-          locale,
-          'TX202610140001',
-          'https://g.page/r/abc/review',
-          origin: 'https://trider.taxi',
+  for (final locale in AppLocalizations.customerSupportedLanguages) {
+    testWidgets(
+      'manual copy $locale matches preview and contains no booking URL',
+      (tester) async {
+        tester.view.physicalSize = const Size(375, 1000);
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.resetPhysicalSize);
+        addTearDown(tester.view.resetDevicePixelRatio);
+        String? copied;
+        final messenger = tester.binding.defaultBinaryMessenger;
+        messenger.setMockMethodCallHandler(SystemChannels.platform, (
+          call,
+        ) async {
+          if (call.method == 'Clipboard.setData') {
+            copied = call.arguments['text'];
+          }
+          return null;
+        });
+        addTearDown(
+          () =>
+              messenger.setMockMethodCallHandler(SystemChannels.platform, null),
         );
-        expect(
-          text,
-          contains(
-            'https://trider.taxi/booking/lookup?bookingNumber=TX202610140001&lang=$locale',
+        final api = ReviewRequestApiFake();
+        api.state['locale'] = locale;
+        await tester.pumpWidget(
+          host(
+            AdminReviewRequestCard(bookingNumber: 'TX202610140001', api: api),
+            'ko',
           ),
         );
-        expect(text, contains('https://g.page/r/abc/review'));
-        expect(
-          text.indexOf('https://g.page/r/abc/review'),
-          lessThan(text.indexOf('https://trider.taxi/booking/lookup')),
-        );
-        expect(text, contains('😊'));
-        final withoutGoogle = reviewRequestMessage(
+        await tester.pumpAndSettle();
+        final expected = reviewRequestMessage(
           locale,
-          'TX202610140001',
-          '',
-          origin: 'https://trider.taxi',
+          api.state['googleReviewUrl'] as String,
         );
-        expect(withoutGoogle, isNot(contains('{googleLine}')));
-        expect(withoutGoogle, isNot(contains('g.page')));
-        expect(withoutGoogle, contains('/booking/lookup?'));
-        expect(withoutGoogle.split('\n').length, 3);
-
-        expect(text, isNot(contains('guestAccessToken')));
-        for (final key in [
-          'review_experience_title',
-          'review_google_button',
-          'admin_review_request_filter',
-          'admin_review_request_opt_out',
-        ]) {
-          expect(AppLocalizations(locale).t(key), isNot(key));
-        }
+        expect(find.text(expected), findsOneWidget);
+        final copy = find.byKey(const ValueKey('manual_review_copy'));
+        await tester.ensureVisible(copy);
+        await tester.tap(copy);
+        await tester.pumpAndSettle();
+        expect(copied, expected);
+        expect(api.actions.single, {'action': 'COPY', 'locale': locale});
+        api.state['googleReviewUrl'] = '';
+        await tester.tap(copy);
+        await tester.pumpAndSettle();
+        expect(tester.widget<OutlinedButton>(copy).onPressed, isNull);
+        expect(api.actions, hasLength(1));
+        expect(tester.takeException(), isNull);
       },
     );
+    test('manual message $locale has exactly one Google link', () {
+      const url = 'https://g.page/r/abc/review';
+      final text = reviewRequestMessage(locale, url);
+      expect(RegExp(r'https?://\S+').allMatches(text).map((m) => m[0]), [url]);
+      expect(text, contains('😊'));
+      expect(text, isNot(contains('bookingNumber')));
+      expect(text, isNot(contains('guestAccessToken')));
+      expect(text, isNot(contains('/booking/lookup')));
+      for (final bad in [
+        '',
+        'https://trider.taxi/booking/lookup',
+        'https://g.page.fake.org/r/abc/review',
+        '$url https://example.org',
+      ]) {
+        expect(reviewRequestMessage(locale, bad), isEmpty);
+      }
+    });
+  }
+  for (final locale in AppLocalizations.supportedLanguages) {
+    test('review UI labels $locale', () {
+      for (final key in [
+        'review_experience_title',
+        'review_google_button',
+        'admin_review_request_filter',
+        'admin_review_request_opt_out',
+      ]) {
+        expect(AppLocalizations(locale).t(key), isNot(key));
+      }
+    });
     for (final rating in [1, 5]) {
       testWidgets(
         '375px $locale submitted $rating-star review never hides Google',

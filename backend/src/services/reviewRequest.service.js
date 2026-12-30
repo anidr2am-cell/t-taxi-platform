@@ -1,5 +1,5 @@
 const AppError = require('../utils/AppError');
-const { LOCALES, CHANNELS, parseMetadata, reviewRequestState } = require('../utils/reviewRequest.util');
+const { MANUAL_REVIEW_LOCALES, CHANNELS, parseMetadata, reviewRequestState } = require('../utils/reviewRequest.util');
 
 // Manual tracking only. This service deliberately has no notification/outbox dependency.
 class ReviewRequestService {
@@ -29,7 +29,7 @@ class ReviewRequestService {
       if (!state.eligible) fail('REVIEW_NOT_ELIGIBLE');
       if (!['COPY', 'SENT', 'OPT_OUT'].includes(input.action)) fail('INVALID_REVIEW_REQUEST_ACTION');
       if (input.action !== 'OPT_OUT' && state.optedOut) fail('REVIEW_REQUEST_OPTED_OUT');
-      if (input.action !== 'OPT_OUT' && !LOCALES.includes(input.locale)) fail('REVIEW_REQUEST_LOCALE_REQUIRED');
+      if (input.action !== 'OPT_OUT' && !MANUAL_REVIEW_LOCALES.includes(input.locale)) fail('REVIEW_REQUEST_LOCALE_REQUIRED');
       if (input.action === 'SENT' && !CHANNELS.includes(input.channel)) fail('REVIEW_REQUEST_CHANNEL_REQUIRED');
       if (input.action !== 'OPT_OUT' && state.sentAt) fail('REVIEW_REQUEST_ALREADY_SENT');
       const followUp = await this.bookingRepository.reviewFollowUp(conn, booking.id);

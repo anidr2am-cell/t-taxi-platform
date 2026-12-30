@@ -1,6 +1,7 @@
 const { isBookingReviewEligible } = require('./reviewEligibility.util');
 
 const LOCALES = ['ko', 'en', 'zh', 'ja', 'th'];
+const MANUAL_REVIEW_LOCALES = [...LOCALES, 'ru', 'zh-TW'];
 const CHANNELS = ['KAKAO', 'LINE', 'WHATSAPP', 'SMS', 'EMAIL', 'OTHER'];
 function parseMetadata(value) {
   if (typeof value === 'string') {
@@ -14,7 +15,7 @@ function reviewRequestState(booking) {
   return {
     eligible: isBookingReviewEligible(booking),
     introduced: Boolean(metadata.reviewRequestEligibleAt),
-    locale: LOCALES.includes(metadata.locale) ? metadata.locale : null,
+    locale: MANUAL_REVIEW_LOCALES.includes(metadata.locale) ? metadata.locale : null,
     status: request.sentAt ? 'SENT' : request.copiedAt ? 'COPIED' : 'NOT_REQUESTED',
     optedOut: request.optedOut === true,
     copiedAt: request.copiedAt || null,
@@ -24,4 +25,4 @@ function reviewRequestState(booking) {
     actorName: request.actorName || null,
   };
 }
-module.exports = { LOCALES, CHANNELS, parseMetadata, reviewRequestState };
+module.exports = { LOCALES, MANUAL_REVIEW_LOCALES, CHANNELS, parseMetadata, reviewRequestState };
