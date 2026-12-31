@@ -19,6 +19,7 @@ const { adminManualBookingCreateSchema } = require('../src/validators/admin.vali
 const ADMIN = { id: 1, role: 'ADMIN' };
 
 function createHarness({
+  flightDate = null,
   customerUserId = null,
   customerChargeAmount = null,
   deliveryBlocker = null,
@@ -117,6 +118,7 @@ function createHarness({
     async findTransferByBookingId() {
       return {
         flight_number: 'TG123',
+        flight_date: flightDate,
         airport_iata: 'BKK',
         golf_course_id: 42,
         golf_region: 'East',
@@ -842,4 +844,28 @@ test('admin update entry point edits customer booking without manual payout or c
   assert.equal(calls.lastUpdateFields.paymentMethod,'PAY_DRIVER');assert.equal(calls.lastUpdateFields.specialRequests,'QA revised request');
   assert.equal(calls.payoutUpserts,0);assert.deepEqual(calls.commissionUpdates,[]);assert.deepEqual(calls.assignments,[]);assert.deepEqual(calls.notifications,[]);
  } finally {restoreContainer();}
+});
+
+test('edit with same Bangkok pickup day retains previous departure date without new data', async () => {
+  const { service, calls, restoreContainer } = createHarness({flightDate:'2026-11-30'});
+  try {
+    await service.updateAdminManualBooking('TX202607130001', {
+      transfer:{flightNumber:'TG123'}, scheduledPickupAt:'2026-12-01T03:00:00Z',
+    }, ADMIN);
+    assert.equal(calls.transferUpsertPayload.flightDate,'2026-11-30');
+  } finally { restoreContainer(); }
+});
+
+test('overnight BX725 ticket persists independently of the +50 minute pickup', async () => {
+  const { service, calls, restoreContainer } = createHarness();
+  try {
+    const departure={scheduledAt:'2027-01-13T11:00:00Z',scheduledLocal:'2027-01-13T20:00:00+09:00',airportCode:null};
+    await service.updateAdminManualBooking('TX202607130001', {
+      transfer:{flightNumber:'BX725',departure,flightScheduledArrivalAt:'2027-01-13T17:10:00Z'},
+      scheduledPickupAt:'2027-01-13T18:00:00Z',
+    }, ADMIN);
+    assert.equal(calls.transferUpsertPayload.flightDate,'2027-01-13');
+    assert.equal(calls.transferUpsertPayload.flightRawData.departure.scheduledLocal,departure.scheduledLocal);
+    assert.equal(calls.transferUpsertPayload.flightScheduledArrivalAt,'2027-01-14 00:10:00');
+  } finally { restoreContainer(); }
 });

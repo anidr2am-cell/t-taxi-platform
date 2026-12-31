@@ -1969,6 +1969,7 @@ class BookingService {
     scheduledPickupAtIso,
     partial = false,
     existingTransfer = null,
+    samePickupDay = false,
   }) {
     if (partial && input.transfer === undefined && input.originAirportIata === undefined) {
       return;
@@ -2069,7 +2070,7 @@ class BookingService {
       airlineCode: flightInfo.airlineCode,
       flightDate: partial && existingTransfer?.flight_date &&
         existingTransfer.flight_number === flightInfo.flightNumber &&
-        !transferInput?.departure && !input.scheduledPickupAt
+        !transferInput?.departure && (!input.scheduledPickupAt || samePickupDay)
         ? existingTransfer.flight_date : flightInfo.flightDate,
       flightRawData: normalizeDeparture(flightInfo.flightNumber,input.transfer?.departure),
       golfCourseId,
@@ -2534,8 +2535,8 @@ class BookingService {
       }
 
       const { formatServiceDateTimeIso } = require('../utils/serviceDateTime.util');
-      const scheduledPickupAtIso = input.scheduledPickupAt
-        ?? formatServiceDateTimeIso(fieldsRow.scheduled_pickup_at);
+      const previousPickupIso = formatServiceDateTimeIso(fieldsRow.scheduled_pickup_at);
+      const scheduledPickupAtIso = input.scheduledPickupAt ?? previousPickupIso;
       const scheduledPickupAt = this.formatThailandDateTime(scheduledPickupAtIso);
 
       const origin = input.origin !== undefined
@@ -2677,6 +2678,8 @@ class BookingService {
       await this.persistAdminManualTransfer(conn, booking.id, input, {
         scheduledPickupAtIso,
         partial: true,
+        samePickupDay: Boolean(previousPickupIso) && scheduledPickupAt.slice(0, 10) ===
+          this.formatThailandDateTime(previousPickupIso).slice(0, 10),
         existingTransfer,
       });
 

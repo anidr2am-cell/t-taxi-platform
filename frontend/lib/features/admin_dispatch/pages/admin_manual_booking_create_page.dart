@@ -183,6 +183,7 @@ class _AdminManualBookingCreatePageState
   bool _nameSign = false;
   bool _preferFemaleDriver = false;
   String _flightNumber = '';
+  String? _savedFlightDate;
   String? _originAirportIata;
   String? _flightScheduledArrivalAt;
   FlightSearchResult? _confirmedFlight;
@@ -297,6 +298,7 @@ class _AdminManualBookingCreatePageState
     final time = PickupTimeFormat.formatDisplay(
       hour24: value.hour,
       minute: value.minute,
+      use24Hour: true,
       amLabel: l10n.t('pickup_time_am'),
       pmLabel: l10n.t('pickup_time_pm'),
     );
@@ -568,11 +570,23 @@ class _AdminManualBookingCreatePageState
         }
         _preferFemaleDriver = _bookingDetailBool(options['preferFemaleDriver']);
         _flightNumber = _bookingDetailString(flight['flightNumber']) ?? '';
+        _savedFlightDate = _bookingDetailString(flight['flightDate']);
         _originAirportIata = _bookingDetailString(flight['airportIata']);
         _flightScheduledArrivalAt =
             _bookingDetailString(flight['scheduledArrivalAt']);
         _flightEstimatedArrivalAt =
             _bookingDetailString(flight['estimatedArrivalAt']);
+        if (_flightNumber.isNotEmpty && flight['departure'] is Map) {
+          _confirmedFlight = FlightSearchResult.fromJson({
+            'flightNumber': _flightNumber,
+            'departure': flight['departure'],
+            'arrival': {
+              'airportCode': _originAirportIata,
+              'scheduledAt': _flightScheduledArrivalAt,
+              'estimatedAt': _flightEstimatedArrivalAt,
+            },
+          });
+        }
         _golfRegion = _bookingDetailString(flight['golfRegion']);
         _golfCourseId = _bookingDetailInt(flight['golfCourseId']);
         _driverIncluded = _bookingDetailBool(flight['driverIncluded']);
@@ -1341,6 +1355,7 @@ class _AdminManualBookingCreatePageState
                             _serviceTypeCode = value;
                             if (!_showsFlightSection) {
                               _flightNumber = '';
+                              _savedFlightDate = null;
                               _originAirportIata = null;
                               _applyFlightLookup(null);
                             }
@@ -1405,13 +1420,19 @@ class _AdminManualBookingCreatePageState
               if (_showsFlightSection) ...[
                       const SizedBox(height: AppTokens.spaceMd),
                       AdminManualFlightSection(
+                        key: const ValueKey('manualFlightEditor'),
+                        savedFlight: _confirmedFlight,
                         airport: _resolvedTransferAirportIata,
                         flightNumber: _flightNumber,
-                        pickupDateIsoOrBangkokDate: _pickupDateYmdForFlight,
+                        pickupDateIsoOrBangkokDate: _savedFlightDate ?? _pickupDateYmdForFlight,
                         pickupAtBangkok: _pickupAt,
                         enabled: !_submitting,
                         onFlightNumberChanged: (value) =>
-                            setState(() => _flightNumber = value),
+                            setState(() {
+                              _flightNumber = value;
+                              _savedFlightDate = null;
+                              _applyFlightLookup(null);
+                            }),
                         // Lookup metadata is submitted only; the flight section
                         // renders its own state and can invalidate during build.
                         onConfirmedLookup: _applyFlightLookup,

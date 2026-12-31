@@ -23,11 +23,13 @@ class AdminManualFlightSection extends StatefulWidget {
     this.onConfirmedLookup,
     this.onPickupAtApply,
     this.airport,
+    this.savedFlight,
     this.flightLookupApi,
     this.enabled = true,
   });
 
   final String? airport;
+  final FlightSearchResult? savedFlight;
   final String flightNumber;
   final String? pickupDateIsoOrBangkokDate;
   final DateTime? pickupAtBangkok;
@@ -42,7 +44,13 @@ class AdminManualFlightSection extends StatefulWidget {
       _AdminManualFlightSectionState();
 }
 
-class _AdminManualFlightSectionState extends State<AdminManualFlightSection> {
+class _AdminManualFlightSectionState extends State<AdminManualFlightSection>
+    with AutomaticKeepAliveClientMixin {
+  // Retain the draft even when a dialog or scrolling moves this ListView child offscreen.
+  @override
+  bool get wantKeepAlive => true;
+
+  DateTime? _appliedPickup;
   late final TextEditingController _controller;
   bool _lookingUp = false;
   FlightSearchResult? _lookupResult;
@@ -62,6 +70,8 @@ class _AdminManualFlightSectionState extends State<AdminManualFlightSection> {
   @override
   void initState() {
     super.initState();
+    _lookupResult = widget.savedFlight;
+    _lookupConfirmed = _lookupResult != null;
     _controller = TextEditingController(text: widget.flightNumber);
   }
 
@@ -124,13 +134,15 @@ class _AdminManualFlightSectionState extends State<AdminManualFlightSection> {
       result.arrival.estimatedAt ?? result.arrival.scheduledAt,
     );
     if (arrival == null) return;
+    _appliedPickup = arrival.add(Duration(minutes: delayMinutes));
     _confirmFlightLookup();
-    widget.onPickupAtApply?.call(arrival.add(Duration(minutes: delayMinutes)));
+    widget.onPickupAtApply?.call(_appliedPickup!);
   }
 
   void _clearLookupState() {
     _searchGeneration++;
     setState(() {
+      _appliedPickup = null;
       _lookupResult = null;
       _lookupErrorCode = null;
       _lookupConfirmed = false;
@@ -158,7 +170,7 @@ class _AdminManualFlightSectionState extends State<AdminManualFlightSection> {
       result.arrival.scheduledAt,
     );
     final manualPickup = widget.pickupAtBangkok;
-    if (flightArrival == null || manualPickup == null) {
+    if (flightArrival == null || manualPickup == null || manualPickup == _appliedPickup) {
       _resetPickupTimeConflict();
       return;
     }
@@ -193,12 +205,12 @@ class _AdminManualFlightSectionState extends State<AdminManualFlightSection> {
     final generation = ++_searchGeneration;
     setState(() {
       _lookingUp = true;
+      _appliedPickup = null;
       _lookupResult = null;
       _lookupErrorCode = null;
       _lookupConfirmed = false;
       _resetPickupTimeConflict();
     });
-    widget.onConfirmedLookup?.call(null);
 
     try {
       final result = await _flightLookupApi.searchFlight(
@@ -322,6 +334,7 @@ class _AdminManualFlightSectionState extends State<AdminManualFlightSection> {
 
   @override
   Widget build(BuildContext context) {
+    super.build(context);
     final l10n = context.l10n;
     final canSearch =
         _controller.text.trim().isNotEmpty &&
@@ -399,12 +412,14 @@ class _AdminManualFlightSectionState extends State<AdminManualFlightSection> {
           if(widget.enabled && _lookupErrorCode != null && _lookupErrorCode != 'INVALID_FLIGHT_NUMBER' && _pickupDateYmd!=null)
             TicketEntry(number:_controller.text,date:_pickupDateYmd!,airport:widget.airport,
               onResult:(r)=>setState((){_lookupErrorCode=null;_lookupResult=r;})),
-          if (_lookupResult?.status=='MANUAL') Text('${flightLabels(l10n)[9]} · ${_lookupResult!.departure.scheduledLocal}'),
+          if (_lookupResult?.departure.scheduledLocal case final String local)
+            Text('${_lookupResult?.status == 'MANUAL' ? flightLabels(l10n)[9] : l10n.t('flight_departure_date')} · ${local.replaceFirst('T', ' ')}'),
           if (_lookupResult != null) ...[
             const SizedBox(height: AppTokens.spaceSm),
             Text(
               FlightTimeFormat.formatBangkokDisplay(
                 _lookupResult!.arrival.estimatedAt ?? _lookupResult!.arrival.scheduledAt,
+                use24Hour: true,
                 amLabel: l10n.t('pickup_time_am'),
                 pmLabel: l10n.t('pickup_time_pm'),
               ),
@@ -431,7 +446,7 @@ class _AdminManualFlightSectionState extends State<AdminManualFlightSection> {
               ),
             ),
           ],
-          if (_lookupResult != null) ...[
+          if ((_lookupResult?.arrival.estimatedAt ?? _lookupResult?.arrival.scheduledAt) != null) ...[
             TextButton.icon(
               key: const Key('adminFlightUseArrival'),
               onPressed: widget.enabled

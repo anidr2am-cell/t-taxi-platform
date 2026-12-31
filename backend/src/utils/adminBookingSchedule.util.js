@@ -39,6 +39,17 @@ function normalizeDeparture(flightNumber, departure) {
     },
   };
 }
+function storedDeparture(row) {
+  const number = String(row.flight_number || "").trim();
+  let raw = row.flight_raw_data;
+  try {
+    if (typeof raw === "string") raw = JSON.parse(raw);
+  } catch {
+    return null;
+  }
+  return raw?.flightNumber === number ? normalizeDeparture(number, raw.departure) : null;
+}
+
 function scheduleFromRow(row) {
   const flight = String(row.flight_number || "").trim();
   if (!flight)
@@ -48,16 +59,7 @@ function scheduleFromRow(row) {
       airportCode: null,
       missing: false,
     };
-  let raw = row.flight_raw_data;
-  try {
-    if (typeof raw === "string") raw = JSON.parse(raw);
-  } catch {
-    raw = null;
-  }
-  const data =
-    raw?.flightNumber === flight
-      ? normalizeDeparture(flight, raw.departure)
-      : null;
+  const data = storedDeparture(row);
   return data
     ? {
         basis: "FLIGHT_DEPARTURE",
@@ -81,6 +83,7 @@ const departureSql = `CASE WHEN ${hasFlightSql}
 const calendarSql = `CASE WHEN ${hasFlightSql} THEN (${departureSql}) ELSE b.scheduled_pickup_at END`;
 const missingSql = `(${hasFlightSql} AND (${departureSql}) IS NULL)`;
 module.exports = {
+  storedDeparture,
   normalizeDeparture,
   scheduleFromRow,
   hasFlightSql,
