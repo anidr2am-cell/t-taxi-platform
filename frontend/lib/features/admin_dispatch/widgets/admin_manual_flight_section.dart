@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../booking/widgets/ticket_entry.dart';
 
 import '../../../l10n/app_localizations.dart';
 import '../../../theme/app_tokens.dart';
@@ -21,10 +22,12 @@ class AdminManualFlightSection extends StatefulWidget {
     required this.onFlightNumberChanged,
     this.onConfirmedLookup,
     this.onPickupAtApply,
+    this.airport,
     this.flightLookupApi,
     this.enabled = true,
   });
 
+  final String? airport;
   final String flightNumber;
   final String? pickupDateIsoOrBangkokDate;
   final DateTime? pickupAtBangkok;
@@ -201,7 +204,7 @@ class _AdminManualFlightSectionState extends State<AdminManualFlightSection> {
       final result = await _flightLookupApi.searchFlight(
         flightNumber,
         flightDate,
-      );
+      ).timeout(const Duration(seconds:12));
       if (!mounted || generation != _searchGeneration) return;
       setState(() {
         _lookingUp = false;
@@ -227,7 +230,7 @@ class _AdminManualFlightSectionState extends State<AdminManualFlightSection> {
     if (code == null) return null;
     switch (code) {
       case 'FLIGHT_NOT_FOUND':
-        return l10n.t('flight_lookup_not_found');
+        return flightLabels(l10n)[8];
       case 'INVALID_FLIGHT_NUMBER':
         return l10n.t('flight_number_invalid');
       default:
@@ -393,6 +396,10 @@ class _AdminManualFlightSectionState extends State<AdminManualFlightSection> {
                 style: const TextStyle(color: AppTokens.warning),
               ),
             ),
+          if(widget.enabled && _lookupErrorCode != null && _lookupErrorCode != 'INVALID_FLIGHT_NUMBER' && _pickupDateYmd!=null)
+            TicketEntry(number:_controller.text,date:_pickupDateYmd!,airport:widget.airport,
+              onResult:(r)=>setState((){_lookupErrorCode=null;_lookupResult=r;})),
+          if (_lookupResult?.status=='MANUAL') Text('${flightLabels(l10n)[9]} · ${_lookupResult!.departure.scheduledLocal}'),
           if (_lookupResult != null) ...[
             const SizedBox(height: AppTokens.spaceSm),
             Text(

@@ -410,7 +410,8 @@ void main() {
     await tester.tap(find.byKey(const Key('route_flight_lookup_button')));
     await tester.pumpAndSettle();
 
-    expect(find.textContaining('We could not find the flight'), findsOneWidget);
+    expect(find.textContaining('This does not mean the flight is cancelled'), findsOneWidget);
+    expect(find.byKey(const Key('ticket_entry')), findsOneWidget);
   });
 
   testWidgets('multiple flight matches render as separate selectable cards', (

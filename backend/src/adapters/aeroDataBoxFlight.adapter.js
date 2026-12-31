@@ -70,6 +70,7 @@ class AeroDataBoxFlightAdapter {
       },
     );
 
+    if (response?.status === 204) return [];
     if (!response || !Array.isArray(response.data)) {
       throw new AppError('Malformed flight provider response', {
         statusCode: HTTP_STATUS.BAD_GATEWAY,

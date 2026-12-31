@@ -1135,7 +1135,9 @@ class BookingWizardController extends ChangeNotifier {
               _state.flightNumber.trim().isNotEmpty)
             'flightNumber': _normalizeFlightNumber(_state.flightNumber),
           if (_state.flightNumber.trim().isNotEmpty && _state.flightDeparture != null)
-            'departure': _state.flightDeparture,
+            'departure': {..._state.flightDeparture!}..remove('ticketArrival'),
+          if (_state.serviceType == BookingServiceType.airportPickup && _state.flightNumber.trim().isNotEmpty && _state.flightDeparture?['ticketArrival'] != null)
+            'flightScheduledArrivalAt': _state.flightDeparture!['ticketArrival'],
         },
       'customer': {
         'name': _state.customerName.trim(),

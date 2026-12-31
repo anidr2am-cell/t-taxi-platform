@@ -1,5 +1,6 @@
 import '../../admin/widgets/admin_selection_area.dart';
 import 'package:flutter/material.dart';
+import '../../booking/widgets/ticket_entry.dart';
 
 import '../../../l10n/app_localizations.dart';
 import '../../../theme/app_tokens.dart';
@@ -234,6 +235,15 @@ class _AdminFlightMonitorPageState extends State<AdminFlightMonitorPage> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+            if ((status['lookupHealth'] as List? ?? []).isNotEmpty) ...[
+              Text(flightLabels(l10n)[10],style:Theme.of(context).textTheme.titleSmall),
+              for(final row in (status['lookupHealth'] as List).whereType<Map>())
+                Row(children:[
+                  if(row['alert']==true) Icon(Icons.warning_rounded,color:Theme.of(context).colorScheme.error),
+                  Expanded(child:Text("${row['airline']} · ${row['failurePercent']}% (${row['attempts']}) · ${flightLabels(l10n)[11]} ${row['missing']} · ${flightLabels(l10n)[12]} ${row['errors']}")),
+                ]),
+              const SizedBox(height:12),
+            ],
             Wrap(
               spacing: AppTokens.spaceSm,
               runSpacing: AppTokens.spaceSm,

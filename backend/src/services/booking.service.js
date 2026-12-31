@@ -766,19 +766,15 @@ class BookingService {
     if (!raw || !String(raw).trim()) {
       return { flightNumber: null, airlineCode: null, flightDate: null };
     }
-    if (!this.flightService) {
-      const flightNumber = normalizeFlightNumber(raw);
-      return {
-        flightNumber,
-        airlineCode: this.extractAirlineCode(flightNumber),
-        flightDate: input.scheduledPickupAt ? String(input.scheduledPickupAt).slice(0, 10) : null,
-      };
-    }
-    const flightNumber = this.flightService.normalizeFlightNumber(raw);
+    const flightNumber = this.flightService
+      ? this.flightService.normalizeFlightNumber(raw)
+      : normalizeFlightNumber(raw);
+    const departure = normalizeDeparture(flightNumber, input.transfer?.departure);
     return {
       flightNumber,
       airlineCode: this.extractAirlineCode(flightNumber),
-      flightDate: input.scheduledPickupAt ? String(input.scheduledPickupAt).slice(0, 10) : null,
+      flightDate: departure?.departure.scheduledLocal.slice(0, 10)
+        ?? (input.scheduledPickupAt ? String(input.scheduledPickupAt).slice(0, 10) : null),
     };
   }
 
@@ -1313,13 +1309,25 @@ class BookingService {
 
       const airportInfo = await this.resolveTransferAirport(conn, input);
       const flightInfo = this.resolveTransferFlight(input);
+      const flightRawData = normalizeDeparture(flightInfo.flightNumber, input.transfer?.departure);
+      const ticketArrival = input.transfer?.flightScheduledArrivalAt;
+      if (ticketArrival && (input.serviceTypeCode !== SERVICE_TYPES.AIRPORT_PICKUP ||
+          !flightRawData || !(Date.parse(ticketArrival) > Date.parse(flightRawData.departure.scheduledAt)))) {
+        throw new AppError('Check flight departure and arrival times', {
+          statusCode: HTTP_STATUS.BAD_REQUEST,
+          errorCode: ERROR_CODES.VALIDATION_ERROR,
+        });
+      }
       await this.bookingRepository.insertTransferDetails(conn, bookingId, {
         airportId: airportInfo.airportId,
         airportCodeCustom: airportInfo.airportCodeCustom,
         flightNumber: flightInfo.flightNumber,
         airlineCode: flightInfo.airlineCode,
         flightDate: flightInfo.flightDate,
-        flightRawData: normalizeDeparture(flightInfo.flightNumber,input.transfer?.departure),
+        flightRawData,
+        ...(ticketArrival ? {
+          flightScheduledArrivalAt: this.parseAdminManualFlightArrivalAt(ticketArrival),
+        } : {}),
         golfCourseId: input.golf?.courseId ?? input.transfer?.golfCourseId ?? null,
         golfRegion: input.transfer?.golfRegion ?? null,
         driverIncluded: input.golf?.tripType==='ROUND_TRIP' || Boolean(input.transfer?.driverIncluded),
@@ -2059,7 +2067,10 @@ class BookingService {
       airportCodeCustom: airportInfo.airportCodeCustom,
       flightNumber: flightInfo.flightNumber,
       airlineCode: flightInfo.airlineCode,
-      flightDate: flightInfo.flightDate,
+      flightDate: partial && existingTransfer?.flight_date &&
+        existingTransfer.flight_number === flightInfo.flightNumber &&
+        !transferInput?.departure && !input.scheduledPickupAt
+        ? existingTransfer.flight_date : flightInfo.flightDate,
       flightRawData: normalizeDeparture(flightInfo.flightNumber,input.transfer?.departure),
       golfCourseId,
       golfRegion,

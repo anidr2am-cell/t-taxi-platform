@@ -1405,6 +1405,7 @@ class _AdminManualBookingCreatePageState
               if (_showsFlightSection) ...[
                       const SizedBox(height: AppTokens.spaceMd),
                       AdminManualFlightSection(
+                        airport: _resolvedTransferAirportIata,
                         flightNumber: _flightNumber,
                         pickupDateIsoOrBangkokDate: _pickupDateYmdForFlight,
                         pickupAtBangkok: _pickupAt,

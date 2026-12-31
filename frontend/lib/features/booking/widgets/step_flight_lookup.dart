@@ -9,6 +9,7 @@ import '../models/flight_lookup_models.dart';
 import '../services/flight_lookup_api_service.dart';
 import '../utils/flight_time_format.dart';
 import 'wizard_compact.dart';
+import 'ticket_entry.dart';
 
 class StepFlightLookup extends StatefulWidget {
   const StepFlightLookup({
@@ -126,11 +127,17 @@ class _StepFlightLookupState extends State<StepFlightLookup> {
           );
         });
       }
-    } catch (_) {
+    } catch (e) {
       if (!mounted || generation != _searchGeneration) return;
       setState(() {
         _loading = false;
-        _errorKey = 'flight_lookup_manual_fallback';
+        _errorKey =
+            e is FlightLookupException && e.errorCode == 'FLIGHT_NOT_FOUND'
+            ? 'flight_lookup_not_found'
+            : e is FlightLookupException &&
+                  e.errorCode == 'INVALID_FLIGHT_NUMBER'
+            ? 'flight_number_invalid'
+            : 'flight_lookup_provider_unavailable';
       });
     }
   }
@@ -156,6 +163,8 @@ class _StepFlightLookupState extends State<StepFlightLookup> {
                 'scheduledAt': result.departure.scheduledAt,
                 'scheduledLocal': result.departure.scheduledLocal,
                 'airportCode': result.departure.airportCode,
+                if (result.status == 'MANUAL')
+                  'ticketArrival': result.arrival.scheduledAt,
               }
             : null,
         arrivalAirportCode: result.arrival.airportCode,
@@ -252,11 +261,27 @@ class _StepFlightLookupState extends State<StepFlightLookup> {
           AppUi.surfaceCard(
             backgroundColor: AppTokens.warningLight,
             child: Text(
-              l10n.t(_errorKey!),
+              _errorKey == 'flight_lookup_not_found'
+                  ? flightLabels(l10n)[8]
+                  : l10n.t(_errorKey!),
               style: const TextStyle(height: 1.45),
             ),
           ),
         ],
+        if ((_errorKey == 'flight_lookup_not_found' ||
+                _errorKey == 'flight_lookup_provider_unavailable') &&
+            widget.state.flightDate.isNotEmpty)
+          TicketEntry(
+            number: _flightController.text,
+            date: widget.state.flightDate,
+            airport: BookingWizardState.airportIataFromOption(
+              widget.state.origin,
+            ),
+            onResult: (r) => setState(() {
+              _clearResult();
+              _results = [r];
+            }),
+          ),
         if (_results.isNotEmpty) ...[
           const SizedBox(height: AppTokens.spaceSm),
           KeyedSubtree(
@@ -303,6 +328,7 @@ class _StepFlightLookupState extends State<StepFlightLookup> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
+            if (result.status == 'MANUAL') Text(flightLabels(l10n)[9]),
             if ((result.airlineName ?? '').isNotEmpty)
               Text(
                 result.airlineName!,
