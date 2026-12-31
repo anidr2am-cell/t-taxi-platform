@@ -27,6 +27,8 @@ const STATUS_MAP = {
   Delayed: 'DELAYED',
 };
 
+const lookupHealth = require('./flightLookupHealth');
+
 class FlightService {
   constructor(config, httpClient = axios, cache = new Map(), provider = null) {
     this.config = config;
@@ -250,11 +252,13 @@ class FlightService {
       providerData = await this.fetchProviderData(flightNumber, flightDate);
     } catch (err) {
       const mapped = this.provider.mapProviderError(err);
+      lookupHealth.record(flightNumber, 'errors');
       this.logProviderFailure(mapped.errorCode, flightNumber, flightDate);
       throw mapped;
     }
 
     const matchingResults = this.selectMatchingResults(providerData, flightNumber, flightDate);
+    lookupHealth.record(flightNumber, matchingResults.length ? 'ok' : 'missing');
     if (matchingResults.length === 0) {
       throw new AppError('Flight not found', {
         statusCode: HTTP_STATUS.NOT_FOUND,

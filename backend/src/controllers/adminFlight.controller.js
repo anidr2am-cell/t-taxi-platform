@@ -26,7 +26,8 @@ const syncFlight = asyncHandler(async (req, res) => {
 });
 
 const getSyncStatus = asyncHandler(async (_req, res) => {
-  const data = getFlightSyncSchedulerService().getStatus();
+  const data = { ...getFlightSyncSchedulerService().getStatus(),
+    lookupHealth: require('../services/flightLookupHealth').snapshot() };
   return success(res, data);
 });
 

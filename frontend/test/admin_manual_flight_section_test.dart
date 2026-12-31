@@ -117,6 +117,7 @@ void main() {
     await tester.tap(find.byKey(const Key('adminFlightSearchButton')));
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('adminFlightLookupError')), findsOneWidget);
+    expect(find.byKey(const Key('ticket_entry')), findsOneWidget);
     expect(find.byKey(const Key('adminManualFlightNumber')), findsOneWidget);
   });
   testWidgets('flight can be looked up without pickup date/time and arrival selected', (tester) async {
