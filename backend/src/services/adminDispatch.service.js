@@ -1,5 +1,5 @@
 const { committed: markDispatchCommitted } = require('./dispatchObservation');
-const {scheduleFromRow}=require('../utils/adminBookingSchedule.util');
+const {scheduleFromRow,storedDeparture}=require('../utils/adminBookingSchedule.util');
 const { resolveBookingAirport } = require('../utils/bookingAirport.util');
 const { driverInsurance } = require('../utils/driverInsurance.util');
 const { buildAdminDriverFinancialSummary } = require('../utils/adminDriverFinancialSummary');
@@ -528,6 +528,7 @@ class AdminDispatchService {
     );
     const statusHistory =
       await this.bookingRepository.findStatusLogsByBookingId(row.id);
+    const departure = storedDeparture(row)?.departure ?? null;
     const assignments = await this.bookingRepository.findAssignmentsByBookingId(
       row.id, { adminLabels: true },
     );
@@ -686,6 +687,8 @@ class AdminDispatchService {
       },
       flight: {
         flightNumber: row.flight_number,
+        flightDate: departure?.scheduledLocal.slice(0, 10) ?? row.flight_date ?? null,
+        departure,
         airportIata,
         scheduledArrivalAt: formatServiceDateTimeIso(
           row.flight_scheduled_arrival_at,

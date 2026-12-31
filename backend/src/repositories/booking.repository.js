@@ -2369,6 +2369,8 @@ class BookingRepository {
           bl.golf_bags,
           bl.special_items,
           btd.flight_number,
+          DATE_FORMAT(btd.flight_date, '%Y-%m-%d') AS flight_date,
+          btd.flight_raw_data,
           btd.flight_scheduled_arrival_at,
           btd.flight_estimated_arrival_at,
           btd.flight_actual_arrival_at,

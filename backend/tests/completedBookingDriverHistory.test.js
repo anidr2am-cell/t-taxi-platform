@@ -157,3 +157,22 @@ test("legacy completion timestamps use the same fallback ordering in list and de
     new Date("2026-11-02T12:00:00+07:00").getTime(),
   );
 });
+
+test("admin edit returns the validated local departure, falling back to stored flight date only",async()=>{
+  const departure={scheduledAt:'2027-01-13T11:00:00.000Z',scheduledLocal:'2027-01-13T20:00:00+09:00',airportCode:null};
+  const r={...row('CONFIRMED'),service_type_code:'AIRPORT_PICKUP',flight_number:'BX725',
+    flight_date:'2027-01-14',flight_raw_data:JSON.stringify({flightNumber:'BX725',departure,extra:'private-provider-value'}),
+    flight_scheduled_arrival_at:'2027-01-14 00:10:00'};
+  const detail=()=>service(r,[]).getBookingDetail(r.booking_number);
+  const saved=await detail();
+  assert.deepEqual(saved.flight.departure,departure);
+  assert.equal(saved.flight.flightDate,'2027-01-13');
+  assert.equal(saved.flight.scheduledArrivalAt,'2027-01-13T17:10:00.000Z');
+  assert.ok(!JSON.stringify(saved).includes('private-provider-value'));
+  r.flight_number='BX726';
+  assert.equal((await detail()).flight.departure,null);
+  r.flight_raw_data='bad-json';
+  assert.equal((await detail()).flight.flightDate,'2027-01-14');
+  r.flight_date=null;
+  assert.equal((await detail()).flight.flightDate,null);
+});

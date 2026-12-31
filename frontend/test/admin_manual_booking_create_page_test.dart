@@ -1,3 +1,4 @@
+import 'package:frontend/features/booking/services/flight_lookup_api_service.dart';
 import 'package:frontend/features/admin_dispatch/widgets/admin_manual_flight_section.dart';
 import 'package:frontend/features/booking/models/flight_lookup_models.dart';
 import 'dart:async';
@@ -665,6 +666,62 @@ void main() {
     expect(find.text('관리자 콜 수정'), findsOneWidget);
   });
 
+  testWidgets('BX725 edit survives scrolling and overnight manual pickup', (tester) async {
+    final year=DateTime.now().year+1;
+    Finder key(String name) => find.byKey(Key(name));
+    final scroll= find.byType(Scrollable).first;
+    Future<void> tap(Finder f) async {
+      await tester.ensureVisible(f);
+      await tester.pumpAndSettle();
+      await tester.tap(f);
+      await tester.pumpAndSettle();
+    }
+    final api=FlightLookupApiService.test(baseUrl:'https://qa.invalid',client:MockClient((request) async {
+      expect(request.url.queryParameters['flightDate'],'$year-01-13');
+      return http.Response(jsonEncode({'error_code':'FLIGHT_NOT_FOUND','message':'none'}),404);
+    }));
+    await tester.pumpWidget(_wrap(AdminManualBookingCreatePage(
+      editBookingNumber:'QA-BX725', bookingApi:_fakeBookingApi(),
+      vehicleTypeApi:_fakeVehicleTypeApi(), couponApi:const _FakeCouponApi(),flightLookupApi:api,
+      dispatchApi:_FakeDispatchApi(()async=>throw StateError('no create'),editDetail:{
+        'bookingNumber':'QA-BX725','bookingSource':'CUSTOMER','manualCallActions':{'canEdit':true},
+        'scheduledPickupAt':'$year-01-14T02:00:00+07:00',
+        'route':{'origin':{'address':'BKK','airportIata':'BKK'},'destination':{'address':'Hotel'}},
+        'vehicle':{'typeCode':'SEDAN'},'serviceType':{'code':'AIRPORT_PICKUP'},
+        'flight':{'flightNumber':'BX725','airportIata':'BKK','flightDate':'$year-01-13'},
+        'customer':{'name':'QA'},'pricing':{'paymentMethod':'CARD','totalAmount':1400}
+      })
+    )));
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(key('adminFlightDate'),250,scrollable:scroll);
+    expect(find.text('$year-01-13'),findsOneWidget);
+    await tap(key('adminFlightSearchButton'));
+    await tap(key('ticket_entry'));
+    final fields=find.descendant(of:find.byType(AlertDialog),matching:find.byType(TextField));
+    await tester.enterText(fields.first,'2000');
+    await tap(find.byType(DropdownButtonFormField<String>));
+    await tap(find.textContaining('KR / JP').last);
+    await tap(find.textContaining('· $year-01-13'));
+    await tap(find.text('14'));
+    await tap(find.text('확인'));
+    await tester.enterText(fields.last,'0010');
+    await tap(find.text('입력 내용 확인'));
+    final pos=tester.state<ScrollableState>(scroll).position;
+    final original=pos.pixels;
+    for(int i=0;i<3;i++){pos.jumpTo(pos.maxScrollExtent);await tester.pumpAndSettle();}
+    pos.jumpTo(original);await tester.pumpAndSettle();
+    expect(key('adminFlightUseBuffer'),findsOneWidget);
+    await tap(key('adminFlightUseBuffer'));
+    final section=tester.widget<AdminManualFlightSection>(find.byType(AdminManualFlightSection));
+    expect(section.pickupAtBangkok,DateTime(year,1,14,1));
+    expect(find.text('$year-01-13'),findsOneWidget);
+    expect(find.textContaining('$year-01-13 20:00'),findsOneWidget);
+    expect(key('adminFlightPickupConflictWarning'),findsNothing);
+    expect(find.textContaining('$year-01-14 00:10'), findsOneWidget);
+    await tester.enterText(key('adminManualFlightNumber'), 'BX726');
+    await tester.pumpAndSettle();
+    expect(key('adminFlightUseBuffer'), findsNothing);
+  });
   testWidgets('edit mode restores passenger and luggage counters', (tester) async {
     await tester.pumpWidget(
       _wrap(
@@ -683,7 +740,6 @@ void main() {
                 'destination': {'address': 'B'},
               },
               'vehicle': {'typeCode': 'SEDAN'},
-              'serviceType': {'code': 'CITY_TRANSFER'},
               'passengers': {'adults': 2, 'children': 1, 'infants': 0},
               'luggage': {
                 'carriers20Inch': 1,
