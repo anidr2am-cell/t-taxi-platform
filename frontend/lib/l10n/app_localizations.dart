@@ -1027,28 +1027,19 @@ class AppLocalizations {
       'booking_trust_message':
           'Keep your booking number. You can check driver assignment and trip status on the booking lookup page.',
       'airport_meeting_semantics': 'BKK airport meeting guide, Gate {gate}',
-      'airport_meeting_gate_3_title': 'Name sign meeting guide · Gate 3',
-      'airport_meeting_gate_7_title': 'Vehicle pickup guide · Gate 7',
+      'airport_meeting_gate_3_title': 'Name sign meeting guide · Gate 3 (Arrivals, Level 2)',
       'airport_meeting_gate_inside': 'Gate inside',
       'airport_meeting_gate_outside': 'Gate outside',
-      'airport_meeting_no_picket_highlight':
-          'After collecting your luggage, notify pickup before leaving the airport.',
       'airport_meeting_picket_highlight':
           'Please stay inside Gate 3 and look for the name sign.',
-      'airport_meeting_no_picket_body_1':
-          'Your driver needs time to move the vehicle to the Gate 7 curbside pickup area.',
-      'airport_meeting_no_picket_body_2':
-          'Check the vehicle number and driver before boarding.',
       'airport_meeting_picket_body_1':
           'After collecting luggage, move to the inside of Gate 3 and find the sign with your name.',
-      'airport_meeting_picket_body_2':
-          'Our staff will guide the driver and vehicle to the front of Gate 3.',
+      'airport_meeting_picket_body_2': "Staff will call your driver. No online check-in is needed.",
       'airport_meeting_step_luggage': 'Collect all luggage.',
       'airport_meeting_step_notify_driver':
           'Notify the driver that you are ready for pickup.',
       'airport_meeting_step_vehicle_number':
           'Check the vehicle number you receive.',
-      'airport_meeting_step_gate_7': 'Move outside Arrival Gate 7.',
       'airport_meeting_step_board':
           'Confirm the vehicle and driver, then board.',
       'airport_meeting_step_gate_3': 'Move inside Arrival Gate 3.',
@@ -2151,7 +2142,7 @@ class AppLocalizations {
           ' will apply and the pick-up gate moves to ',
       'name_sign_info_after_gate': '.',
       'name_sign_service_price_highlight': '100 THB',
-      'name_sign_service_gate_highlight': 'Gate 3',
+      'name_sign_service_gate_highlight': 'Gate 3 (Arrivals, Level 2)',
       'name_sign_text_label': 'Name to display on the name sign',
       'name_sign_text_hint': 'e.g. JOHN SMITH',
       'wizard_required_name_sign_text':
@@ -2224,8 +2215,8 @@ class AppLocalizations {
           'No places matched. Try a different search term or pick a location on the map.',
       'wizard_summary_expand': 'Show booking summary',
       'wizard_summary_collapse': 'Hide booking summary',
-      'free_bkk_sign': 'Free name sign included · After collecting your bags, look for the sign with the booking name inside Gate 3 on the arrivals level.',
-      'bkk_arrivals_sign': 'After collecting your bags, look for the sign with the booking name inside Gate 3 on the arrivals level.',
+      'free_bkk_sign': 'Free name sign included · After collecting your bags, look for the sign with the booking name inside Gate 3 (Arrivals, Level 2).',
+      'bkk_arrivals_sign': 'After collecting your bags, look for the sign with the booking name inside Gate 3 (Arrivals, Level 2).',
       'places_th_only': 'We operate only in Thailand. Please select a location in Thailand.',
       'wizard_thailand_only': 'Please select both locations in Thailand.',
       'wizard_required_origin': 'Please select an origin.',
@@ -2991,25 +2982,19 @@ class AppLocalizations {
       'booking_trust_message':
           '예약번호를 보관해 주세요. 기사 배정과 운행 상태는 예약 조회 화면에서 확인할 수 있습니다.',
       'airport_meeting_semantics': 'BKK 공항 미팅 안내, {gate}번 게이트',
-      'airport_meeting_gate_3_title': '네임사인 미팅 안내 · 3번 게이트',
-      'airport_meeting_gate_7_title': '차량 픽업 안내 · 7번 게이트',
+      'airport_meeting_gate_3_title': '피켓 미팅 안내 · 도착층(2층) 3번 게이트',
       'airport_meeting_gate_inside': '게이트 안쪽',
       'airport_meeting_gate_outside': '게이트 밖',
-      'airport_meeting_no_picket_highlight': '수하물을 찾은 직후, 먼저 픽업 알림을 보내주세요.',
       'airport_meeting_picket_highlight': '공항 밖으로 나가지 말고 3번 게이트 안쪽에서 기다려 주세요.',
-      'airport_meeting_no_picket_body_1':
-          '기사가 7번 게이트 차량 픽업 구역으로 이동하는 데 시간이 필요합니다.',
-      'airport_meeting_no_picket_body_2': '전달받은 차량번호와 기사를 확인한 뒤 탑승해 주세요.',
       'airport_meeting_picket_body_1':
-          '수하물을 찾은 뒤 3번 게이트 안쪽으로 이동해 고객님의 이름이 적힌 네임사인을 찾아주세요.',
-      'airport_meeting_picket_body_2': '직원이 기사와 차량을 3번 게이트 앞으로 안내합니다.',
+          '수하물을 찾은 뒤 3번 게이트 안쪽으로 이동해 고객님의 이름이 적힌 피켓을 찾아주세요.',
+      'airport_meeting_picket_body_2': "현장 피켓 직원이 기사에게 전화로 도착을 알립니다. 웹에서 따로 알릴 필요가 없습니다.",
       'airport_meeting_step_luggage': '수하물을 모두 찾습니다.',
       'airport_meeting_step_notify_driver': '기사에게 픽업 알림을 보냅니다.',
       'airport_meeting_step_vehicle_number': '전달받은 차량번호를 확인합니다.',
-      'airport_meeting_step_gate_7': '입국층 7번 게이트 밖으로 이동합니다.',
       'airport_meeting_step_board': '차량과 기사를 확인한 후 탑승합니다.',
       'airport_meeting_step_gate_3': '3번 게이트 안쪽으로 이동합니다.',
-      'airport_meeting_step_find_picket': '고객님의 이름이 적힌 네임사인을 찾습니다.',
+      'airport_meeting_step_find_picket': '고객님의 이름이 적힌 피켓을 찾습니다.',
       'airport_meeting_step_wait_staff': '직원의 안내를 받으며 잠시 기다립니다.',
       'airport_meeting_step_board_after_staff': '차량 도착 안내를 받은 뒤 밖으로 나가 탑승합니다.',
       'airport_meeting_do_not_exit': '직원 안내 전에는 공항 밖으로 나가지 마세요.',
@@ -3035,7 +3020,7 @@ class AppLocalizations {
       'name_sign_info_after_price': ' 추가되며, 픽업 게이트 위치가 ',
       'name_sign_info_after_gate': '로 변경됩니다.',
       'name_sign_service_price_highlight': '100바트',
-      'name_sign_service_gate_highlight': '3번 게이트',
+      'name_sign_service_gate_highlight': '도착층(2층) 3번 게이트',
       'name_sign_text_label': '피켓에 표시할 이름',
       'name_sign_text_hint': '예: KIM MINSU',
       'wizard_required_name_sign_text': '피켓에 표시할 이름을 입력해 주세요.',
@@ -3100,8 +3085,8 @@ class AppLocalizations {
           '검색 결과가 없습니다. 다른 검색어를 입력하거나 지도에서 선택해 주세요.',
       'wizard_summary_expand': '예약 요약 펼치기',
       'wizard_summary_collapse': '예약 요약 접기',
-      'free_bkk_sign': '무료 피켓 포함 · 수하물을 찾은 뒤 도착층 3번 게이트 안쪽에서 예약자 이름이 적힌 피켓을 찾아주세요.',
-      'bkk_arrivals_sign': '수하물을 찾은 뒤 도착층 3번 게이트 안쪽에서 예약자 이름이 적힌 피켓을 찾아주세요.',
+      'free_bkk_sign': '무료 피켓 포함 · 수하물을 찾은 뒤 도착층(2층) 3번 게이트 안쪽에서 예약자 이름이 적힌 피켓을 찾아주세요.',
+      'bkk_arrivals_sign': '수하물을 찾은 뒤 도착층(2층) 3번 게이트 안쪽에서 예약자 이름이 적힌 피켓을 찾아주세요.',
       'places_th_only': '태국 내에서만 운행합니다. 태국에 있는 장소를 선택해 주세요.',
       'wizard_thailand_only': '출발지와 도착지를 모두 태국 내에서 선택해 주세요.',
       'wizard_required_origin': '출발지를 선택해 주세요.',
@@ -4660,20 +4645,15 @@ class AppLocalizations {
       'boarding_qr_hint': '上车时请向司机出示此 QR 码。司机扫码后，行程状态将变更为已上车。',
       'booking_trust_message': '请保存预约编号。您可以在预约查询页面确认司机分配和行程状态。',
       'airport_meeting_semantics': 'BKK 机场接机指南，{gate} 号门',
-      'airport_meeting_gate_3_title': '举牌接机指南 · 3 号门',
-      'airport_meeting_gate_7_title': '车辆接机指南 · 7 号门',
+      'airport_meeting_gate_3_title': '举牌接机指南 · 到达层（2楼）3号门',
       'airport_meeting_gate_inside': '门内',
       'airport_meeting_gate_outside': '门外',
-      'airport_meeting_no_picket_highlight': '取到行李后，请先通知司机准备接您。',
       'airport_meeting_picket_highlight': '请不要走出机场，在 3 号门内等候并寻找姓名牌。',
-      'airport_meeting_no_picket_body_1': '司机需要时间把车辆开到 7 号门外的上车区。',
-      'airport_meeting_no_picket_body_2': '上车前请确认车牌号和司机。',
       'airport_meeting_picket_body_1': '取到行李后，请前往 3 号门内，寻找写有您姓名的接机牌。',
-      'airport_meeting_picket_body_2': '工作人员会引导司机和车辆到 3 号门前。',
+      'airport_meeting_picket_body_2': "现场工作人员会致电司机，无需在线通知。",
       'airport_meeting_step_luggage': '取齐所有行李。',
       'airport_meeting_step_notify_driver': '通知司机您已准备好上车。',
       'airport_meeting_step_vehicle_number': '确认收到的车牌号。',
-      'airport_meeting_step_gate_7': '前往到达层 7 号门外。',
       'airport_meeting_step_board': '确认车辆和司机后上车。',
       'airport_meeting_step_gate_3': '前往到达层 3 号门内。',
       'airport_meeting_step_find_picket': '寻找写有您姓名的接机牌。',
@@ -4963,7 +4943,7 @@ class AppLocalizations {
       'name_sign_info_after_price': '，接送门位置将变更为 ',
       'name_sign_info_after_gate': '。',
       'name_sign_service_price_highlight': '100 泰铢',
-      'name_sign_service_gate_highlight': '3 号门',
+      'name_sign_service_gate_highlight': '到达层（2楼）3号门',
       'name_sign_text_label': '举牌上显示的姓名',
       'name_sign_text_hint': '例如：WANG WEI',
       'wizard_required_name_sign_text': '请输入举牌上显示的姓名。',
@@ -5019,8 +4999,8 @@ class AppLocalizations {
       'wizard_places_no_results_hint': '未找到地点。请尝试其他关键词或在地图上选择。',
       'wizard_summary_expand': '展开预约摘要',
       'wizard_summary_collapse': '收起预约摘要',
-      'free_bkk_sign': '免费举牌接机 · 领取行李后，请在到达层3号门内侧寻找写有预订人姓名的接机牌。',
-      'bkk_arrivals_sign': '领取行李后，请在到达层3号门内侧寻找写有预订人姓名的接机牌。',
+      'free_bkk_sign': '免费举牌接机 · 领取行李后，请在到达层（2楼）3号门内侧寻找写有预订人姓名的接机牌。',
+      'bkk_arrivals_sign': '领取行李后，请在到达层（2楼）3号门内侧寻找写有预订人姓名的接机牌。',
       'places_th_only': '仅提供泰国境内的接送服务。请选择泰国境内的地点。',
       'wizard_thailand_only': '请选择泰国境内的出发地和目的地。',
       'wizard_required_origin': '请选择出发地。',
@@ -5869,22 +5849,16 @@ class AppLocalizations {
       'boarding_qr_hint': '乗車時にこの QR コードをドライバーへ提示してください。スキャン後、乗車済みの状態に変わります。',
       'booking_trust_message': '予約番号を保管してください。ドライバーの割り当てと運行状況は予約照会画面で確認できます。',
       'airport_meeting_semantics': 'BKK空港ミーティング案内、ゲート{gate}',
-      'airport_meeting_gate_3_title': 'ネームサイン集合案内 · 3番ゲート',
-      'airport_meeting_gate_7_title': '車両ピックアップ案内 · 7番ゲート',
+      'airport_meeting_gate_3_title': 'ネームサイン集合案内 · 到着階（2階）3番ゲート',
       'airport_meeting_gate_inside': 'ゲート内側',
       'airport_meeting_gate_outside': 'ゲート外側',
-      'airport_meeting_no_picket_highlight':
-          '荷物を受け取ったら、空港を出る前にピックアップ準備を知らせてください。',
       'airport_meeting_picket_highlight': '空港の外へ出ず、3番ゲート内側でネームサインを探してください。',
-      'airport_meeting_no_picket_body_1': 'ドライバーが7番ゲート外の乗車エリアへ車を移動する時間が必要です。',
-      'airport_meeting_no_picket_body_2': '乗車前に車両番号とドライバーを確認してください。',
       'airport_meeting_picket_body_1':
           '荷物を受け取った後、3番ゲート内側へ移動し、お名前のネームサインを探してください。',
-      'airport_meeting_picket_body_2': 'スタッフがドライバーと車両を3番ゲート前へ案内します。',
+      'airport_meeting_picket_body_2': "係員がドライバーに電話します。ウェブでの到着通知は不要です。",
       'airport_meeting_step_luggage': '荷物をすべて受け取ります。',
       'airport_meeting_step_notify_driver': 'ピックアップ準備ができたことをドライバーへ知らせます。',
       'airport_meeting_step_vehicle_number': '受け取った車両番号を確認します。',
-      'airport_meeting_step_gate_7': '到着階7番ゲートの外へ移動します。',
       'airport_meeting_step_board': '車両とドライバーを確認して乗車します。',
       'airport_meeting_step_gate_3': '到着階3番ゲートの内側へ移動します。',
       'airport_meeting_step_find_picket': 'お名前が書かれたネームサインを探します。',
@@ -6189,7 +6163,7 @@ class AppLocalizations {
       'name_sign_info_after_price': ' が発生し、ピックアップゲートは ',
       'name_sign_info_after_gate': ' に変更されます。',
       'name_sign_service_price_highlight': '100バーツ',
-      'name_sign_service_gate_highlight': '3番ゲート',
+      'name_sign_service_gate_highlight': '到着階（2階）3番ゲート',
       'name_sign_text_label': 'ネームボードに表示する名前',
       'name_sign_text_hint': '例: TANAKA YUKI',
       'wizard_required_name_sign_text': 'ネームボードに表示する名前を入力してください。',
@@ -6249,8 +6223,8 @@ class AppLocalizations {
       'wizard_places_no_results_hint': '該当する場所がありません。別のキーワードを試すか、地図から選択してください。',
       'wizard_summary_expand': '予約概要を表示',
       'wizard_summary_collapse': '予約概要を非表示',
-      'free_bkk_sign': '無料のネームボード付き · 荷物を受け取った後、到着階の3番ゲート内側で予約者名が書かれたボードをお探しください。',
-      'bkk_arrivals_sign': '荷物を受け取った後、到着階の3番ゲート内側で予約者名が書かれたボードをお探しください。',
+      'free_bkk_sign': '無料のネームボード付き · 荷物を受け取った後、到着階（2階）3番ゲート内側で予約者名が書かれたボードをお探しください。',
+      'bkk_arrivals_sign': '荷物を受け取った後、到着階（2階）3番ゲート内側で予約者名が書かれたボードをお探しください。',
       'places_th_only': 'タイ国内のみ運行しています。タイ国内の場所を選択してください。',
       'wizard_thailand_only': '出発地と目的地はタイ国内で選択してください。',
       'wizard_required_origin': '出発地を選択してください。',
@@ -7166,26 +7140,17 @@ class AppLocalizations {
       'booking_trust_message':
           'กรุณาเก็บหมายเลขการจองไว้ คุณสามารถตรวจสอบการจัดสรรคนขับและสถานะการเดินทางได้ที่หน้าค้นหาการจอง',
       'airport_meeting_semantics': 'คำแนะนำจุดนัดพบสนามบิน BKK ประตู {gate}',
-      'airport_meeting_gate_3_title': 'คำแนะนำป้ายชื่อ · ประตู 3',
-      'airport_meeting_gate_7_title': 'คำแนะนำจุดรับรถ · ประตู 7',
+      'airport_meeting_gate_3_title': 'คำแนะนำป้ายชื่อ · ประตู 3 ชั้น 2 อาคารผู้โดยสารขาเข้า',
       'airport_meeting_gate_inside': 'ด้านในประตู',
       'airport_meeting_gate_outside': 'ด้านนอกประตู',
-      'airport_meeting_no_picket_highlight':
-          'หลังรับกระเป๋าแล้ว กรุณาแจ้งพร้อมรับรถก่อนออกจากสนามบิน',
       'airport_meeting_picket_highlight':
           'กรุณาอย่าออกนอกสนามบิน ให้รอด้านในประตู 3 และมองหาป้ายชื่อ',
-      'airport_meeting_no_picket_body_1':
-          'คนขับต้องใช้เวลาเคลื่อนรถไปยังจุดรับรถด้านนอกประตู 7',
-      'airport_meeting_no_picket_body_2':
-          'กรุณาตรวจสอบทะเบียนรถและคนขับก่อนขึ้นรถ',
       'airport_meeting_picket_body_1':
           'หลังรับกระเป๋าแล้ว ไปที่ด้านในประตู 3 และมองหาป้ายชื่อของคุณ',
-      'airport_meeting_picket_body_2':
-          'เจ้าหน้าที่จะประสานให้คนขับและรถมาที่หน้าประตู 3',
+      'airport_meeting_picket_body_2': "เจ้าหน้าที่ถือป้ายจะโทรแจ้งคนขับให้คุณ ไม่ต้องแจ้งผ่านเว็บ",
       'airport_meeting_step_luggage': 'รับกระเป๋าทั้งหมดให้เรียบร้อย',
       'airport_meeting_step_notify_driver': 'แจ้งคนขับว่าคุณพร้อมรับรถแล้ว',
       'airport_meeting_step_vehicle_number': 'ตรวจสอบหมายเลขทะเบียนรถที่ได้รับ',
-      'airport_meeting_step_gate_7': 'ไปด้านนอกประตู 7 ชั้นผู้โดยสารขาเข้า',
       'airport_meeting_step_board': 'ยืนยันรถและคนขับ แล้วขึ้นรถ',
       'airport_meeting_step_gate_3': 'ไปด้านในประตู 3 ชั้นผู้โดยสารขาเข้า',
       'airport_meeting_step_find_picket': 'มองหาป้ายชื่อที่มีชื่อของคุณ',
@@ -7564,7 +7529,7 @@ class AppLocalizations {
       'name_sign_info_after_price': ' และจุดรับจะเปลี่ยนเป็น ',
       'name_sign_info_after_gate': '。',
       'name_sign_service_price_highlight': '100 บาท',
-      'name_sign_service_gate_highlight': 'ประตู 3',
+      'name_sign_service_gate_highlight': 'ประตู 3 ชั้น 2 อาคารผู้โดยสารขาเข้า',
       'name_sign_text_label': 'ชื่อที่จะแสดงบนป้าย',
       'name_sign_text_hint': 'เช่น SOMCHAI JAIDEE',
       'wizard_required_name_sign_text': 'กรุณากรอกชื่อที่จะแสดงบนป้าย',
@@ -7631,8 +7596,8 @@ class AppLocalizations {
           'ไม่พบสถานที่ ลองคำค้นหาอื่นหรือเลือกจากแผนที่',
       'wizard_summary_expand': 'แสดงสรุปการจอง',
       'wizard_summary_collapse': 'ซ่อนสรุปการจอง',
-      'free_bkk_sign': 'บริการป้ายชื่อฟรี · หลังรับสัมภาระแล้ว กรุณามองหาป้ายชื่อผู้จองที่ด้านในประตู 3 ชั้นผู้โดยสารขาเข้า',
-      'bkk_arrivals_sign': 'หลังรับสัมภาระแล้ว กรุณามองหาป้ายชื่อผู้จองที่ด้านในประตู 3 ชั้นผู้โดยสารขาเข้า',
+      'free_bkk_sign': 'บริการป้ายชื่อฟรี · หลังรับสัมภาระแล้ว กรุณามองหาป้ายชื่อผู้จองที่ด้านในประตู 3 ชั้น 2 อาคารผู้โดยสารขาเข้า',
+      'bkk_arrivals_sign': 'หลังรับสัมภาระแล้ว กรุณามองหาป้ายชื่อผู้จองที่ด้านในประตู 3 ชั้น 2 อาคารผู้โดยสารขาเข้า',
       'places_th_only': 'ให้บริการเฉพาะในประเทศไทย กรุณาเลือกสถานที่ในประเทศไทย',
       'wizard_thailand_only': 'กรุณาเลือกจุดรับและจุดส่งในประเทศไทย',
       'wizard_required_origin': 'กรุณาเลือกจุดต้นทาง',
@@ -10227,26 +10192,6 @@ class AppLocalizations {
       "flight_first_manual_help":
           "Можно указать время без поиска рейса. Всё время встречи указано по Таиланду.",
       "flight_first_date_required": "Для поиска выберите дату вылета рейса.",
-      "gate_arrival_title": "Уведомление у выхода 7",
-      "gate_arrival_intro":
-          "Получите весь багаж и подойдите к выходу 7 снаружи зала прилёта. Уведомление получит только назначенный водитель.",
-      "gate_arrival_button": "Багаж получен, я у выхода 7",
-      "gate_arrival_confirm_title": "Вы с багажом снаружи у выхода 7?",
-      "gate_arrival_confirm_body":
-          "Назначенному водителю придёт уведомление на тайском. Если вы ещё не там, нажмите «Отмена».",
-      "gate_arrival_sent":
-          "Уведомление записано. Это не подтверждает получение водителем или его выезд. Если ответа нет, свяжитесь с поддержкой.",
-      "gate_arrival_unavailable":
-          "Доступно после назначения водителя, за 24 часа до и в течение 24 часов после подачи.",
-      "gate_arrival_error":
-          "Не удалось проверить уведомление. Повторите проверку или свяжитесь с поддержкой.",
-      "gate_arrival_refresh": "Проверить снова",
-      "gate_arrival_support": "Поддержка",
-      "gate_arrival_cancel": "Отмена",
-      "gate_arrival_send": "Сообщить о прибытии",
-      "gate_arrival_read":
-          "В списке водителя уведомление отмечено прочитанным. Это не подтверждает его выезд.",
-      "gate_arrival_link": "Ссылка для уведомления о прибытии",
       "customer_payment_bank_name": "Банк",
       "customer_payment_account_holder": "Владелец счёта",
       "customer_payment_account_number": "Номер счёта",
@@ -10741,21 +10686,16 @@ class AppLocalizations {
     "wizard_swap_route": "Поменять местами",
     "yes": "Да",
     "airport_dropoff": "В аэропорт",
-    "airport_meeting_gate_3_title": "Встреча с табличкой · выход 3",
-    "airport_meeting_gate_7_title": "Посадка в автомобиль · выход 7",
+    "airport_meeting_gate_3_title": "Встреча с табличкой · выход 3 (зал прилёта, 2-й этаж)",
     "airport_meeting_gate_inside": "Внутри терминала",
     "airport_meeting_gate_outside": "Снаружи терминала",
-    "airport_meeting_no_picket_body_1": "Водителю нужно время, чтобы подъехать к зоне посадки у выхода 7.",
-    "airport_meeting_no_picket_body_2": "Перед посадкой проверьте госномер и водителя.",
-    "airport_meeting_no_picket_highlight": "Получив багаж, сообщите о готовности к посадке, прежде чем выходить из аэропорта.",
     "airport_meeting_picket_body_1": "Получив багаж, подойдите к выходу 3 внутри терминала и найдите табличку со своим именем.",
-    "airport_meeting_picket_body_2": "Сотрудник направит водителя и автомобиль к выходу 3.",
+    "airport_meeting_picket_body_2": "Сотрудник позвонит водителю. Уведомлять через сайт не нужно.",
     "airport_meeting_picket_highlight": "Оставайтесь внутри терминала у выхода 3 и найдите табличку со своим именем.",
     "airport_meeting_step_board": "Проверьте автомобиль и водителя, затем садитесь.",
     "airport_meeting_step_board_after_staff": "Получив сообщение о прибытии автомобиля, выходите и садитесь.",
     "airport_meeting_step_find_picket": "Найдите табличку со своим именем.",
     "airport_meeting_step_gate_3": "Подойдите к выходу 3 внутри зала прилёта.",
-    "airport_meeting_step_gate_7": "Выйдите к выходу 7 зала прилёта.",
     "airport_meeting_step_luggage": "Получите весь багаж.",
     "airport_meeting_step_notify_driver": "После прилёта и получения багажа уведомите водителя.",
     "airport_meeting_step_vehicle_number": "Проверьте присланный госномер автомобиля.",
@@ -10809,8 +10749,8 @@ class AppLocalizations {
     "wizard_required_customer_name": "Введите имя.",
     "wizard_required_customer_phone": "Введите номер телефона.",
     "wizard_required_destination": "Выберите пункт назначения.",
-    "free_bkk_sign": "Именная табличка бесплатно · После получения багажа найдите табличку с именем, указанным при бронировании, у выхода № 3 на этаже прилёта внутри терминала.",
-    "bkk_arrivals_sign": "После получения багажа найдите табличку с именем, указанным при бронировании, у выхода № 3 на этаже прилёта внутри терминала.",
+    "free_bkk_sign": "Именная табличка бесплатно · После получения багажа найдите табличку с именем, указанным при бронировании, у выхода № 3 (зал прилёта, 2-й этаж) внутри терминала.",
+    "bkk_arrivals_sign": "После получения багажа найдите табличку с именем, указанным при бронировании, у выхода № 3 (зал прилёта, 2-й этаж) внутри терминала.",
     "places_th_only": "Поездки доступны только в Таиланде. Выберите место в Таиланде.",
     "wizard_thailand_only": "Выберите обе точки маршрута в Таиланде.",
     "wizard_required_origin": "Выберите место отправления.",
@@ -10829,147 +10769,6 @@ class AppLocalizations {
     "wizard_vehicle_prerequisites": "Сначала укажите услугу, маршрут, время подачи и пассажиров.",
   };
 
-  static const Map<String, Map<String, String>> _gateArrivalText = {
-    "ko": {
-      "airport_meeting_no_picket_highlight": "수하물을 모두 찾고 7번 게이트 밖에 도착한 뒤 도착 알림을 눌러 주세요.",
-      "airport_meeting_step_notify_driver": "7번 게이트 밖에서 도착 알림 버튼을 눌러 기사에게 알려 주세요.",
-
-      "gate_arrival_title": "7번 게이트 도착 알림",
-      "gate_arrival_intro":
-          "수하물을 모두 찾고 입국층 7번 게이트 밖에 도착한 뒤 눌러 주세요. 배정 기사에게만 알림을 보냅니다.",
-      "gate_arrival_button": "짐 찾고 7번 게이트에 도착했어요",
-      "gate_arrival_confirm_title": "7번 게이트 밖에 도착하셨나요?",
-      "gate_arrival_confirm_body":
-          "예약을 맡은 기사에게 태국어 알림을 보냅니다. 아직 도착하지 않았다면 취소해 주세요.",
-      "gate_arrival_sent":
-          "도착 알림이 접수되었습니다. 기사 수신·출발이 확인된 것은 아닙니다. 응답이 없으면 고객센터에 연락해 주세요.",
-      "gate_arrival_unavailable":
-          "현재는 알림을 보낼 수 없습니다. 기사 배정 후 픽업 전후 24시간 안에 이용해 주세요.",
-      "gate_arrival_error": "알림 상태를 확인하지 못했습니다. 다시 확인하거나 고객센터로 연락해 주세요.",
-      "gate_arrival_refresh": "다시 확인",
-      "gate_arrival_support": "고객센터",
-      "gate_arrival_cancel": "취소",
-      "gate_arrival_send": "도착 알리기",
-      "gate_arrival_read": "기사 알림 목록에서 읽음 처리되었습니다. 출발 확인은 아닙니다.",
-      "gate_arrival_link": "고객 도착 알림 링크",
-    },
-    "en": {
-      "airport_meeting_no_picket_highlight": "Collect all luggage and reach outside Gate 7 before sending your arrival alert.",
-      "airport_meeting_step_notify_driver": "Outside Gate 7, tap the arrival alert to notify your driver.",
-
-      "gate_arrival_title": "Gate 7 arrival alert",
-      "gate_arrival_intro":
-          "Collect all luggage and reach the outside of Arrival Gate 7 before tapping. Only your assigned driver is notified.",
-      "gate_arrival_button": "I have my luggage and am at Gate 7",
-      "gate_arrival_confirm_title": "Are you outside Gate 7 with all luggage?",
-      "gate_arrival_confirm_body":
-          "A Thai notification will be sent to your assigned driver. Cancel if you are not there yet.",
-      "gate_arrival_sent":
-          "Arrival alert recorded. This does not confirm the driver received it or departed. Contact support if there is no response.",
-      "gate_arrival_unavailable":
-          "Available after driver assignment, within 24 hours before or after pickup.",
-      "gate_arrival_error":
-          "Could not check the alert. Refresh or contact support.",
-      "gate_arrival_refresh": "Check again",
-      "gate_arrival_support": "Contact support",
-      "gate_arrival_cancel": "Cancel",
-      "gate_arrival_send": "Send arrival alert",
-      "gate_arrival_read":
-          "Marked as read in the driver notification list. This does not confirm departure.",
-      "gate_arrival_link": "Customer arrival alert link",
-    },
-    "th": {
-      "airport_meeting_no_picket_highlight": "รับกระเป๋าให้ครบและไปด้านนอกประตู 7 ก่อนกดแจ้งว่าถึงแล้ว",
-      "airport_meeting_step_notify_driver": "เมื่ออยู่ด้านนอกประตู 7 แล้ว ให้กดแจ้งว่าถึงแล้วเพื่อแจ้งคนขับ",
-
-      "gate_arrival_title": "แจ้งถึงประตู 7",
-      "gate_arrival_intro":
-          "รับกระเป๋าให้ครบและไปด้านนอกประตู 7 ชั้นผู้โดยสารขาเข้าก่อนกด ระบบจะแจ้งเฉพาะคนขับที่ได้รับมอบหมาย",
-      "gate_arrival_button": "รับกระเป๋าครบและถึงประตู 7 แล้ว",
-      "gate_arrival_confirm_title":
-          "รับกระเป๋าครบและอยู่ด้านนอกประตู 7 แล้วใช่ไหม?",
-      "gate_arrival_confirm_body":
-          "ระบบจะส่งแจ้งเตือนภาษาไทยให้คนขับที่ได้รับมอบหมาย หากยังไม่ถึง กรุณากดยกเลิก",
-      "gate_arrival_sent":
-          "บันทึกการแจ้งแล้ว ยังไม่ได้ยืนยันว่าคนขับได้รับข้อความหรือออกเดินทาง หากไม่มีการตอบกลับ โปรดติดต่อผู้ดูแล",
-      "gate_arrival_unavailable":
-          "ใช้ได้หลังมีคนขับรับงาน ภายใน 24 ชั่วโมงก่อนหรือหลังเวลารับ",
-      "gate_arrival_error":
-          "ตรวจสอบการแจ้งไม่ได้ กรุณาลองอีกครั้งหรือติดต่อผู้ดูแล",
-      "gate_arrival_refresh": "ตรวจสอบอีกครั้ง",
-      "gate_arrival_support": "ติดต่อผู้ดูแล",
-      "gate_arrival_cancel": "ยกเลิก",
-      "gate_arrival_send": "แจ้งว่าถึงแล้ว",
-      "gate_arrival_read":
-          "รายการแจ้งเตือนของคนขับถูกทำเครื่องหมายว่าอ่านแล้ว ไม่ใช่การยืนยันว่าออกเดินทางแล้ว",
-      "gate_arrival_link": "ลิงก์แจ้งว่าลูกค้าถึงแล้ว",
-    },
-    "ja": {
-      "airport_meeting_no_picket_highlight": "荷物をすべて受け取り、7番ゲートの外に到着してから到着通知を押してください。",
-      "airport_meeting_step_notify_driver": "7番ゲートの外で到着通知を押し、ドライバーに知らせます。",
-
-      "gate_arrival_title": "7番ゲート到着通知",
-      "gate_arrival_intro":
-          "すべての荷物を受け取り、到着階7番ゲートの外に着いてから押してください。担当ドライバーだけに通知します。",
-      "gate_arrival_button": "荷物を受け取り、7番ゲートに到着しました",
-      "gate_arrival_confirm_title": "荷物をすべて持って7番ゲートの外にいますか？",
-      "gate_arrival_confirm_body": "担当ドライバーにタイ語で通知します。まだ到着していない場合はキャンセルしてください。",
-      "gate_arrival_sent":
-          "到着通知を受け付けました。ドライバーの受信・出発を確認したものではありません。応答がない場合はサポートへご連絡ください。",
-      "gate_arrival_unavailable": "担当ドライバー決定後、お迎え時刻の前後24時間以内に利用できます。",
-      "gate_arrival_error": "通知を確認できませんでした。再確認するかサポートへご連絡ください。",
-      "gate_arrival_refresh": "再確認",
-      "gate_arrival_support": "サポート",
-      "gate_arrival_cancel": "キャンセル",
-      "gate_arrival_send": "到着を知らせる",
-      "gate_arrival_read": "ドライバーの通知一覧で既読になりました。出発の確認ではありません。",
-      "gate_arrival_link": "お客様の到着通知リンク",
-    },
-    "zh": {
-      "airport_meeting_no_picket_highlight": "请取齐全部行李，到达7号门外后再发送到达通知。",
-      "airport_meeting_step_notify_driver": "在7号门外点击到达通知，告知司机。",
-
-      "gate_arrival_title": "7号门到达通知",
-      "gate_arrival_intro": "请取齐所有行李，到达层7号门外后再点击。仅通知已分配的司机。",
-      "gate_arrival_button": "已取齐行李，到达7号门",
-      "gate_arrival_confirm_title": "您已取齐行李并在7号门外了吗？",
-      "gate_arrival_confirm_body": "将向您的司机发送泰语通知。若尚未到达，请取消。",
-      "gate_arrival_sent": "已记录到达通知。这不代表司机已收到或已出发。若无回复，请联系客服。",
-      "gate_arrival_unavailable": "分配司机后，在接车时间前后24小时内可用。",
-      "gate_arrival_error": "无法确认通知状态。请重试或联系客服。",
-      "gate_arrival_refresh": "重新确认",
-      "gate_arrival_support": "联系客服",
-      "gate_arrival_cancel": "取消",
-      "gate_arrival_send": "通知已到达",
-      "gate_arrival_read": "司机通知列表已标为已读，不代表司机已出发。",
-      "gate_arrival_link": "客户到达通知链接",
-    },
-    "ru": {
-      "airport_meeting_no_picket_highlight": "Получите весь багаж и выйдите к выходу 7, затем отправьте уведомление о прибытии.",
-      "airport_meeting_step_notify_driver": "Снаружи у выхода 7 нажмите кнопку уведомления о прибытии.",
-
-      "gate_arrival_title": "Уведомление у выхода 7",
-      "gate_arrival_intro":
-          "Получите весь багаж и подойдите к выходу 7 снаружи зала прилёта. Уведомление получит только назначенный водитель.",
-      "gate_arrival_button": "Багаж получен, я у выхода 7",
-      "gate_arrival_confirm_title": "Вы с багажом снаружи у выхода 7?",
-      "gate_arrival_confirm_body":
-          "Назначенному водителю придёт уведомление на тайском. Если вы ещё не там, нажмите «Отмена».",
-      "gate_arrival_sent":
-          "Уведомление записано. Это не подтверждает получение водителем или его выезд. Если ответа нет, свяжитесь с поддержкой.",
-      "gate_arrival_unavailable":
-          "Доступно после назначения водителя, за 24 часа до и в течение 24 часов после подачи.",
-      "gate_arrival_error":
-          "Не удалось проверить уведомление. Повторите проверку или свяжитесь с поддержкой.",
-      "gate_arrival_refresh": "Проверить снова",
-      "gate_arrival_support": "Поддержка",
-      "gate_arrival_cancel": "Отмена",
-      "gate_arrival_send": "Сообщить о прибытии",
-      "gate_arrival_read":
-          "В списке водителя уведомление отмечено прочитанным. Это не подтверждает его выезд.",
-      "gate_arrival_link": "Ссылка для уведомления о прибытии",
-    },
-  };
 
   static const Map<String, Map<String, String>> _flightFirstText = {
     "ko": {
@@ -11196,8 +10995,6 @@ class AppLocalizations {
     if (voucherText != null) return voucherText;
     final flightFirst = _flightFirstText[languageCode]?[key];
     if (flightFirst != null) return flightFirst;
-    final gateText = _gateArrivalText[languageCode]?[key];
-    if (gateText != null) return gateText;
     if (languageCode == 'ru') {
       final customerText = _customerRussianTranslations[key];
       if (customerText != null) return customerText;

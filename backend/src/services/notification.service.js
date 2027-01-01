@@ -713,7 +713,7 @@ class NotificationService {
     const recipient = { userId: notification.user_id, bookingId: notification.booking_id };
 
     if (['CUSTOMER_GATE_ARRIVED','CUSTOMER_BOOKING_UPDATED'].includes(notification.type)) {
-      const current = await this.notificationRepository.isGateArrivalCurrent(notification);
+      const current = notification.type !== 'CUSTOMER_GATE_ARRIVED' && await this.notificationRepository.isGateArrivalCurrent(notification);
       if (!current) {
         for (const delivery of deliveries) {
           if (delivery.delivery_status === DELIVERY_STATUS.PENDING || delivery.delivery_status === DELIVERY_STATUS.FAILED) {

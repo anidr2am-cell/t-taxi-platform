@@ -17,7 +17,7 @@ void main() {
     expect(info.nameSignText, 'KIM FAMILY');
   });
 
-  test('buildMeetingGateInfo returns gate 7 without nameSignText', () {
+  test('buildMeetingGateInfo returns gate 3 without nameSignText', () {
     final info = buildMeetingGateInfo(
       serviceTypeCode: 'AIRPORT_PICKUP',
       nameSignRequested: false,
@@ -26,7 +26,7 @@ void main() {
     );
 
     expect(info, isNotNull);
-    expect(info!.gateNumber, '7');
+    expect(info!.gateNumber, '3');
     expect(info.nameSignText, isNull);
   });
 

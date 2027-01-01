@@ -94,8 +94,13 @@ function renderCustomerEmail(notification, { origin = 'https://trider.taxi', goo
     '', t.fare, t.cancel, t.payment, '', `${t.lookup}: ${bookingUrl.href}`, `${t.support}: ${supportUrl.href}`,
   ].filter((line) => line != null);
   if (['BOOKING_CREATED','BOOKING_CONFIRMED','DRIVER_ASSIGNED'].includes(notification.type)) {
-    const arrivalUrl = new URL(bookingUrl); arrivalUrl.searchParams.set('arrival','gate7');
-    lines.push('', t.editHelp, '', require('./gate-arrival-email.json')[locale] || require('./gate-arrival-email.json').en, arrivalUrl.href);
+    lines.push('',t.editHelp);
+    if (notification.arrival_service==='AIRPORT_PICKUP' && notification.arrival_airport==='BKK') {
+      const requested=String(metadata(notification.booking_metadata).locale || notification.recipient_locale || notification.payload?.locale || locale).replace('_','-');
+      const language=['zh-tw','zh-hant'].includes(requested.toLowerCase())?'zh-TW':requested.split('-')[0].toLowerCase()==='ru'?'ru':locale;
+      const guide=require('./arrival-sign.json');
+      lines.push('',guide[language]||guide.en);
+    }
   }
   const document = isTripEndEmail(notification)
     ? receiptDocument(notification, {locale, labels:t, pickupAt:pickup, issuedAt:bangkokDateTime(notification.created_at), escapeHtml,formatDateTime:bangkokDateTime}) : null;

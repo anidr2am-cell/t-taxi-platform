@@ -44,7 +44,7 @@ class AdminInvoiceEmailService extends Parent {
     const reason = this.eligibility(row,history);
     const record = metadata(row)[invoiceKey(row.status)];
     const latest = history.find(h => String(h.id) === String(record?.deliveryId));
-    return { sentCount: history.filter(h => this.isAccepted(h)).length, resend: Boolean(record && !reason),
+    return { lastSentAt: history.find(h => this.isAccepted(h))?.delivered_at ?? null, sentCount: history.filter(h => this.isAccepted(h)).length, resend: Boolean(record && !reason),
       eligible: !reason, reason, email: row.customer_email || '',
       locale: normalizeLocale(metadata(row).locale) || 'en',
       configured: Boolean(this.notificationService.adapters.EMAIL?.isConfigured()),

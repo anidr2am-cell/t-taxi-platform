@@ -1062,9 +1062,7 @@ class _MeetingGateBanner extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final colors = Theme.of(context).colorScheme;
-    final text = nameSignRequested
-        ? l10n.meetingPlaceGate3WithNameSign
-        : l10n.meetingPlaceGate7;
+    final text = l10n.meetingPlaceGate3WithNameSign;
     final nameSignText = gateInfo.nameSignText;
     return Container(
       key: const Key('bkkMeetingGateBanner'),

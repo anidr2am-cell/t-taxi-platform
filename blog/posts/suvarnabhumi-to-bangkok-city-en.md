@@ -43,7 +43,7 @@ The booking form recommends a vehicle from the details you enter. Ask about over
 
 ## Follow your confirmed meeting instructions
 
-New Suvarnabhumi bookings with a Thai pickup date on or after 1 January 2027 include a free name sign. After baggage claim, look for your name sign at Gate 3 on the arrivals level. Follow existing booking instructions. Use Gate 7 only if specified in your booking.
+All Suvarnabhumi pickups from 1 January 2027 (Thai pickup date) include a free name sign. After collecting your bags, find your name sign inside Gate 3 on the arrivals level (Level 2) at Suvarnabhumi. Staff will call your driver. No online check-in is needed.
 
 For other airports, check your booking for the meeting point and options.
 

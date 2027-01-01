@@ -179,7 +179,7 @@ class _DriverNotificationsPageState extends State<DriverNotificationsPage> {
     if (item['notificationType'] == 'CUSTOMER_GATE_ARRIVED')
       return (Localizations.localeOf(context).languageCode == 'ko'
           ? '고객 도착'
-          : 'ลูกค้าถึงประตู 7');
+          : 'การแจ้งเตือนเดิม');
     final payload = Map<String, dynamic>.from(item['payload'] as Map? ?? {});
     final type = item['notificationType'] as String? ?? '';
     final category = item['category'] as String? ?? '';
@@ -537,12 +537,12 @@ class _NotificationCard extends StatelessWidget {
     'CUSTOMER_GATE_ARRIVED' =>
       ko
           ? (
-              '고객 7번 게이트 도착',
-              '고객이 수완나품 공항 입국장 7번 게이트 밖에서 기다리고 있습니다. 관리자와 픽업 장소를 확인하세요.',
+              '이전 도착 알림',
+              '현재 수완나품 픽업은 도착층(2층) 3번 게이트 피켓 직원의 전화를 확인하세요.',
             )
           : (
-              'ลูกค้าถึงประตู 7 แล้ว',
-              'ลูกค้ารออยู่ด้านนอกประตู 7 ชั้นผู้โดยสารขาเข้า สนามบินสุวรรณภูมิ โปรดประสานจุดรับกับผู้ดูแล',
+              'การแจ้งเตือนเดิม',
+              'โปรดรอเจ้าหน้าที่ถือป้ายที่ประตู 3 ชั้น 2 อาคารผู้โดยสารขาเข้า โทรแจ้ง',
             ),
     'CUSTOMER_BOOKING_UPDATED' =>
       ko

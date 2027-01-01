@@ -48,6 +48,7 @@ class BookingWizardState {
   }
 
   // pickupDate is already formatted as a Bangkok calendar date.
+  bool get bkkStaffPickup => serviceType == BookingServiceType.airportPickup && airportIataFromOption(origin) == 'BKK';
   bool get freeBkkSign =>
       serviceType == BookingServiceType.airportPickup &&
       airportIataFromOption(origin) == 'BKK' &&

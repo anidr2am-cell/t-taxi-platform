@@ -1,3 +1,4 @@
+import 'package:frontend/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -19,13 +20,50 @@ import 'package:shared_preferences/shared_preferences.dart';
 late AuthController _bookingCompleteAuthController;
 
 void main() {
+  for (final lang in AppLocalizations.customerSupportedLanguages) {
+    testWidgets('BKK staff phone handoff only for old and new bookings $lang', (
+      t,
+    ) async {
+      for (final sign in [true, false]) {
+        await t.pumpWidget(
+          MaterialApp(
+            locale: AppLocalizations.flutterLocale(lang),
+            supportedLocales: AppLocalizations.customerSupportedLanguages.map(
+              AppLocalizations.flutterLocale,
+            ),
+            localizationsDelegates: [
+              AppLocalizationsDelegate(lang),
+              GlobalMaterialLocalizations.delegate,
+              GlobalWidgetsLocalizations.delegate,
+              GlobalCupertinoLocalizations.delegate,
+            ],
+            home: Scaffold(
+              body: SingleChildScrollView(
+                child: AirportMeetingGuideCard(
+                  serviceTypeCode: 'AIRPORT_PICKUP',
+                  originAirportCode: 'BKK',
+                  nameSignRequested: sign,
+                ),
+              ),
+            ),
+          ),
+        );
+        await t.pumpAndSettle();
+        final l = AppLocalizations(lang);
+        expect(find.text(l.t('airport_meeting_picket_body_2')), findsOneWidget);
+        expect(find.text(l.t('airport_meeting_gate_3_title')), findsOneWidget);
+        expect(find.text(l.t('airport_meeting_gate_7_title')), findsNothing);
+        expect(find.byType(FilledButton), findsNothing);
+      }
+    });
+  }
   TestWidgetsFlutterBinding.ensureInitialized();
 
   setUp(() async {
     _bookingCompleteAuthController = await prepareSignedOutAuthController();
   });
 
-  testWidgets('BKK airport pickup without name sign shows Gate 7 guide', (
+  testWidgets('BKK airport pickup without name sign shows Gate 3 guide', (
     tester,
   ) async {
     await tester.pumpWidget(
@@ -38,18 +76,10 @@ void main() {
       ),
     );
 
-    expect(find.text('Vehicle pickup guide · Gate 7'), findsOneWidget);
-    expect(find.text('Name sign meeting guide · Gate 3'), findsNothing);
-    expect(
-      find.textContaining('Driver and vehicle details are pending'),
-      findsOneWidget,
-    );
-    expect(
-      find.text(
-        'Pickup notification becomes available after a driver is assigned.',
-      ),
-      findsOneWidget,
-    );
+    expect(find.textContaining('Staff will call'), findsOneWidget);
+    expect(find.text('Name sign meeting guide · Gate 3 (Arrivals, Level 2)'), findsOneWidget);
+    expect(find.textContaining('Gate 7'), findsNothing);
+    expect(find.byType(FilledButton), findsNothing);
   });
 
   testWidgets('BKK airport pickup with name sign shows Gate 3 guide', (
@@ -65,7 +95,7 @@ void main() {
       ),
     );
 
-    expect(find.text('Name sign meeting guide · Gate 3'), findsOneWidget);
+    expect(find.text('Name sign meeting guide · Gate 3 (Arrivals, Level 2)'), findsOneWidget);
     expect(find.text('Vehicle pickup guide · Gate 7'), findsNothing);
     expect(find.textContaining('Do not go outside'), findsOneWidget);
   });
@@ -116,66 +146,6 @@ void main() {
     expect(find.text('1錫곟툊1234'), findsOneWidget);
   });
 
-  testWidgets('pickup notification action is enabled and sends once', (
-    tester,
-  ) async {
-    var sends = 0;
-    await tester.pumpWidget(
-      _wrap(
-        AirportMeetingGuideCard(
-          serviceTypeCode: 'AIRPORT_PICKUP',
-          originAirportCode: 'BKK',
-          nameSignRequested: false,
-          onNotifyPickup: () async {
-            sends += 1;
-          },
-        ),
-      ),
-    );
-
-    expect(
-      find.text(
-        'Collect all luggage and reach outside Gate 7 before sending your arrival alert.',
-      ),
-      findsOneWidget,
-    );
-    await tester.scrollUntilVisible(
-      find.text('Tell driver I’m ready'),
-      200,
-      scrollable: find.byType(Scrollable).first,
-    );
-    await tester.tap(find.text('Tell driver I’m ready'));
-    await tester.pumpAndSettle();
-    expect(find.text('Tell driver I’m ready'), findsWidgets);
-    await tester.tap(find.text('Send'));
-    await tester.pumpAndSettle();
-
-    expect(sends, 1);
-    expect(find.text('Pickup notification sent'), findsOneWidget);
-    await tester.tap(find.text('Pickup notification sent'), warnIfMissed: false);
-    await tester.pumpAndSettle();
-    expect(sends, 1);
-  });
-
-  testWidgets('Gate 7 arrival notification step 3 is emphasized after moving to Gate 7', (
-    tester,
-  ) async {
-    const warning = '7번 게이트 밖에서 도착 알림 버튼을 눌러 기사에게 알려 주세요.';
-    await tester.pumpWidget(
-      _wrap(
-        const AirportMeetingGuideCard(
-          serviceTypeCode: 'AIRPORT_PICKUP',
-          originAirportCode: 'BKK',
-          nameSignRequested: false,
-        ),
-        locale: const Locale('ko'),
-      ),
-    );
-
-    final warningText = tester.widget<Text>(find.text(warning));
-    expect(warningText.style?.color, AppTokens.error);
-  });
-
   testWidgets('guest lookup hides removed contact and pickup alert actions', (
     tester,
   ) async {
@@ -206,25 +176,30 @@ void main() {
     expect(find.text('Tell driver I’m ready'), findsNothing);
   });
 
-  testWidgets('lookup exposes new arrival flow but never enables it without authorized API status', (
-    tester,
-  ) async {
-    for (final status in ['DRIVER_ASSIGNED', 'ON_ROUTE', 'DRIVER_ARRIVED']) {
-      await tester.pumpWidget(
-        _wrapPage(
-          GuestBookingLookupPage(
-            lookupService: _FakeLookupService(
-              _lookupResult(nameSign: false, status: status),
+  testWidgets(
+    'lookup exposes new arrival flow but never enables it without authorized API status',
+    (tester) async {
+      for (final status in ['DRIVER_ASSIGNED', 'ON_ROUTE', 'DRIVER_ARRIVED']) {
+        await tester.pumpWidget(
+          _wrapPage(
+            GuestBookingLookupPage(
+              lookupService: _FakeLookupService(
+                _lookupResult(nameSign: false, status: status),
+              ),
+              enableCustomerTools: false,
             ),
-            enableCustomerTools: false,
           ),
-        ),
-      );
-      await tester.pumpAndSettle();
+        );
+        await tester.pumpAndSettle();
 
-      expect(find.text('Tell driver I’m ready'), findsNothing, reason: status);
-    }
-  });
+        expect(
+          find.text('Tell driver I’m ready'),
+          findsNothing,
+          reason: status,
+        );
+      }
+    },
+  );
 
   testWidgets(
     'lookup disables pickup alert before assignment and when terminal',
@@ -246,9 +221,7 @@ void main() {
         await tester.pumpAndSettle();
 
         expect(
-          find.text(
-            'Gate 7 arrival alert',
-          ),
+          find.text('Name sign meeting guide · Gate 3 (Arrivals, Level 2)'),
           findsOneWidget,
           reason: status,
         );
@@ -275,7 +248,7 @@ void main() {
     );
     await tester.pump();
 
-    expect(find.text('Vehicle pickup guide · Gate 7'), findsOneWidget);
+    expect(find.text('Name sign meeting guide · Gate 3 (Arrivals, Level 2)'), findsOneWidget);
     expect(find.text('Boarding QR'), findsNothing);
   });
 
@@ -337,11 +310,11 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('Name sign meeting guide · Gate 3'), findsOneWidget);
+    expect(find.text('Name sign meeting guide · Gate 3 (Arrivals, Level 2)'), findsOneWidget);
     expect(find.text('Vehicle pickup guide · Gate 7'), findsNothing);
   });
 
-  testWidgets('guest lookup screen displays Gate 7 when name sign is false', (
+  testWidgets('guest lookup screen displays Gate 3 when name sign is false', (
     tester,
   ) async {
     await tester.pumpWidget(
@@ -354,8 +327,8 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.textContaining('Gate 7'), findsWidgets);
-    expect(find.textContaining('Gate 3'), findsNothing);
+    expect(find.textContaining('Gate 7'), findsNothing);
+    expect(find.textContaining('Gate 3'), findsWidgets);
   });
 
   testWidgets('guest lookup screen hides BKK guide for another airport', (

@@ -15,7 +15,7 @@ class Api extends AdminDispatchApiService {
     'eligible': true,
     'configured': true,
     'email': invoiceEmail,
-    'sentCount': sentCount,
+    'sentCount': sentCount, if(sentCount>0)'lastSentAt':'2027-01-01 09:15',
     'resend': sentCount > 0,
     'locale': 'ko',
   };
@@ -177,6 +177,7 @@ void main() {
       await t.tap(find.text('Invoice'));
       await t.pumpAndSettle();
       expect(find.text('2회 발송 완료'), findsOneWidget);
+      expect(find.textContaining('2027-01-01 09:15'),findsOneWidget);
       await t.tap(find.text('미리보기'));
       await t.pumpAndSettle();
       final resend = find.text('인보이스 재발송');

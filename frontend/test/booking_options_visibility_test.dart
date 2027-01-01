@@ -94,24 +94,14 @@ void main() {
             SwitchListTile,
             l10n.t('booking_prefer_female_driver'),
           );
-          expect(sign, findsOneWidget);
+          expect(sign, findsNothing);
           expect(female, findsOneWidget);
-          await tester.ensureVisible(sign);
-          await tester.tap(sign);
-          await tester.pumpAndSettle();
-          expect(c.state.nameSign, isTrue);
-          if (!unavailable)
-            expect(
-              (api.lastPricingRequest!['options'] as Map)['nameSign'],
-              isTrue,
-            );
+          expect(c.state.paidNameSign, isFalse);
           await tester.ensureVisible(female);
           await tester.tap(female);
           await tester.pumpAndSettle();
           expect(c.state.preferFemaleDriver, isTrue);
-          expect(c.state.nameSign, isTrue);
-          // Changing a paid draft across the cutoff must suppress the paid
-          // choice without removing the independent female-driver preference.
+          expect(c.state.paidNameSign, isFalse);
           await c.setPickupDateTime(DateTime(2027, 1, 1, 10, 30));
           await c.goToStep(2);
           await tester.pumpAndSettle();

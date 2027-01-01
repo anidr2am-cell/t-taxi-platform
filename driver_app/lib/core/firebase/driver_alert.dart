@@ -50,7 +50,7 @@ class DriverAlertCard extends StatelessWidget {
     final ko = Localizations.localeOf(context).languageCode == 'ko';
     final gate = alert.isGate;
     final title = gate
-        ? (ko ? '고객이 7번 게이트에 도착했습니다' : 'ลูกค้าถึงประตู 7 แล้ว')
+        ? (ko ? '이전 도착 알림 · 현장 직원에게 확인하세요' : 'การแจ้งเตือนเดิม โปรดสอบถามเจ้าหน้าที่')
         : (ko ? '신규콜이 도착했습니다' : 'มีงานใหม่');
     final action = gate
         ? (alert.number == null

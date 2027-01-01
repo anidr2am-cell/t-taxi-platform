@@ -249,6 +249,7 @@ class _AdminManualBookingCreatePageState
     return '${_pickupAt!.year}-${two(_pickupAt!.month)}-${two(_pickupAt!.day)}';
   }
 
+  bool get _effectiveSign => _nameSign && (_isEditMode || _serviceTypeCode!='AIRPORT_PICKUP' || _resolvedTransferAirportIata!='BKK');
   String? get _resolvedTransferAirportIata {
     if (_serviceTypeCode == 'AIRPORT_PICKUP') return airportIataFromOption(_origin) ?? _originAirportIata;
     if (_serviceTypeCode == 'AIRPORT_DROPOFF') return airportIataFromOption(_destination) ?? _originAirportIata;
@@ -900,7 +901,7 @@ class _AdminManualBookingCreatePageState
         destinationRegion: locations['destinationRegion'],
         originLocationCode: locations['originLocationCode'],
         destinationLocationCode: locations['destinationLocationCode'],
-        nameSign: _nameSign,
+        nameSign: _effectiveSign,
         scheduledPickupAt: _pickupAt == null ? null : ThailandPickupDateTime.serializeWallClock(_pickupAt!),
         adults: _adults, children: _children, infants: _infants,
         luggage20: _luggage20, luggage24: _luggage24,
@@ -961,7 +962,7 @@ class _AdminManualBookingCreatePageState
       setState(() => _submitError = context.l10n.t('admin_manual_booking_driver_required'));
       return;
     }
-    if (_nameSign && _nameSignTextController.text.trim().isEmpty) {
+    if (_effectiveSign && _nameSignTextController.text.trim().isEmpty) {
       setState(() => _submitError = context.l10n.t('wizard_required_name_sign_text'));
       return;
     }
@@ -1032,8 +1033,8 @@ class _AdminManualBookingCreatePageState
           'infants': _infants,
         },
         'luggage': _luggagePayload,
-        'nameSign': _nameSign,
-        'nameSignText': _nameSign ? _nameSignTextController.text.trim() : null,
+        'nameSign': _effectiveSign,
+        'nameSignText': _effectiveSign ? _nameSignTextController.text.trim() : null,
         'preferFemaleDriver': _preferFemaleDriver,
         if (_resolvedTransferAirportIata != null)
           'originAirportIata': _resolvedTransferAirportIata,
@@ -1640,7 +1641,7 @@ class _AdminManualBookingCreatePageState
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    SwitchListTile(
+                    if (_serviceTypeCode=='AIRPORT_PICKUP' && _resolvedTransferAirportIata=='BKK') Text(l10n.t('airport_meeting_picket_body_2')) else SwitchListTile(
                       key: const Key('adminManualBookingNameSign'),
                       contentPadding: EdgeInsets.zero,
                       title: Text(l10n.t('pricing_name_sign_with_picket')),
@@ -1648,7 +1649,7 @@ class _AdminManualBookingCreatePageState
                       value: _nameSign,
                       onChanged: (_submitting || _editingCustomerBooking) ? null : _onNameSignChanged,
                     ),
-                    if (_nameSign) ...[
+                    if (_nameSign && !(_serviceTypeCode=='AIRPORT_PICKUP' && _resolvedTransferAirportIata=='BKK')) ...[
                       const SizedBox(height: AppTokens.spaceSm),
                       TextFormField(
                         key: const Key('adminManualBookingNameSignText'),
@@ -1908,7 +1909,7 @@ class _AdminManualBookingCreatePageState
                       title: Text(l10n.t('admin_manual_booking_payment_driver_collects')),
                     ),
                     MarginPanel(charge:_customerChargeController,payout:_payoutController,cost:_cost,reason:_reason,
-                      storedCharge:_storedCharge,sign:_nameSign,admin:_paymentCollection=='ADMIN_COLLECTED'),
+                      storedCharge:_storedCharge,sign:_effectiveSign,admin:_paymentCollection=='ADMIN_COLLECTED'),
                     if (_paymentCollection == 'ADMIN_COLLECTED') ...[
                       const SizedBox(height: AppTokens.spaceSm),
                       DriverAdminManualCallNotice(

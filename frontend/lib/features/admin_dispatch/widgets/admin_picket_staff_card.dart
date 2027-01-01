@@ -10,7 +10,7 @@ class AdminPicketStaffCard extends StatelessWidget {
   final Future<void> Function(String)? copyText;
   @override
   Widget build(BuildContext context) {
-    if (detail['options'] is! Map || detail['options']['nameSign'] != true) return const SizedBox.shrink();
+    if (!bkkStaffPickup(detail) && (detail['options'] is! Map || detail['options']['nameSign'] != true)) return const SizedBox.shrink();
     final l = context.l10n, thai = buildAdminPicketStaffMessage(detail);
     return AppUi.adminDetailSection(context: context, title: picketStaffLabel(l, 'title'), child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
