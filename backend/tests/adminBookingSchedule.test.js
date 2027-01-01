@@ -3,6 +3,7 @@ const test = require("node:test"),
 const {
   normalizeDeparture,
   scheduleFromRow,
+  departureSql,
   calendarSql,
 } = require("../src/utils/adminBookingSchedule.util");
 const Repo = require("../src/repositories/booking.repository");
@@ -63,7 +64,7 @@ for (const raw of [
   },
 ])
   test(
-    "unverified departure never falls back to pickup " + JSON.stringify(raw),
+    "calendar fallback never confirms an unverified departure " + JSON.stringify(raw),
     () => {
       assert.equal(
         scheduleFromRow({ flight_number: "7C2551", flight_raw_data: raw })
@@ -95,7 +96,10 @@ test("today, counts and ordering share the same departure/pickup SQL; other tabs
   const ops = new Operations(() => new Date("2099-12-01T12:00:00Z"));
   const f = ops.buildFilters({ view: "today" }, 1);
   const built = repo.buildAdminBookingFilters(f);
-  assert.match(built.whereSql, /departure.scheduledLocal/);
+  assert.equal(calendarSql, `COALESCE((${departureSql}), b.scheduled_pickup_at)`);
+  assert(built.whereSql.includes(`(${calendarSql}) >= ?`));
+  assert(built.whereSql.includes(`(${calendarSql}) < ?`));
+  assert(repo.adminQueueOrderSql("today").includes(`(${calendarSql}) ASC`));
   assert.match(repo.adminQueueOrderSql("today"), /departure.scheduledLocal/);
   const upcoming = repo.buildAdminBookingFilters(
     ops.buildFilters({ view: "upcoming" }, 1),

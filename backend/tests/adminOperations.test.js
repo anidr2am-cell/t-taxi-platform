@@ -548,7 +548,7 @@ test("list and count filters share buildAdminBookingFilters", () => {
   assert.ok(built.whereSql.includes("b.deleted_at IS NULL"));
   assert.ok(built.whereSql.includes("st.code = ?") === false);
   assert.ok(built.whereSql.includes("$.departure.scheduledLocal"));
-  assert.ok(built.whereSql.includes("ELSE b.scheduled_pickup_at END"));
+  assert.ok(built.whereSql.includes(require("../src/utils/adminBookingSchedule.util").calendarSql));
   assert.ok(built.params.length > 0);
   assert.equal(filters.adminUserId, 2);
 });

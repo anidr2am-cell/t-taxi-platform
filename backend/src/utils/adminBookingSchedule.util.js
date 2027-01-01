@@ -80,7 +80,8 @@ const departureSql = `CASE WHEN ${hasFlightSql}
  AND JSON_UNQUOTE(JSON_EXTRACT(btd.flight_raw_data, '$.flightNumber')) = TRIM(btd.flight_number)
  AND JSON_UNQUOTE(JSON_EXTRACT(btd.flight_raw_data, '$.departure.scheduledAt')) IS NOT NULL
  THEN STR_TO_DATE(LEFT(JSON_UNQUOTE(JSON_EXTRACT(btd.flight_raw_data, '$.departure.scheduledLocal')),19), '%Y-%m-%dT%H:%i:%s') END`;
-const calendarSql = `CASE WHEN ${hasFlightSql} THEN (${departureSql}) ELSE b.scheduled_pickup_at END`;
+// Calendar fallback only. An unknown departure still needs confirmation.
+const calendarSql = `COALESCE((${departureSql}), b.scheduled_pickup_at)`;
 const missingSql = `(${hasFlightSql} AND (${departureSql}) IS NULL)`;
 module.exports = {
   storedDeparture,
