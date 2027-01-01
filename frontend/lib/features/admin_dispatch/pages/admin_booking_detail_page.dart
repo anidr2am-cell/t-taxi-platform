@@ -1194,9 +1194,8 @@ class _AdminBookingDetailPageState extends State<AdminBookingDetailPage> {
                         ),
                       ),
                     if (detail['serviceType']?['code'] == 'AIRPORT_PICKUP' &&
-                        detail['flight']?['airportIata'] == 'BKK' &&
-                        detail['options']?['nameSign'] != true)
-                      AdminGateArrivalLink(bookingNumber: widget.bookingNumber),
+                        detail['flight']?['airportIata'] == 'BKK')
+                      AdminGateArrivalLink(nameSign:detail['options']?['nameSign']==true,bookingNumber: widget.bookingNumber),
                     AdminPicketStaffCard(detail: detail),
                     const SizedBox(height: AppTokens.spaceMd),
                     AdminCustomerBriefCard(detail: detail, api: widget.api),

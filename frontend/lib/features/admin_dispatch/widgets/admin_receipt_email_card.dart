@@ -323,6 +323,8 @@ class _AdminReceiptEmailCardState extends State<AdminReceiptEmailCard> {
                     .replaceAll('{count}', sentCount.toString()),
                 style: Theme.of(context).textTheme.titleMedium,
               ),
+            if(widget.invoice && sentCount>0 && state?['lastSentAt']!=null)
+              Text((l.languageCode=='ko'?'마지막 인보이스 발송 기록 · ':'Last invoice sent · ')+state!['lastSentAt'].toString()),
             if (widget.showTitle)
               Text(
                 l.t(

@@ -825,6 +825,7 @@ class _GuestBookingLookupPageState extends State<GuestBookingLookupPage> {
             originAirportCode: result.originAirportCode,
             nameSignRequested: result.nameSignRequested,
             arrivalAction: GateArrivalAction(
+ nameSign: result.nameSignRequested,
               key: ValueKey('gate_${result.bookingNumber}'),
               bookingNumber: result.bookingNumber,
               guestToken: result.guestAccessToken,

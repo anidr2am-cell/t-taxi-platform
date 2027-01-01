@@ -141,7 +141,7 @@ class AirportMeetingGuideCard extends StatelessWidget {
             const SizedBox(height: AppTokens.spaceMd),
             _VehicleBlock(info: vehicleInfo),
             const SizedBox(height: AppTokens.spaceMd),
-            if (!nameSignRequested)
+            if (!nameSignRequested || arrivalAction != null)
               arrivalAction ??
                   _PickupNotificationAction(
                     onNotifyPickup: onNotifyPickup,

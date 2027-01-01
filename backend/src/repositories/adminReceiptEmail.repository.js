@@ -5,6 +5,11 @@ class AdminReceiptEmailRepository {
   async booking(conn,number,lock=false) {
     const [rows]=await (conn||this.pool).query(`SELECT b.id,b.booking_number,b.status,b.customer_email,
       b.total_amount,b.currency,b.payment_status,b.payment_method,b.metadata,
+      b.customer_email AS arrival_email,
+          (SELECT st.code FROM service_types st WHERE st.id=b.service_type_id) AS arrival_service,
+          (SELECT COALESCE(ap.iata_code,td.airport_code_custom) FROM booking_transfer_details td
+             LEFT JOIN airports ap ON ap.id=td.airport_id AND ap.deleted_at IS NULL WHERE td.booking_id=b.id AND td.deleted_at IS NULL LIMIT 1) AS arrival_airport,
+          EXISTS(SELECT 1 FROM booking_charge_items ci WHERE ci.booking_id=b.id AND ci.charge_type='NAME_SIGN' AND ci.deleted_at IS NULL) AS arrival_sign,
       b.scheduled_pickup_at,b.origin_address,b.destination_address,vt.code AS vehicle_type_code
       FROM bookings b LEFT JOIN vehicle_types vt ON vt.id=b.vehicle_type_id
       WHERE b.booking_number=? AND b.deleted_at IS NULL LIMIT 1 ${lock?'FOR UPDATE':''}`,[number]);
@@ -35,7 +40,7 @@ class AdminReceiptEmailRepository {
       [record.choice==='PAID'?'PAID':row.payment_status,JSON.stringify(record),actorId,row.id]);
   }
   async invoiceHistory(conn,id) {
-    const [rows] = await (conn||this.pool).query(`SELECT d.id,d.delivery_status,
+    const [rows] = await (conn||this.pool).query(`SELECT d.id,d.delivery_status,d.delivered_at,
       (SELECT a.outcome FROM notification_email_attempts a WHERE a.delivery_id=d.id ORDER BY a.id DESC LIMIT 1) outcome,
       EXISTS(SELECT 1 FROM notification_email_reviews r WHERE r.delivery_id=d.id AND r.action='ACCEPTED_CONFIRMED') accepted_confirmed
       FROM notification_deliveries d

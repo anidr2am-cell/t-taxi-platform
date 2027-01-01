@@ -397,6 +397,7 @@ class _BookingCompletePageState extends State<BookingCompletePage> {
                   originAirportCode: widget.originAirportCode,
                   nameSignRequested: widget.nameSignRequested,
                   arrivalAction: GateArrivalAction(
+ nameSign: widget.nameSignRequested,
                     bookingNumber: widget.result.bookingNumber,
                     guestToken: widget.result.guestAccessToken,
                     customerToken: _customerAccessToken,

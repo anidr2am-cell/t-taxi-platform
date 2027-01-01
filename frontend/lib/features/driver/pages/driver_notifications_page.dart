@@ -179,7 +179,7 @@ class _DriverNotificationsPageState extends State<DriverNotificationsPage> {
     if (item['notificationType'] == 'CUSTOMER_GATE_ARRIVED')
       return (Localizations.localeOf(context).languageCode == 'ko'
           ? '고객 도착'
-          : 'ลูกค้าถึงประตู 7');
+          : 'ลูกค้ามาถึงแล้ว');
     final payload = Map<String, dynamic>.from(item['payload'] as Map? ?? {});
     final type = item['notificationType'] as String? ?? '';
     final category = item['category'] as String? ?? '';
@@ -474,6 +474,9 @@ class _NotificationCard extends StatelessWidget {
 ) {
   final ko = Localizations.localeOf(context).languageCode == 'ko';
   final type = item['notificationType'];
+  if(type=='CUSTOMER_GATE_ARRIVED' && item['payload'] is Map && item['payload']['gate']=='3'){
+    return ko?('고객 3번 게이트 도착','피켓 미팅 장소입니다. 관리자와 픽업을 조율하세요.'):('ลูกค้าถึงประตู 3 แล้ว','ลูกค้าอยู่ที่จุดนัดพบป้ายชื่อ โปรดประสานงานกับผู้ดูแล');
+  }
   if (!ko &&
       (type == 'CUSTOMER_GATE_ARRIVED' || type == 'CUSTOMER_BOOKING_UPDATED') &&
       RegExp('[ก-๛]').hasMatch(item['body']?.toString() ?? ''))

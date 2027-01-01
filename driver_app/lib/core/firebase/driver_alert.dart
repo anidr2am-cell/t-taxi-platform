@@ -10,7 +10,7 @@ class DriverAlert {
 
   static DriverAlert? parse(Map<String, dynamic> data) {
     final type = data['notificationType'];
-    final gate = type == 'CUSTOMER_GATE_ARRIVED';
+    final gate = type == 'CUSTOMER_GATE_ARRIVED' || type=='CUSTOMER_SIGN_ARRIVED';
     if (!gate &&
         type != driverCallAvailableNotificationType &&
         type != driverUrgentCallNewNotificationType) {
@@ -50,7 +50,7 @@ class DriverAlertCard extends StatelessWidget {
     final ko = Localizations.localeOf(context).languageCode == 'ko';
     final gate = alert.isGate;
     final title = gate
-        ? (ko ? '고객이 7번 게이트에 도착했습니다' : 'ลูกค้าถึงประตู 7 แล้ว')
+        ? (ko ? '고객이 미팅 장소에 도착했습니다' : 'ลูกค้าถึงจุดนัดพบแล้ว')
         : (ko ? '신규콜이 도착했습니다' : 'มีงานใหม่');
     final action = gate
         ? (alert.number == null

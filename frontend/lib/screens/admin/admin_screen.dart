@@ -9,6 +9,7 @@ import '../../features/admin_dashboard/pages/admin_dashboard_page.dart';
 import '../../features/admin_dashboard/pages/admin_statistics_page.dart';
 import '../../features/admin_dispatch/pages/admin_dispatch_queue_page.dart';
 import '../../features/admin_dispatch/services/admin_dispatch_api_service.dart';
+import '../../features/admin_dispatch/widgets/arrival_watch.dart';
 import '../../features/admin_settlement/pages/admin_settlement_queue_page.dart';
 import '../../features/admin_review/pages/admin_review_queue_page.dart';
 import '../../features/admin_notification/pages/admin_notification_queue_page.dart';
@@ -299,7 +300,7 @@ class _AdminScreenState extends State<AdminScreen> {
             Expanded(
               child: KeyedSubtree(
                 key: ValueKey(_sessionEpoch),
-                child: _buildContent(l10n),
+                child: Column(children:[const ArrivalWatch(),Expanded(child:_buildContent(l10n))]),
               ),
             ),
           ],

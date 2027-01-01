@@ -37,7 +37,7 @@ test('read marker is distinct from departure/confirmation',async()=>{const f=fix
 test('unauthorized customer/guest cannot query or send',async()=>{for(const send of [false,true]){const f=fixture();f.setAuthorized(false);await assert.rejects(f.service.run('n',null,null,send),/forbidden/);assert.equal(f.stored.size,0);}});
 test('DMK, UTP, other service and name-sign Gate 3 cannot send Gate 7',async()=>{
   for(const o of [{airport:'DMK'},{airport:'UTP'},{service_type_code:'AIRPORT_DROPOFF'}])await assert.rejects(fixture(o).service.run('n',null,'t',true),/NOT_APPLICABLE/);
-  const f=fixture();f.setSign(true);await assert.rejects(f.service.run('n',null,'t',true),/NOT_APPLICABLE/);
+  const f=fixture();f.setSign(true);assert.equal((await f.service.run('n',null,'t',true)).gate,'3');
 });
 test('unassigned/suspended/terminal reservations rejected',async()=>{
   const f=fixture();f.setAssignment(null);await assert.rejects(f.service.run('n',null,'t',true),/UNAVAILABLE/);
@@ -69,7 +69,7 @@ test('MariaDB JSON text is converted into the driver inbox object contract',asyn
 });
 test('confirmation email has localized authenticated lookup link, no bearer secrets; ended mail unchanged',()=>{
   for(const locale of ['ko','en','th','ja','zh']){
-    const n={type:'DRIVER_ASSIGNED',booking_number:'TX202611050001',booking_metadata:{locale}};
+    const n={arrival_service:'AIRPORT_PICKUP',arrival_airport:'BKK',arrival_sign:0,type:'DRIVER_ASSIGNED',booking_number:'TX202611050001',booking_metadata:{locale}};
     const mail=renderCustomerEmail(n);assert.match(mail.text,/arrival=gate7/);assert.match(mail.html,/arrival=gate7/);assert.match(mail.text,new RegExp('lang='+locale));assert.doesNotMatch(mail.text,/guestAccessToken/);
     assert.doesNotMatch(renderCustomerEmail({...n,type:'TRIP_ENDED'}).text,/arrival=gate7/);
   }
@@ -84,5 +84,46 @@ test('legacy code-less manual booking uses BKK boundary, sends once, keeps assig
 });
 test('code-less DMK/UTP, outside, name sign and non-pickup cannot use Gate 7',async()=>{
  for(const p of [{origin_lat:13.91326,origin_lng:100.60201},{origin_lat:12.679944,origin_lng:101.005028},{origin_lat:13.7563,origin_lng:100.5018}])await assert.rejects(fixture({airport:null,...p}).service.run('n',null,'t',true),/NOT_APPLICABLE/);
- const f=fixture({airport:null,origin_lat:13.689999,origin_lng:100.747924});f.setSign(true);await assert.rejects(f.service.run('n',null,'t',true),/NOT_APPLICABLE/);
+ const f=fixture({airport:null,origin_lat:13.689999,origin_lng:100.747924});f.setSign(true);assert.equal((await f.service.run('n',null,'t',true)).gate,'3');
+});
+test('private arrival link scoped to current pickup, email and gate; re-entry does not send twice',async()=>{
+  const f=fixture({customer_email:'sample@example.invalid'});f.setSign(true);f.setAuthorized(false);
+  const b=f.booking;
+  for(const locale of ['ko','en','th','ja','zh','zh-TW','ru']){
+    const n={type:'BOOKING_CONFIRMED',booking_id:b.id,booking_number:b.booking_number,scheduled_pickup_at:b.scheduled_pickup_at,
+      arrival_email:b.customer_email,recipient_email:b.customer_email,booking_metadata:{locale},arrival_service:'AIRPORT_PICKUP',arrival_airport:'BKK',arrival_sign:1};
+    const mail=renderCustomerEmail(n);
+    const link=new URL(mail.text.split('\n').find(line=>line.includes('arrival=gate3')));
+    assert.equal(link.searchParams.get('lang'),locale);
+    assert.doesNotMatch(mail.text,/gate7/);
+    assert.doesNotMatch(renderCustomerEmail({...n,arrival_airport:'DMK'}).text,/arrival=gate/);
+    const pass=link.hash.slice(1);
+    assert.match(pass,/^arrival:[0-9a-f]{64}$/);
+    assert.equal((await f.service.run('n',null,pass)).gate,'3');
+    await f.service.run('n',null,pass,true);
+    assert.equal(f.stored.size,1);
+    await assert.rejects(f.service.run('n',null,pass+'0',true),/INVALID_ARRIVAL_PASS/);
+    f.setSign(false);await assert.rejects(f.service.run('n',null,pass,true),/INVALID_ARRIVAL_PASS/);f.setSign(true);
+    const record=f.stored.get('gate-arrival:1:10');record.overdue=1;record.read_at=null;
+    assert.equal((await f.service.run('n',null,pass)).needsSupport,true);
+    record.read_at='now';assert.equal((await f.service.run('n',null,pass)).needsSupport,false);
+  }
+});
+test('Bangkok midnight and delayed arrival stay in the original 24h window',async(t)=>{
+ t.mock.timers.enable({apis:['Date'],now:Date.parse('2027-01-01T17:35:00Z')});
+ const f=fixture({scheduled_pickup_at:'2027-01-01 23:55:00'});
+ assert.equal((await f.service.run('n',null,'t')).available,true);
+ t.mock.timers.tick(86400000);
+ const delayed=fixture({scheduled_pickup_at:'2027-01-01 23:55:00',flight_scheduled_arrival_at_text:'2027-01-01 23:05:00',flight_estimated_arrival_at_text:'2027-01-02 01:05:00'});
+ assert.equal((await delayed.service.run('n',null,'t')).available,true);
+ assert.equal(delayed.booking.scheduled_pickup_at,'2027-01-01 23:55:00');
+ await assert.rejects(f.service.run('n',null,'t',true),/OUTSIDE_PICKUP_WINDOW/);
+});
+test('sign alert avoids the old Android gate-7 foreground handler',()=>{
+ const {FcmNotificationAdapter}=require('../src/services/notificationDelivery.adapters');
+ const {driverPush}=require('../src/services/driverPush');
+ const n={id:1,audience_role:'DRIVER',type:'CUSTOMER_GATE_ARRIVED',payload:{gate:'3'},title:'ประตู 3',body:'ประตู 3'};
+ const ko=driverPush(n,{device_name:'TRider Driver Android (ko)'});
+ assert.match(ko.title,/3번/);
+ assert.equal(new FcmNotificationAdapter().buildMessage(ko).data.notificationType,'CUSTOMER_SIGN_ARRIVED');
 });

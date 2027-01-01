@@ -23,6 +23,7 @@ import 'features/booking/models/booking_wizard_route_args.dart';
 import 'features/booking/pages/booking_contact_connect_page.dart';
 import 'features/booking/pages/booking_wizard_page.dart';
 import 'features/booking/pages/guest_booking_lookup_page.dart';
+import 'features/booking/widgets/arrival_entry.dart';
 import 'features/account/pages/account_page.dart';
 import 'features/booking/pages/my_bookings_page.dart';
 import 'features/booking/utils/booking_entry_query.dart';
@@ -56,7 +57,7 @@ final BookingSearchMetadataObserver _bookingSearchMetadataObserver =
       onMetadataChanged: BookingSearchMetadataBridge.apply,
     );
 final Map<String, WidgetBuilder> _landingUtilityRoutes = {
-  '/booking/lookup': (_) => GuestBookingLookupPage(
+  '/booking/lookup': (_) => arrivalEntry(Uri.base) ?? GuestBookingLookupPage(
     enableCustomerTools: true,
     initialBookingNumber: Uri.base.queryParameters['bookingNumber'],
   ),

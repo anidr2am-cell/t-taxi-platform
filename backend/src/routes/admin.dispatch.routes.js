@@ -51,6 +51,18 @@ router.post('/bookings/:bookingNumber/flight-departure/confirm',adminOnly,
 const labels = require('../repositories/adminDriverLabels');
 const {pool: directoryPool} = require('../config/database');
 const labelText = limit => Joi.string().trim().max(limit).allow('').pattern(/^[^\u0000-\u001f\u007f-\u009f\u2028-\u202e\u2066-\u2069]*$/u).required();
+router.get('/arrival-alerts',adminOnly,asyncHandler(async(req,res)=>{
+  res.set('Cache-Control','private, no-store');
+  const [rows]=await directoryPool.query(`SELECT b.booking_number AS number FROM notifications n
+    JOIN bookings b ON b.id=n.booking_id AND b.deleted_at IS NULL
+    JOIN booking_driver_assignments a ON a.booking_id=b.id AND a.is_active=1 AND a.deleted_at IS NULL
+    WHERE n.type='CUSTOMER_GATE_ARRIVED' AND n.read_at IS NULL
+    AND n.idempotency_key=CONCAT('gate-arrival:',b.id,':',a.id)
+    AND n.created_at <= NOW()-INTERVAL 3 MINUTE
+    AND b.status IN ('DRIVER_ASSIGNED','ON_ROUTE','DRIVER_ARRIVED')
+    ORDER BY n.created_at`);
+  return success(res,{alerts:rows});
+}));
 router.get('/drivers/directory', adminOnly, asyncHandler(async (req,res) => {
   res.set('Cache-Control','private, no-store');
   return success(res, await labels.directory(directoryPool));

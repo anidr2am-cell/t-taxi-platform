@@ -23,7 +23,7 @@ class NotificationRepository {
     const executor = conn ?? this.pool;
     const [rows] = await executor.query(
       `
-        SELECT id, user_id, booking_id, type, read_at, idempotency_key
+        SELECT id, user_id, booking_id, type, read_at, created_at <= NOW() - INTERVAL 3 MINUTE AS overdue, idempotency_key
         FROM notifications
         WHERE idempotency_key = ? AND deleted_at IS NULL
         LIMIT 1
@@ -158,6 +158,11 @@ class NotificationRepository {
           u.locale AS recipient_locale,
           u.role AS recipient_user_role,
           b.metadata AS booking_metadata,
+          b.customer_email AS arrival_email,
+          (SELECT st.code FROM service_types st WHERE st.id=b.service_type_id) AS arrival_service,
+          (SELECT COALESCE(ap.iata_code,td.airport_code_custom) FROM booking_transfer_details td
+             LEFT JOIN airports ap ON ap.id=td.airport_id AND ap.deleted_at IS NULL WHERE td.booking_id=b.id AND td.deleted_at IS NULL LIMIT 1) AS arrival_airport,
+          EXISTS(SELECT 1 FROM booking_charge_items ci WHERE ci.booking_id=b.id AND ci.charge_type='NAME_SIGN' AND ci.deleted_at IS NULL) AS arrival_sign,
           b.total_amount AS booking_total_amount,
           b.payment_method AS booking_payment_method,
           b.payment_status AS booking_payment_status,

@@ -99,6 +99,11 @@ class AdminDispatchApiService {
     await prefs.setString(_tokenKey, data['accessToken'] as String);
   }
 
+  Future<List<String>> unreadArrivals() async {
+    final result=await _request('GET','/admin/arrival-alerts') as Map;
+    return [for(final row in result['alerts'] as List) row['number'] as String];
+  }
+
   Future<Map<String,dynamic>> getBookingEmailState(String n) async => Map<String,dynamic>.from(await _request('GET','/admin/bookings/$n/booking-email') as Map);
   Future<Map<String,dynamic>> previewBookingEmail(String n,Map<String,dynamic> body) async => Map<String,dynamic>.from(await _request('POST','/admin/bookings/$n/booking-email/preview',body:body) as Map);
   Future<Map<String,dynamic>> sendBookingEmail(String n,Map<String,dynamic> body) async => Map<String,dynamic>.from(await _request('POST','/admin/bookings/$n/booking-email/send',body:body) as Map);
