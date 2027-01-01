@@ -155,7 +155,6 @@ router.get(
   notificationController.listBookingNotifications,
 );
 
-// Opening a link or mail preview must never notify a driver: only explicit POST does.
 // Retired clients must not enqueue a driver notification.
 router.route('/:bookingNumber/gate-arrival').get(retiredArrival).post(retiredArrival);
 function retiredArrival(_req,res) {
