@@ -53,6 +53,7 @@ class _AdminDispatchQueuePageState extends State<AdminDispatchQueuePage> {
   Map<String, dynamic> _summary = {};
   int _page = 1;
   int _total = 0;
+  int _listRequest = 0;
   final int _limit = 20;
   String _view = AdminBookingView.needsAction;
   String? _statusFilter;
@@ -167,6 +168,7 @@ class _AdminDispatchQueuePageState extends State<AdminDispatchQueuePage> {
   }
 
   Future<void> _load({required int page, bool append = false}) async {
+    final request = ++_listRequest;
     if (append) {
       setState(() => _loadingMore = true);
     } else {
@@ -196,6 +198,7 @@ class _AdminDispatchQueuePageState extends State<AdminDispatchQueuePage> {
         page: page,
         limit: _limit,
       );
+      if (!mounted || request != _listRequest) return;
       final items = data['items'] as List<dynamic>? ?? [];
       setState(() {
         _page = page;
@@ -215,8 +218,8 @@ class _AdminDispatchQueuePageState extends State<AdminDispatchQueuePage> {
       });
     } catch (err) {
       final token = await _api.getSavedToken();
+      if (!mounted || request != _listRequest) return;
       if (append) {
-        if (!mounted) return;
         setState(() {
           _loadingMore = false;
           _loadMoreError = userFacingError(
@@ -613,12 +616,18 @@ class _AdminDispatchQueuePageState extends State<AdminDispatchQueuePage> {
         separatorBuilder: (_, _) => const SizedBox(width: 8),
         itemBuilder: (context, index) {
           final key = keys[index];
-          final count = _summary[key] as int? ?? 0;
+          // The summary endpoint always counts the current day, without filters.
+          final useListTotal = key == 'today' &&
+              _view == AdminBookingView.today &&
+              (_dateFrom != null || _dateTo != null);
+          final count = useListTotal
+              ? (_error == null ? _total : null)
+              : (_summary[key] as int? ?? 0);
           final view = AdminOperationsUx.viewForSummaryCard(key);
           return _SummaryCard(
             label: AdminOperationsUx.summaryCardLabel(l10n, key),
             count: count,
-            loading: _loadingSummary,
+            loading: useListTotal ? _loading : _loadingSummary,
             selected:
                 view == _view &&
                 (key != 'unassigned' || _unassignedOnly) &&
@@ -945,7 +954,7 @@ class _SummaryCard extends StatelessWidget {
   });
 
   final String label;
-  final int count;
+  final int? count;
   final bool loading;
   final bool selected;
   final VoidCallback onTap;
@@ -985,7 +994,7 @@ class _SummaryCard extends StatelessWidget {
                     child: CircularProgressIndicator(strokeWidth: 2),
                   )
                 : Text(
-                    '$count',
+                    count?.toString() ?? '—',
                     style: const TextStyle(
                       fontSize: 18,
                       fontWeight: FontWeight.w800,
