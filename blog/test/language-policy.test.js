@@ -150,3 +150,22 @@ test('Korean landing identifies TRider and its booking service on a single canon
  assert.equal(org['@id'],sites[0].publisher['@id']);
  assert.equal(org['@id'],graph.find(n=>n['@type']==='TaxiService').provider['@id']);
 });
+
+test('golf consultation separates Korean joins from private parties and solo transfers',()=>{
+ for(const slug of ['pattaya-solo-golf-join','pattaya-one-day-golf','pattaya-golf-transfer-price','trounding-golf-join-bar-benefits','burapha-cc-green-fee','pattaya-golf-price-match-guarantee']){
+  const html=read(blog,slug);
+  assert.match(html,/조인골프는 한국인만 신청/);
+  assert.match(html,/일본·대만 고객은 실제 플레이어 2명 이상인 일행 단독/);
+ }
+ for(const [lang,rule] of [['ja',/2名以上.*組み合わせはできません.*送迎のみなら1名/],['zh-tw',/至少兩人.*不與其他旅客併組.*接送可一人/],['zh',/至少两人.*不与他人拼组.*接送可一人/]]){
+  assert.match(read(blog,'pattaya-golf-price-match-guarantee-'+lang),rule);
+ }
+ assert.match(read(blog,'pattaya-solo-golf-join-ja'),/組み合わせは承っておりません/);
+ assert.match(read(blog,'pattaya-one-day-golf-zh-tw'),/不提供單人併組/);
+});
+
+test('landing pages distinguish private golf from vehicle booking',()=>{
+ assert.match(read(landing,''),/조인골프는 한국인만 신청/);
+ assert.match(read(landing,'ja'),/ご同行の方だけで回るラウンドに限ります/);
+ assert.match(read(landing,'zh-TW'),/限同行親友獨立成組/);
+});
