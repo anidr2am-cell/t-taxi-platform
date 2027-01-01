@@ -41,7 +41,9 @@ class _AdminCalendarQaState extends State<AdminCalendarQa> {
   }) => {
     'bookingNumber': 'TX20991201000$i',
     'status': 'CONFIRMED',
-    'scheduledPickupAt': '${pickup}T05:00:00+07:00',
+    'scheduledPickupAt': i == 4
+        ? '${pickup}T01:00:00+07:00'
+        : '${pickup}T05:00:00+07:00',
     'serviceType': {
       'code': flight ? 'AIRPORT_PICKUP' : 'CITY_TRANSFER',
       'name': flight ? 'Airport pickup' : 'City transfer',
@@ -72,7 +74,7 @@ class _AdminCalendarQaState extends State<AdminCalendarQa> {
       row(1, flight: true),
       row(2, pickup: '2026-12-01'),
       row(3, flight: true, day: '2026-12-02', pickup: '2026-12-01'),
-      row(4, flight: true, missing: !confirmed),
+      row(4, flight: true, missing: !confirmed, pickup: '2027-01-14'),
     ];
     if (u.path.endsWith('/summary'))
       data = {
@@ -100,13 +102,16 @@ class _AdminCalendarQaState extends State<AdminCalendarQa> {
       data = {'confirmed': true, 'changed': true};
     } else if (u.path.endsWith('/bookings')) {
       var items = rows;
-      if (u.queryParameters['view'] == 'today')
+      if (u.queryParameters['view'] == 'today') {
+        final from = u.queryParameters['serviceDateFrom'] ?? '2026-12-01';
+        final to = u.queryParameters['serviceDateTo'] ?? '2026-12-01';
         items = rows.where((r) {
           final s = r['adminSchedule'] as Map;
-          return s['basis'] == 'PICKUP'
-              ? (r['scheduledPickupAt'] as String).startsWith('2026-12-01')
-              : (s['localAt'] as String? ?? '').startsWith('2026-12-01');
+          final date = ((s['localAt'] ?? r['scheduledPickupAt']) as String)
+              .substring(0, 10);
+          return date.compareTo(from) >= 0 && date.compareTo(to) <= 0;
         }).toList();
+      }
       if (u.queryParameters['view'] == 'flight_departure_missing')
         items = rows
             .where((r) => (r['adminSchedule'] as Map)['missing'] == true)
