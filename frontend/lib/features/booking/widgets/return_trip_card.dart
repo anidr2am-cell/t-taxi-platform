@@ -5,33 +5,35 @@ import '../models/booking_wizard_route_args.dart';
 import '../models/booking_wizard_state.dart';
 import '../models/location_option.dart';
 import '../models/service_type_option.dart';
+import '../services/booking_analytics.dart';
 import '../utils/booking_contact_preference.dart';
 import 'customer_booking_edit_card.dart';
 
 const returnCopy = {
   'ko': [
     '귀국편 차량도 필요하신가요?',
-    '숙소 → 공항 · 날짜와 요금을 새로 확인하세요.',
-    '귀국편 차량 예약하기',
+    '숙소와 공항을 미리 채워 드려요. 귀국일과 숙소 출발 시각을 선택하고 요금을 확인한 뒤 별도로 신청하세요.',
+    '귀국편 날짜 선택·요금 확인',
     '예약 정보를 불러오지 못했습니다. 다시 시도해 주세요.',
   ],
   'en': [
     'Need a ride back?',
-    'Hotel → airport · Check the new date and fare.',
-    'Book a return ride',
+    'Your hotel and airport are filled in. Choose your hotel pickup time and check the fare before sending a separate request.',
+    'Choose return date and check fare',
     'Could not load the trip. Please retry.',
   ],
-  'zh': ['需要送机吗？', '酒店 → 机场 · 请重新确认日期和车费。', '预订送机', '加载失败，请重试。'],
-  'zh-TW': ['需要送機嗎？', '飯店 → 機場 · 請重新確認日期和車資。', '預約送機', '載入失敗，請再試一次。'],
+  'zh': ['需要送机吗？', '已填好酒店和机场。选择酒店出发日期和时间，核对车费后另行提交。', '预订送机', '加载失败，请重试。'],
+  'zh-TW': ['需要送機嗎？', '已帶入飯店和機場。選擇飯店出發日期與時間，確認車資後另行送出。', '預約送機', '載入失敗，請再試一次。'],
   'ja': [
     '帰りの送迎も必要ですか？',
-    'ホテル → 空港 · 日付と料金をご確認ください。',
+    'ホテルと空港は入力済みです。ホテル出発日時と料金を確認し、帰りの送迎を別途お申し込みください。',
     '空港への送迎を予約',
     '読み込めませんでした。再度お試しください。',
   ],
+  'th': ['ต้องการรถไปส่งที่สนามบินไหม?', 'ระบบกรอกโรงแรมและสนามบินให้แล้ว เลือกวันและเวลาออกจากโรงแรม ตรวจสอบราคา แล้วส่งคำขอแยกต่างหาก', 'เลือกวันและตรวจสอบราคา', 'โหลดข้อมูลไม่ได้ กรุณาลองอีกครั้ง'],
   'ru': [
     'Нужен обратный трансфер?',
-    'Отель → аэропорт · Уточните дату и стоимость.',
+    'Отель и аэропорт уже указаны. Выберите дату и время выезда из отеля, проверьте цену и отправьте отдельную заявку.',
     'Заказать поездку в аэропорт',
     'Не удалось загрузить данные. Повторите попытку.',
   ],
@@ -188,6 +190,9 @@ class _ReturnState extends State<ReturnTripCard> {
                   onPressed: busy
                       ? null
                       : () async {
+                          BookingAnalytics.instance.track('return_trip_click', {
+                            'language': context.l10n.languageCode,
+                          });
                           final request = pending;
                           setState(() => busy = true);
                           try {

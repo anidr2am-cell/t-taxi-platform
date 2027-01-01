@@ -72,6 +72,9 @@ class RecordingBookingAnalyticsSink implements BookingAnalyticsSink {
 class BookingAnalytics {
   BookingAnalytics(this._sink);
 
+  // Each wizard gets independent start and submission guards.
+  BookingAnalytics newJourney() => BookingAnalytics(_sink);
+
   static BookingAnalytics instance = BookingAnalytics(_buildDefaultSink());
 
   static BookingAnalyticsSink _buildDefaultSink() {
