@@ -25,7 +25,7 @@ faq:
   - question: "Will a sedan fit two golfers, two golf bags and two suitcases?"
     answer: "Seat count alone cannot tell you what will fit. Enter two passengers, two golf bags and two suitcases separately to see recommended vehicles. For hard cases or oversized luggage, check the dimensions with support before booking."
   - question: Where is the meeting point at Suvarnabhumi Airport?
-    answer: "All Suvarnabhumi pickups from 1 January 2027 (Thai pickup date) include a free name sign. After collecting your bags, find your name sign inside Gate 3 on the arrivals level at Suvarnabhumi. Staff will call your driver. No online check-in is needed."
+    answer: "All Suvarnabhumi pickups from 1 January 2027 (Thai pickup date) include a free name sign. After collecting your bags, find your name sign inside Gate 3 on the arrivals level (Level 2) at Suvarnabhumi. Staff will call your driver. No online check-in is needed."
   - question: "When is a name sign free?"
     answer: "New Suvarnabhumi bookings with a Thai pickup date on or after 1 January 2027 include a free name sign. For other airports, check your booking for the meeting point and options."
   - question: Can I check the assigned vehicle in advance?
@@ -72,7 +72,7 @@ Seat count alone cannot tell you what will fit. Enter two passengers, two golf b
 
 ## 7. Where is the meeting point at Suvarnabhumi Airport?
 
-All Suvarnabhumi pickups from 1 January 2027 (Thai pickup date) include a free name sign. After collecting your bags, find your name sign inside Gate 3 on the arrivals level at Suvarnabhumi. Staff will call your driver. No online check-in is needed.
+All Suvarnabhumi pickups from 1 January 2027 (Thai pickup date) include a free name sign. After collecting your bags, find your name sign inside Gate 3 on the arrivals level (Level 2) at Suvarnabhumi. Staff will call your driver. No online check-in is needed.
 
 Read the [Suvarnabhumi airport pickup guide](/blog/suvarnabhumi-airport-pickup-guide-en) before arrival. This meeting point applies to BKK; follow the instructions issued for your own booking if you arrive at Don Mueang.
 

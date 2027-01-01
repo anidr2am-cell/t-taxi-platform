@@ -4,6 +4,7 @@ import '../../../l10n/app_localizations.dart';
 import '../../../theme/app_tokens.dart';
 import '../../../widgets/app_ui.dart';
 import '../utils/customer_booking_format.dart';
+import 'name_sign_info_card.dart';
 
 class AirportMeetingVehicleInfo {
   const AirportMeetingVehicleInfo({
@@ -110,6 +111,8 @@ class AirportMeetingGuideCard extends StatelessWidget {
               ),
               const SizedBox(height: AppTokens.spaceMd),
             ],
+            const BkkNameSignExample(),
+            const SizedBox(height: AppTokens.spaceMd),
             _Steps(stepKeys: stepKeys, emphasizedStepIndex: 2),
             const SizedBox(height: AppTokens.spaceMd),
             _VehicleBlock(info: vehicleInfo),

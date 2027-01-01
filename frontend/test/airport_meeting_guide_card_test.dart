@@ -77,7 +77,7 @@ void main() {
     );
 
     expect(find.textContaining('Staff will call'), findsOneWidget);
-    expect(find.text('Name sign meeting guide · Gate 3'), findsOneWidget);
+    expect(find.text('Name sign meeting guide · Gate 3 (Arrivals, Level 2)'), findsOneWidget);
     expect(find.textContaining('Gate 7'), findsNothing);
     expect(find.byType(FilledButton), findsNothing);
   });
@@ -95,7 +95,7 @@ void main() {
       ),
     );
 
-    expect(find.text('Name sign meeting guide · Gate 3'), findsOneWidget);
+    expect(find.text('Name sign meeting guide · Gate 3 (Arrivals, Level 2)'), findsOneWidget);
     expect(find.text('Vehicle pickup guide · Gate 7'), findsNothing);
     expect(find.textContaining('Do not go outside'), findsOneWidget);
   });
@@ -221,7 +221,7 @@ void main() {
         await tester.pumpAndSettle();
 
         expect(
-          find.text('Name sign meeting guide · Gate 3'),
+          find.text('Name sign meeting guide · Gate 3 (Arrivals, Level 2)'),
           findsOneWidget,
           reason: status,
         );
@@ -248,7 +248,7 @@ void main() {
     );
     await tester.pump();
 
-    expect(find.text('Name sign meeting guide · Gate 3'), findsOneWidget);
+    expect(find.text('Name sign meeting guide · Gate 3 (Arrivals, Level 2)'), findsOneWidget);
     expect(find.text('Boarding QR'), findsNothing);
   });
 
@@ -310,7 +310,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('Name sign meeting guide · Gate 3'), findsOneWidget);
+    expect(find.text('Name sign meeting guide · Gate 3 (Arrivals, Level 2)'), findsOneWidget);
     expect(find.text('Vehicle pickup guide · Gate 7'), findsNothing);
   });
 

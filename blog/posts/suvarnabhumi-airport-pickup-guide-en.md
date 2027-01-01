@@ -1,6 +1,6 @@
 ---
 title: "Suvarnabhumi Airport Pickup Guide: Meeting Point, Delays and Vehicle Check"
-description: "After collecting your bags, find your name sign inside Gate 3 on the arrivals level at Suvarnabhumi. Staff will call your driver. No online check-in is needed."
+description: "At Suvarnabhumi, collect your bags and find your name sign inside Gate 3 (Arrivals, Level 2). Staff will call your driver."
 slug: suvarnabhumi-airport-pickup-guide-en
 lang: en
 category: airport
@@ -32,7 +32,7 @@ When travelling with parents or extra luggage, check the suitcase count as well 
 
 ## Meeting point at Suvarnabhumi Airport
 
-All Suvarnabhumi pickups from 1 January 2027 (Thai pickup date) include a free name sign. After collecting your bags, find your name sign inside Gate 3 on the arrivals level at Suvarnabhumi. Staff will call your driver. No online check-in is needed.
+All Suvarnabhumi pickups from 1 January 2027 (Thai pickup date) include a free name sign. After collecting your bags, find your name sign inside Gate 3 on the arrivals level (Level 2) at Suvarnabhumi. Staff will call your driver. No online check-in is needed.
 
 For other airports, check your booking for the meeting point and options.
 

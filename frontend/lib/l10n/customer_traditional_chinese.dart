@@ -1,6 +1,6 @@
 const Map<String, String> customerTraditionalChinese = {
   "airport_dropoff": "機場送機",
-  "airport_meeting_gate_3_title": "舉牌接機指南 · 3 號門",
+  "airport_meeting_gate_3_title": "舉牌接機指南 · 抵達層（2樓）3號門",
   "airport_meeting_gate_inside": "門內",
   "airport_meeting_gate_outside": "門外",
   "airport_meeting_picket_body_1": "取到行李後，請前往 3 號門內，尋找寫有您姓名的接機牌。",
@@ -609,8 +609,8 @@ const Map<String, String> customerTraditionalChinese = {
   "wizard_required_customer_phone": "請輸入電話號碼。",
   "wizard_required_destination": "請選擇目的地。",
   "wizard_required_name_sign_text": "請輸入舉牌上顯示的姓名。",
-  "free_bkk_sign": "免費舉牌接機 · 領取行李後，請在抵達樓層 3 號門內側尋找寫有預訂人姓名的接機牌。",
-  "bkk_arrivals_sign": "領取行李後，請在抵達樓層 3 號門內側尋找寫有預訂人姓名的接機牌。",
+  "free_bkk_sign": "免費舉牌接機 · 領取行李後，請在抵達層（2樓）3號門內側尋找寫有預訂人姓名的接機牌。",
+  "bkk_arrivals_sign": "領取行李後，請在抵達層（2樓）3號門內側尋找寫有預訂人姓名的接機牌。",
   "places_th_only": "僅提供泰國境內的接送服務。請選擇泰國境內的地點。",
   "wizard_thailand_only": "請選擇泰國境內的出發地和目的地。",
   "wizard_required_origin": "請選擇出發地。",

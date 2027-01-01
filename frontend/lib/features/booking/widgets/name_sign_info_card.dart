@@ -2,8 +2,6 @@ import 'package:flutter/material.dart';
 
 import '../../../theme/app_tokens.dart';
 
-/// Placeholder for a future name-sign reference image.
-/// Set [assetPath] when the asset is available and register it in pubspec.yaml.
 class NameSignInfoAssets {
   NameSignInfoAssets._();
 
@@ -89,4 +87,28 @@ class _ImagePlaceholder extends StatelessWidget {
       },
     );
   }
+}
+
+/// The lower part of the original artwork contains obsolete meeting directions.
+class BkkNameSignExample extends StatelessWidget {
+  const BkkNameSignExample({super.key});
+
+  @override
+  Widget build(BuildContext context) => Center(
+    child: ConstrainedBox(
+      constraints: const BoxConstraints(maxWidth: 315),
+      child: ClipRRect(
+        borderRadius: AppTokens.borderRadiusSm,
+        child: Align(
+          heightFactor: 0.625,
+          alignment: Alignment.topCenter,
+          child: AspectRatio(
+            aspectRatio: NameSignInfoAssets.aspectRatio,
+            child: Image.asset(NameSignInfoAssets.assetPath,
+                fit: BoxFit.contain, excludeFromSemantics: true),
+          ),
+        ),
+      ),
+    ),
+  );
 }

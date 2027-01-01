@@ -35,7 +35,7 @@ String buildAdminPicketStaffMessage(Map<String, dynamic> detail, {String languag
   final type = text(vehicle['typeCode']);
   const thTypes = {'SEDAN': 'ซีดาน', 'SUV': 'เอสยูวี', 'VIP_SUV': 'เอสยูวี VIP', 'VAN': 'รถตู้', 'VIP_VAN': 'รถตู้ VIP'};
   return [
-    if(bkkStaffPickup(detail)) thai ? 'ประตู 3 • เมื่อลูกค้ามาถึง กรุณาโทรแจ้งคนขับ' : '3번 게이트 • 고객 도착 시 기사에게 전화해 주세요.',
+    if(bkkStaffPickup(detail)) thai ? 'ประตู 3 ชั้น 2 อาคารผู้โดยสารขาเข้า • เมื่อลูกค้ามาถึง กรุณาโทรแจ้งคนขับ' : '도착층(2층) 3번 게이트 • 고객 도착 시 기사에게 전화해 주세요.',
     thai ? '🪧 T-Rider · ข้อมูลสำหรับเจ้าหน้าที่ถือป้าย' : '🪧 T-Rider · 피켓 직원 전달용',
     '${thai ? 'เลขที่การจอง' : '예약번호'}: ${value(detail['bookingNumber'])}',
     '${thai ? 'ชื่อที่ต้องเขียนบนป้าย' : '피켓에 적을 고객명'}: ${value(text(options['nameSignText']).isEmpty && bkkStaffPickup(detail) ? map(detail['customer'])['name'] : options['nameSignText'])}',

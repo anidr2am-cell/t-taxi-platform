@@ -162,7 +162,10 @@ class StepPassengersLuggage extends StatelessWidget {
           AppUi.surfaceCard(
             backgroundColor: AppTokens.infoLight,
             padding: cardPadding,
-            child: Text(l10n.t('free_bkk_sign')),
+            child: Column(children: [
+              Text(l10n.t('free_bkk_sign')),
+              const BkkNameSignExample(),
+            ]),
           ),
         if (showOptions)
           ExpansionTile(
