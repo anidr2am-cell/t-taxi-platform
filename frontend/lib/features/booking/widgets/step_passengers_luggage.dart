@@ -171,7 +171,7 @@ class StepPassengersLuggage extends StatelessWidget {
             tilePadding: EdgeInsets.zero,
             title: Text(l10n.t('ux_options')),
             children: [
-              if (!state.freeBkkSign)
+              if (!state.bkkStaffPickup)
                 AppUi.surfaceCard(
                   padding: cardPadding,
                   child: SwitchListTile(

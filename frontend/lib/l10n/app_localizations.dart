@@ -1041,8 +1041,7 @@ class AppLocalizations {
           'Check the vehicle number and driver before boarding.',
       'airport_meeting_picket_body_1':
           'After collecting luggage, move to the inside of Gate 3 and find the sign with your name.',
-      'airport_meeting_picket_body_2':
-          'Our staff will guide the driver and vehicle to the front of Gate 3.',
+      'airport_meeting_picket_body_2': "Staff will call your driver. No online check-in is needed.",
       'airport_meeting_step_luggage': 'Collect all luggage.',
       'airport_meeting_step_notify_driver':
           'Notify the driver that you are ready for pickup.',
@@ -3002,7 +3001,7 @@ class AppLocalizations {
       'airport_meeting_no_picket_body_2': '전달받은 차량번호와 기사를 확인한 뒤 탑승해 주세요.',
       'airport_meeting_picket_body_1':
           '수하물을 찾은 뒤 3번 게이트 안쪽으로 이동해 고객님의 이름이 적힌 네임사인을 찾아주세요.',
-      'airport_meeting_picket_body_2': '직원이 기사와 차량을 3번 게이트 앞으로 안내합니다.',
+      'airport_meeting_picket_body_2': "현장 피켓 직원이 기사에게 전화로 도착을 알립니다. 웹에서 따로 알릴 필요가 없습니다.",
       'airport_meeting_step_luggage': '수하물을 모두 찾습니다.',
       'airport_meeting_step_notify_driver': '기사에게 픽업 알림을 보냅니다.',
       'airport_meeting_step_vehicle_number': '전달받은 차량번호를 확인합니다.',
@@ -4669,7 +4668,7 @@ class AppLocalizations {
       'airport_meeting_no_picket_body_1': '司机需要时间把车辆开到 7 号门外的上车区。',
       'airport_meeting_no_picket_body_2': '上车前请确认车牌号和司机。',
       'airport_meeting_picket_body_1': '取到行李后，请前往 3 号门内，寻找写有您姓名的接机牌。',
-      'airport_meeting_picket_body_2': '工作人员会引导司机和车辆到 3 号门前。',
+      'airport_meeting_picket_body_2': "现场工作人员会致电司机，无需在线通知。",
       'airport_meeting_step_luggage': '取齐所有行李。',
       'airport_meeting_step_notify_driver': '通知司机您已准备好上车。',
       'airport_meeting_step_vehicle_number': '确认收到的车牌号。',
@@ -5880,7 +5879,7 @@ class AppLocalizations {
       'airport_meeting_no_picket_body_2': '乗車前に車両番号とドライバーを確認してください。',
       'airport_meeting_picket_body_1':
           '荷物を受け取った後、3番ゲート内側へ移動し、お名前のネームサインを探してください。',
-      'airport_meeting_picket_body_2': 'スタッフがドライバーと車両を3番ゲート前へ案内します。',
+      'airport_meeting_picket_body_2': "係員がドライバーに電話します。ウェブでの到着通知は不要です。",
       'airport_meeting_step_luggage': '荷物をすべて受け取ります。',
       'airport_meeting_step_notify_driver': 'ピックアップ準備ができたことをドライバーへ知らせます。',
       'airport_meeting_step_vehicle_number': '受け取った車両番号を確認します。',
@@ -7180,8 +7179,7 @@ class AppLocalizations {
           'กรุณาตรวจสอบทะเบียนรถและคนขับก่อนขึ้นรถ',
       'airport_meeting_picket_body_1':
           'หลังรับกระเป๋าแล้ว ไปที่ด้านในประตู 3 และมองหาป้ายชื่อของคุณ',
-      'airport_meeting_picket_body_2':
-          'เจ้าหน้าที่จะประสานให้คนขับและรถมาที่หน้าประตู 3',
+      'airport_meeting_picket_body_2': "เจ้าหน้าที่ถือป้ายจะโทรแจ้งคนขับให้คุณ ไม่ต้องแจ้งผ่านเว็บ",
       'airport_meeting_step_luggage': 'รับกระเป๋าทั้งหมดให้เรียบร้อย',
       'airport_meeting_step_notify_driver': 'แจ้งคนขับว่าคุณพร้อมรับรถแล้ว',
       'airport_meeting_step_vehicle_number': 'ตรวจสอบหมายเลขทะเบียนรถที่ได้รับ',
@@ -10749,7 +10747,7 @@ class AppLocalizations {
     "airport_meeting_no_picket_body_2": "Перед посадкой проверьте госномер и водителя.",
     "airport_meeting_no_picket_highlight": "Получив багаж, сообщите о готовности к посадке, прежде чем выходить из аэропорта.",
     "airport_meeting_picket_body_1": "Получив багаж, подойдите к выходу 3 внутри терминала и найдите табличку со своим именем.",
-    "airport_meeting_picket_body_2": "Сотрудник направит водителя и автомобиль к выходу 3.",
+    "airport_meeting_picket_body_2": "Сотрудник позвонит водителю. Уведомлять через сайт не нужно.",
     "airport_meeting_picket_highlight": "Оставайтесь внутри терминала у выхода 3 и найдите табличку со своим именем.",
     "airport_meeting_step_board": "Проверьте автомобиль и водителя, затем садитесь.",
     "airport_meeting_step_board_after_staff": "Получив сообщение о прибытии автомобиля, выходите и садитесь.",

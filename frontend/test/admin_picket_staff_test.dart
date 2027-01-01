@@ -14,6 +14,10 @@ Map<String, dynamic> fixture() => {
   'driverFinancialSummary': {'collectionDecisionRequired': true},
 };
 void main() {
+ test('legacy BKK pickup uses customer name for staff without enabling a paid option',(){
+ final d=fixture();d['serviceType']={'code':'AIRPORT_PICKUP'};d['flight']={'airportIata':'BKK'};d['options']={'nameSign':false};
+ final text=buildAdminPicketStaffMessage(d);expect(text,contains('ประตู 3'));expect(text,contains('WRONG NAME'));expect(text,isNot(contains('CUSTOMER PRIVATE')));expect(d['options']['nameSign'],false);
+ });
   test('staff receives sign name, actual assigned driver, Thai midnight and no customer contact or financials', () {
     final detail = fixture(), before = detail.toString();
     final text = buildAdminPicketStaffMessage(detail);

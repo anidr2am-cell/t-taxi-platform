@@ -339,11 +339,9 @@ class AppLocalizations {
   String get labelCustomerRequest =>
       _s('고객 요청', 'คำขอจากลูกค้า');
   String get meetingPlaceGate3WithNameSign => _s(
-        '미팅 장소: 3번 게이트 (피켓 요청됨)',
-        'จุดนัดพบ: ประตู 3 (มีป้ายชื่อ)',
+        '미팅 장소: 3번 게이트 · 피켓 직원이 전화합니다',
+        'จุดนัดพบ: ประตู 3 เจ้าหน้าที่ถือป้ายจะโทรแจ้งคุณ',
       );
-  String get meetingPlaceGate7 =>
-      _s('미팅 장소: 7번 게이트', 'จุดนัดพบ: ประตู 7');
   String get submittedNameSignPhoto =>
       _s('제출된 피켓 사진', 'รูปป้ายชื่อที่ส่งแล้ว');
   String get submitNameSignPhoto =>

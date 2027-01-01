@@ -15,12 +15,16 @@ String picketStaffLabel(AppLocalizations l, String key) {
   return (labels[l.languageCode] ?? labels['en']!)[index];
 }
 
+bool bkkStaffPickup(Map<String,dynamic> d) =>
+ d['serviceType'] is Map && d['serviceType']['code']=='AIRPORT_PICKUP' &&
+ d['flight'] is Map && d['flight']['airportIata']=='BKK';
+
 /// Admin-only allowlist: customer contact, financials and access links stay out.
 String buildAdminPicketStaffMessage(Map<String, dynamic> detail, {String language = 'th'}) {
   Map<String, dynamic> map(dynamic v) => v is Map ? Map<String, dynamic>.from(v) : {};
   String text(dynamic v) => v is String ? v.trim().replaceAll(RegExp(r'[\r\n]+'), ' ') : '';
   final options = map(detail['options']), assignment = map(detail['activeAssignment']);
-  if (options['nameSign'] != true || assignment.isEmpty || assignment['isActive'] == false) return '';
+  if ((options['nameSign'] != true && !bkkStaffPickup(detail)) || assignment.isEmpty || assignment['isActive'] == false) return '';
   final thai = language == 'th';
   final missing = thai ? 'ยังไม่ระบุ — โปรดตรวจสอบกับผู้ดูแล' : '미등록 — 관리자 확인 필요';
   String value(dynamic v) => text(v).isEmpty ? missing : text(v);
@@ -31,9 +35,10 @@ String buildAdminPicketStaffMessage(Map<String, dynamic> detail, {String languag
   final type = text(vehicle['typeCode']);
   const thTypes = {'SEDAN': 'ซีดาน', 'SUV': 'เอสยูวี', 'VIP_SUV': 'เอสยูวี VIP', 'VAN': 'รถตู้', 'VIP_VAN': 'รถตู้ VIP'};
   return [
+    if(bkkStaffPickup(detail)) thai ? 'ประตู 3 • เมื่อลูกค้ามาถึง กรุณาโทรแจ้งคนขับ' : '3번 게이트 • 고객 도착 시 기사에게 전화해 주세요.',
     thai ? '🪧 T-Rider · ข้อมูลสำหรับเจ้าหน้าที่ถือป้าย' : '🪧 T-Rider · 피켓 직원 전달용',
     '${thai ? 'เลขที่การจอง' : '예약번호'}: ${value(detail['bookingNumber'])}',
-    '${thai ? 'ชื่อที่ต้องเขียนบนป้าย' : '피켓에 적을 고객명'}: ${value(options['nameSignText'])}',
+    '${thai ? 'ชื่อที่ต้องเขียนบนป้าย' : '피켓에 적을 고객명'}: ${value(text(options['nameSignText']).isEmpty && bkkStaffPickup(detail) ? map(detail['customer'])['name'] : options['nameSignText'])}',
     '${thai ? 'วันและเวลานัดรับ (ค.ศ. / เวลาไทย UTC+7)' : '픽업 날짜·시간 (서기 / 태국 UTC+7)'}: ${pickup ?? missing}',
     '${thai ? 'เที่ยวบิน' : '항공편'}: ${value(flight['flightNumber'])}',
     if (arrival != null) '${thai ? 'เที่ยวบินถึงตามตาราง (เวลาไทย)' : '항공편 예정 도착 (태국 시간)'}: $arrival',

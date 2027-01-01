@@ -1013,7 +1013,7 @@ class BookingRepository {
           b.origin_lat, b.origin_lng, b.destination_lat, b.destination_lng,
           b.payment_status, b.payment_method, b.commission_exempt, b.booking_source,
           b.commission_amount, b.metadata,
-          b.customer_user_id, b.customer_email,
+          b.customer_user_id,
           b.is_urgent_request,
           b.urgent_negotiation_id,
           b.contact_status,

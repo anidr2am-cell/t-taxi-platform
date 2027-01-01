@@ -3,10 +3,9 @@ import '../../../l10n/app_localizations.dart';
 import '../../../theme/app_tokens.dart';
 import '../../admin/widgets/admin_copy_button.dart';
 
-import '../../booking/widgets/arrival_copy.dart';
 class AdminGateArrivalLink extends StatefulWidget {
-  const AdminGateArrivalLink({super.key, this.nameSign=false,required this.bookingNumber});
-  final bool nameSign; final String bookingNumber;
+  const AdminGateArrivalLink({super.key, required this.bookingNumber});
+  final String bookingNumber;
   @override
   State<AdminGateArrivalLink> createState() => _AdminGateArrivalLinkState();
 }
@@ -19,7 +18,7 @@ class _AdminGateArrivalLinkState extends State<AdminGateArrivalLink> {
     final url = Uri.https('trider.taxi', '/booking/lookup', {
       'bookingNumber': widget.bookingNumber,
       'lang': lang,
-      'arrival': widget.nameSign?'gate3':'gate7',
+      'arrival': 'gate7',
     }).toString();
     return Card(
       child: Padding(
@@ -50,7 +49,7 @@ class _AdminGateArrivalLinkState extends State<AdminGateArrivalLink> {
               onChanged: (value) => setState(() => _locale = value),
             ),
             SelectableText(url),
-            Text(widget.nameSign?(arrivalCopy[lang]??arrivalCopy['en']!)[0]:context.l10n.t('gate_arrival_intro')),
+            Text(context.l10n.t('gate_arrival_intro')),
           ],
         ),
       ),

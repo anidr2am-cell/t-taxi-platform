@@ -23,7 +23,7 @@ MeetingGateInfo? buildMeetingGateInfo({
       .any((label) => label.toUpperCase().startsWith('BKK'));
   if (!isBkk) return null;
 
-  final gateNumber = nameSignRequested ? '3' : '7';
+  const gateNumber = '3';
   String? resolvedNameSignText;
   if (nameSignRequested) {
     final trimmed = nameSignText?.trim();

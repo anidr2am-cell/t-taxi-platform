@@ -105,7 +105,6 @@ class _ResolvedAirportQaViewState extends State<ResolvedAirportQaView> {
           serviceTypeCode: service ?? '', originAirportCode: airport,
           nameSignRequested: nameSign,
           vehicleInfo: const AirportMeetingVehicleInfo(driverName:'QA Driver',vehiclePlateNumber:'QA123'),
-          arrivalAction: GateArrivalAction(bookingNumber:data['bookingNumber'] as String,guestToken:'qa-gate-arrival'),
         ),
       ]);
     },

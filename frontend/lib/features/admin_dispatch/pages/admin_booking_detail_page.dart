@@ -1,7 +1,6 @@
 import '../utils/admin_booking_assignment_display.dart';
 import '../widgets/admin_booking_driver_section.dart';
 import '../widgets/admin_customer_change_request_card.dart';
-import '../widgets/admin_gate_arrival_link.dart';
 import '../widgets/admin_receipt_email_card.dart';
 import '../../admin/widgets/admin_copy_button.dart';
 import '../../admin/widgets/admin_selection_area.dart';
@@ -1193,9 +1192,6 @@ class _AdminBookingDetailPageState extends State<AdminBookingDetailPage> {
                           detail['customerChangeRequest'] as Map,
                         ),
                       ),
-                    if (detail['serviceType']?['code'] == 'AIRPORT_PICKUP' &&
-                        detail['flight']?['airportIata'] == 'BKK')
-                      AdminGateArrivalLink(nameSign:detail['options']?['nameSign']==true,bookingNumber: widget.bookingNumber),
                     AdminPicketStaffCard(detail: detail),
                     const SizedBox(height: AppTokens.spaceMd),
                     AdminCustomerBriefCard(detail: detail, api: widget.api),

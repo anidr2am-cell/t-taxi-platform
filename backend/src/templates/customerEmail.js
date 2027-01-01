@@ -96,18 +96,10 @@ function renderCustomerEmail(notification, { origin = 'https://trider.taxi', goo
   if (['BOOKING_CREATED','BOOKING_CONFIRMED','DRIVER_ASSIGNED'].includes(notification.type)) {
     lines.push('',t.editHelp);
     if (notification.arrival_service==='AIRPORT_PICKUP' && notification.arrival_airport==='BKK') {
-      const gate = Number(notification.arrival_sign) ? '3' : '7';
-      const arrivalUrl=new URL(bookingUrl);
       const requested=String(metadata(notification.booking_metadata).locale || notification.recipient_locale || notification.payload?.locale || locale).replace('_','-');
       const language=['zh-tw','zh-hant'].includes(requested.toLowerCase())?'zh-TW':requested.split('-')[0].toLowerCase()==='ru'?'ru':locale;
-      arrivalUrl.searchParams.set('lang',language);
-      arrivalUrl.searchParams.set('arrival','gate'+gate);
-      const addr=notification.arrival_email;
-      const token=addr && addr===notification.recipient_email && base==='https://trider.taxi'
-        ? require('../services/arrivalPass').pass(notification.booking_id,number,notification.scheduled_pickup_at,addr,gate) : null;
-      if (token) arrivalUrl.hash='arrival:'+token;
-      const guide=gate==='3'?require('./arrival-sign.json'):require('./gate-arrival-email.json');
-      lines.push('',guide[language]||guide.en,arrivalUrl.href);
+      const guide=require('./arrival-sign.json');
+      lines.push('',guide[language]||guide.en);
     }
   }
   const document = isTripEndEmail(notification)

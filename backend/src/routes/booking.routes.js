@@ -156,11 +156,10 @@ router.get(
 );
 
 // Opening a link or mail preview must never notify a driver: only explicit POST does.
-const gateArrival = require('../controllers/customerGateArrival.controller');
-const gateArrivalLimit = require('../middlewares/rateLimit.middleware')({ max:30 });
-router.get('/:bookingNumber/gate-arrival', gateArrivalLimit, optionalAuthMiddleware,
-  validate({ params: bookingNumberParamsSchema }), gateArrival.status);
-router.post('/:bookingNumber/gate-arrival', gateArrivalLimit, optionalAuthMiddleware,
-  validate({ params: bookingNumberParamsSchema }), gateArrival.send);
+// Retired clients must not enqueue a driver notification.
+router.route('/:bookingNumber/gate-arrival').get(retiredArrival).post(retiredArrival);
+function retiredArrival(_req,res) {
+  res.set('Cache-Control','no-store').status(410).json({ success:false, errorCode:'ARRIVAL_HANDLED_BY_STAFF' });
+}
 
 module.exports = router;

@@ -8,7 +8,7 @@ const Map<String, String> customerTraditionalChinese = {
   "airport_meeting_no_picket_body_2": "上車前請確認車牌號和司機。",
   "airport_meeting_no_picket_highlight": "請取齊全部行李，到達7號門外後再傳送到達通知。",
   "airport_meeting_picket_body_1": "取到行李後，請前往 3 號門內，尋找寫有您姓名的接機牌。",
-  "airport_meeting_picket_body_2": "工作人員會引導司機和車輛到 3 號門前。",
+  "airport_meeting_picket_body_2": "現場人員會致電司機，無須透過網站通知。",
   "airport_meeting_picket_highlight": "請不要走出機場，在 3 號門內等候並尋找姓名牌。",
   "airport_meeting_step_board": "確認車輛和司機後上車。",
   "airport_meeting_step_board_after_staff": "收到車輛到達提示後，再到門外上車。",

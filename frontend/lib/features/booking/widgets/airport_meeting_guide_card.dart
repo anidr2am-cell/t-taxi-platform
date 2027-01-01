@@ -36,18 +36,12 @@ class AirportMeetingGuideCard extends StatelessWidget {
     required this.originAirportCode,
     required this.nameSignRequested,
     this.vehicleInfo,
-    this.onNotifyPickup,
-    this.pickupAlertSent = false,
-    this.arrivalAction,
   });
 
   final String? serviceTypeCode;
   final String? originAirportCode;
   final bool nameSignRequested;
   final AirportMeetingVehicleInfo? vehicleInfo;
-  final Future<void> Function()? onNotifyPickup;
-  final bool pickupAlertSent;
-  final Widget? arrivalAction;
 
   static bool shouldShow({
     required String? serviceTypeCode,
@@ -67,35 +61,21 @@ class AirportMeetingGuideCard extends StatelessWidget {
     }
 
     final l10n = context.l10n;
-    final gateNumber = nameSignRequested ? '3' : '7';
-    final titleKey = nameSignRequested
-        ? 'airport_meeting_gate_3_title'
-        : 'airport_meeting_gate_7_title';
-    final highlightKey = nameSignRequested
-        ? 'airport_meeting_picket_highlight'
-        : 'airport_meeting_no_picket_highlight';
-    final bodyKeys = nameSignRequested
-        ? ['airport_meeting_picket_body_1', 'airport_meeting_picket_body_2']
-        : [
-            'airport_meeting_no_picket_body_1',
-            'airport_meeting_no_picket_body_2',
-          ];
-    final stepKeys = nameSignRequested
-        ? [
-            'airport_meeting_step_luggage',
-            'airport_meeting_step_gate_3',
-            'airport_meeting_step_find_picket',
-            'airport_meeting_step_wait_staff',
-            'airport_meeting_step_board_after_staff',
-          ]
-        : [
-            'airport_meeting_step_luggage',
-            'airport_meeting_step_gate_7',
-            'airport_meeting_step_notify_driver',
-            'airport_meeting_step_vehicle_number',
-            'airport_meeting_step_board',
-          ];
-
+    // Meeting instructions apply equally to bookings made before the policy change.
+    const gateNumber = '3';
+    const titleKey = 'airport_meeting_gate_3_title';
+    const highlightKey = 'airport_meeting_picket_highlight';
+    const bodyKeys = [
+      'airport_meeting_picket_body_1',
+      'airport_meeting_picket_body_2',
+    ];
+    const stepKeys = [
+      'airport_meeting_step_luggage',
+      'airport_meeting_step_gate_3',
+      'airport_meeting_step_find_picket',
+      'airport_meeting_step_wait_staff',
+      'airport_meeting_step_board_after_staff',
+    ];
     return Semantics(
       label: l10n
           .t('airport_meeting_semantics')
@@ -108,11 +88,7 @@ class AirportMeetingGuideCard extends StatelessWidget {
             _Header(
               title: l10n.t(titleKey),
               gateNumber: gateNumber,
-              gateLabel: l10n.t(
-                nameSignRequested
-                    ? 'airport_meeting_gate_inside'
-                    : 'airport_meeting_gate_outside',
-              ),
+              gateLabel: l10n.t('airport_meeting_gate_inside'),
             ),
             const SizedBox(height: AppTokens.spaceMd),
             _Highlight(text: l10n.t(highlightKey)),
@@ -127,26 +103,17 @@ class AirportMeetingGuideCard extends StatelessWidget {
               ),
               const SizedBox(height: AppTokens.spaceSm),
             ],
-            if (nameSignRequested) ...[
+            ...[
               _InfoNotice(
                 icon: Icons.door_front_door_outlined,
                 text: l10n.t('airport_meeting_do_not_exit'),
               ),
               const SizedBox(height: AppTokens.spaceMd),
             ],
-            _Steps(
-              stepKeys: stepKeys,
-              emphasizedStepIndex: nameSignRequested ? null : 2,
-            ),
+            _Steps(stepKeys: stepKeys, emphasizedStepIndex: 2),
             const SizedBox(height: AppTokens.spaceMd),
             _VehicleBlock(info: vehicleInfo),
             const SizedBox(height: AppTokens.spaceMd),
-            if (!nameSignRequested || arrivalAction != null)
-              arrivalAction ??
-                  _PickupNotificationAction(
-                    onNotifyPickup: onNotifyPickup,
-                    pickupAlertSent: pickupAlertSent,
-                  ),
           ],
         ),
       ),
@@ -337,126 +304,6 @@ class _Steps extends StatelessWidget {
               );
             },
           ),
-      ],
-    );
-  }
-}
-
-class _PickupNotificationAction extends StatefulWidget {
-  const _PickupNotificationAction({
-    required this.onNotifyPickup,
-    required this.pickupAlertSent,
-  });
-
-  final Future<void> Function()? onNotifyPickup;
-  final bool pickupAlertSent;
-
-  @override
-  State<_PickupNotificationAction> createState() =>
-      _PickupNotificationActionState();
-}
-
-class _PickupNotificationActionState extends State<_PickupNotificationAction> {
-  bool _sending = false;
-  bool _sent = false;
-  String? _error;
-
-  @override
-  void initState() {
-    super.initState();
-    _sent = widget.pickupAlertSent;
-  }
-
-  @override
-  void didUpdateWidget(covariant _PickupNotificationAction oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    if (widget.pickupAlertSent && !_sent) {
-      _sent = true;
-    }
-  }
-
-  Future<void> _send() async {
-    if (_sending || widget.onNotifyPickup == null) return;
-    if (_sent) {
-      await widget.onNotifyPickup!();
-      return;
-    }
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: Text(context.l10n.t('airport_meeting_notify_confirm_title')),
-        content: Text(context.l10n.t('airport_meeting_notify_confirm_body')),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(dialogContext, false),
-            child: Text(context.l10n.t('airport_meeting_notify_cancel')),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(dialogContext, true),
-            child: Text(context.l10n.t('airport_meeting_notify_confirm_send')),
-          ),
-        ],
-      ),
-    );
-    if (confirmed != true || !mounted) return;
-    setState(() {
-      _sending = true;
-      _error = null;
-    });
-    try {
-      await widget.onNotifyPickup!();
-      if (!mounted) return;
-      setState(() {
-        _sending = false;
-        _sent = true;
-      });
-    } catch (_) {
-      if (!mounted) return;
-      setState(() {
-        _sending = false;
-        _error = context.l10n.t('airport_meeting_notify_failed');
-      });
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    if (widget.onNotifyPickup == null) {
-      return _InfoNotice(
-        icon: Icons.notifications_none,
-        text: l10n.t('airport_meeting_notify_waiting_driver'),
-      );
-    }
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        _InfoNotice(
-          icon: Icons.luggage_outlined,
-          text: l10n.t('airport_meeting_notify_luggage_first'),
-        ),
-        const SizedBox(height: AppTokens.spaceSm),
-        SizedBox(
-          width: double.infinity,
-          child: AppUi.primaryButton(
-            label: _sent
-                ? l10n.t('airport_meeting_notify_sent')
-                : l10n.t('airport_meeting_notify_button'),
-            icon: Icons.notifications_active,
-            loading: _sending,
-            onPressed: (_sending || _sent) ? null : _send,
-          ),
-        ),
-        if (_error != null) ...[
-          const SizedBox(height: AppTokens.spaceSm),
-          Text(
-            _error!,
-            style: const TextStyle(
-              color: AppTokens.error,
-              fontWeight: FontWeight.w600,
-            ),
-          ),
-        ],
       ],
     );
   }

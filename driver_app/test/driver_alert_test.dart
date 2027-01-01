@@ -22,11 +22,6 @@ const gate = 'CUSTOMER_GATE_ARRIVED';
 const call = 'DRIVER_CALL_AVAILABLE';
 
 void main() {
-  test('name sign arrival opens the assigned trip',(){
-    final alert=DriverAlert.parse({'notificationType':'CUSTOMER_SIGN_ARRIVED','bookingNumber':'TX209901010001'});
-    expect(alert?.isGate,true);
-    expect(alert?.number,'TX209901010001');
-  });
   late FakeFcmMessageStreams streams;
   late FcmMessageService service;
   late FakeBookingReader reader;

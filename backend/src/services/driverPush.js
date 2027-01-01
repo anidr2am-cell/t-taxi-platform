@@ -98,9 +98,6 @@ function driverPush(notification, device) {
   const copy = Object.hasOwn(messages, notification.type) && messages[notification.type];
   if (!copy) return notification;
   const ko = ['TRider Driver Android (ko)', 'TRider Driver Web (ko)'].includes(device.device_name);
-  if (notification.type === 'CUSTOMER_GATE_ARRIVED' && String(notification.payload?.gate)==='3') {
-    return ko ? {...notification,title:'고객 3번 게이트 도착',body:'수하물 수령 후 피켓 미팅 장소에 도착했습니다. 관리자와 픽업을 조율하세요.'} : notification;
-  }
   if (!ko && ['CUSTOMER_GATE_ARRIVED','CUSTOMER_BOOKING_UPDATED'].includes(notification.type)
       && /[ก-๛]/.test(notification.body) && /[ก-๛]/.test(notification.title)) return notification;
   const index = ko ? 2 : 0;

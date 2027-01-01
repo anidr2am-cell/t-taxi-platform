@@ -750,7 +750,7 @@ void main() {
     await pumpDetail(tester, reader);
 
     expect(find.byKey(const Key('bkkMeetingGateBanner')), findsOneWidget);
-    expect(find.text('미팅 장소: 3번 게이트 (피켓 요청됨)'), findsOneWidget);
+    expect(find.text('미팅 장소: 3번 게이트 · 피켓 직원이 전화합니다'), findsOneWidget);
     expect(find.textContaining('7번 게이트'), findsNothing);
     expect(
       find.byKey(const Key('bkkMeetingGateNameSignLabel')),
@@ -780,15 +780,15 @@ void main() {
   );
 
   testWidgets(
-    'BKK airport pickup without name sign shows Gate 7 meeting place',
+    'BKK airport pickup with legacy options shows Gate 3 meeting place',
     (tester) async {
       final reader = FakeBookingReader()
         ..detailResult = bookingDetail(nameSignRequested: false);
       await pumpDetail(tester, reader);
 
       expect(find.byKey(const Key('bkkMeetingGateBanner')), findsOneWidget);
-      expect(find.text('미팅 장소: 7번 게이트'), findsOneWidget);
-      expect(find.textContaining('3번 게이트'), findsNothing);
+      expect(find.text('미팅 장소: 3번 게이트 · 피켓 직원이 전화합니다'), findsOneWidget);
+      expect(find.textContaining('7번 게이트'), findsNothing);
       expect(
         find.byKey(const Key('bkkMeetingGateNameSignLabel')),
         findsNothing,

@@ -53,7 +53,7 @@ class AdminBookingEmailService extends Parent {
     return {...await this.document(row,parsed,source),preview:true,sent:false};
   }
   async document(row,input,source){
-    const n={arrival_service:row.arrival_service,arrival_airport:row.arrival_airport,arrival_sign:row.arrival_sign,
+    const n={arrival_service:row.arrival_service,arrival_airport:row.arrival_airport,
       type:'BOOKING_CREATED',audience_role:'CUSTOMER',recipient_type:'GUEST_BOOKING',booking_number:row.booking_number,
       booking_metadata:{...meta(row.metadata),locale:input.locale},booking_status:row.status,booking_total_amount:row.total_amount,
       booking_currency:row.currency,booking_payment_status:row.payment_status,booking_payment_method:row.payment_method,

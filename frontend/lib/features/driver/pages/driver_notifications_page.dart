@@ -179,7 +179,7 @@ class _DriverNotificationsPageState extends State<DriverNotificationsPage> {
     if (item['notificationType'] == 'CUSTOMER_GATE_ARRIVED')
       return (Localizations.localeOf(context).languageCode == 'ko'
           ? '고객 도착'
-          : 'ลูกค้ามาถึงแล้ว');
+          : 'การแจ้งเตือนเดิม');
     final payload = Map<String, dynamic>.from(item['payload'] as Map? ?? {});
     final type = item['notificationType'] as String? ?? '';
     final category = item['category'] as String? ?? '';
@@ -474,9 +474,6 @@ class _NotificationCard extends StatelessWidget {
 ) {
   final ko = Localizations.localeOf(context).languageCode == 'ko';
   final type = item['notificationType'];
-  if(type=='CUSTOMER_GATE_ARRIVED' && item['payload'] is Map && item['payload']['gate']=='3'){
-    return ko?('고객 3번 게이트 도착','피켓 미팅 장소입니다. 관리자와 픽업을 조율하세요.'):('ลูกค้าถึงประตู 3 แล้ว','ลูกค้าอยู่ที่จุดนัดพบป้ายชื่อ โปรดประสานงานกับผู้ดูแล');
-  }
   if (!ko &&
       (type == 'CUSTOMER_GATE_ARRIVED' || type == 'CUSTOMER_BOOKING_UPDATED') &&
       RegExp('[ก-๛]').hasMatch(item['body']?.toString() ?? ''))
@@ -540,12 +537,12 @@ class _NotificationCard extends StatelessWidget {
     'CUSTOMER_GATE_ARRIVED' =>
       ko
           ? (
-              '고객 7번 게이트 도착',
-              '고객이 수완나품 공항 입국장 7번 게이트 밖에서 기다리고 있습니다. 관리자와 픽업 장소를 확인하세요.',
+              '이전 도착 알림',
+              '현재 수완나품 픽업은 3번 게이트 피켓 직원의 전화를 확인하세요.',
             )
           : (
-              'ลูกค้าถึงประตู 7 แล้ว',
-              'ลูกค้ารออยู่ด้านนอกประตู 7 ชั้นผู้โดยสารขาเข้า สนามบินสุวรรณภูมิ โปรดประสานจุดรับกับผู้ดูแล',
+              'การแจ้งเตือนเดิม',
+              'โปรดรอเจ้าหน้าที่ถือป้ายที่ประตู 3 โทรแจ้ง',
             ),
     'CUSTOMER_BOOKING_UPDATED' =>
       ko

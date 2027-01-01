@@ -1,5 +1,3 @@
-import 'dart:async';
-import 'arrival_copy.dart';
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../../../l10n/app_localizations.dart';
@@ -13,12 +11,10 @@ class GateArrivalAction extends StatefulWidget {
     this.guestToken,
     this.customerToken,
     this.api,
-    this.nameSign = false,
   });
   final String bookingNumber;
   final String? guestToken, customerToken;
   final GateArrivalApi? api;
-  final bool nameSign;
   @override
   State<GateArrivalAction> createState() => _GateArrivalActionState();
 }
@@ -26,23 +22,12 @@ class GateArrivalAction extends StatefulWidget {
 class _GateArrivalActionState extends State<GateArrivalAction> {
   late final GateArrivalApi _api = widget.api ?? GateArrivalApi();
   Map<String, dynamic>? _status;
-  Timer? _refresh;
-  int _generation = 0;
-  bool get _sign => _status == null ? widget.nameSign : _status?['gate'] == '3';
-  List<String> get _words =>
-      arrivalCopy[context.l10n.languageCode] ?? arrivalCopy['en']!;
-  @override
-  void dispose() {
-    _refresh?.cancel();
-    super.dispose();
-  }
-
   bool _busy = false, _failed = false;
   @override
   void initState() {
     super.initState();
     _request();
-    if (Uri.base.queryParameters['arrival'] != null) {
+    if (Uri.base.queryParameters['arrival'] == 'gate7') {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted)
           Scrollable.ensureVisible(
@@ -58,18 +43,13 @@ class _GateArrivalActionState extends State<GateArrivalAction> {
     super.didUpdateWidget(old);
     if (old.bookingNumber != widget.bookingNumber ||
         old.guestToken != widget.guestToken ||
-        old.customerToken != widget.customerToken) {
-      _refresh?.cancel();
-      _status = null;
-      _busy = false;
+        old.customerToken != widget.customerToken)
       _request();
-    }
   }
 
   Future<void> _request({bool send = false}) async {
     if (_busy) return;
     final number = widget.bookingNumber;
-    final serial = ++_generation;
     setState(() {
       _busy = true;
       _failed = false;
@@ -81,35 +61,21 @@ class _GateArrivalActionState extends State<GateArrivalAction> {
         customerToken: widget.customerToken,
         send: send,
       );
-      if (mounted && serial == _generation && widget.bookingNumber == number) {
+      if (mounted && widget.bookingNumber == number)
         setState(() => _status = result);
-        _refresh?.cancel();
-        if (result['sent'] == true &&
-            result['notificationRead'] != true &&
-            result['available'] == true) {
-          _refresh = Timer(const Duration(seconds: 30), () {
-            if (mounted) _request();
-          });
-        }
-      }
     } catch (_) {
-      if (mounted && serial == _generation) setState(() => _failed = true);
+      if (mounted) setState(() => _failed = true);
     } finally {
-      if (mounted && serial == _generation) setState(() => _busy = false);
+      if (mounted) setState(() => _busy = false);
     }
   }
 
   Future<void> _send() async {
-    final before = _generation;
     final ok = await showDialog<bool>(
       context: context,
       builder: (c) => AlertDialog(
-        title: Text(
-          _sign ? _words[2] : context.l10n.t('gate_arrival_confirm_title'),
-        ),
-        content: Text(
-          _sign ? _words[0] : context.l10n.t('gate_arrival_confirm_body'),
-        ),
+        title: Text(context.l10n.t('gate_arrival_confirm_title')),
+        content: Text(context.l10n.t('gate_arrival_confirm_body')),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(c, false),
@@ -122,8 +88,7 @@ class _GateArrivalActionState extends State<GateArrivalAction> {
         ],
       ),
     );
-    if (ok == true && mounted && before == _generation)
-      await _request(send: true);
+    if (ok == true && mounted) await _request(send: true);
   }
 
   @override
@@ -134,19 +99,14 @@ class _GateArrivalActionState extends State<GateArrivalAction> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Text(
-          _sign ? _words[5] : t('gate_arrival_title'),
+          t('gate_arrival_title'),
           style: const TextStyle(
             fontWeight: FontWeight.bold,
             color: AppTokens.primary,
           ),
         ),
         const SizedBox(height: AppTokens.spaceSm),
-        Text(
-          !sent && _sign
-              ? _words[0]
-              : t(sent ? 'gate_arrival_sent' : 'gate_arrival_intro'),
-        ),
-        if (_status?['needsSupport'] == true) Text(_words[3]),
+        Text(t(sent ? 'gate_arrival_sent' : 'gate_arrival_intro')),
         if (_status?['notificationRead'] == true) Text(t('gate_arrival_read')),
         if (_failed)
           Text(
@@ -159,10 +119,7 @@ class _GateArrivalActionState extends State<GateArrivalAction> {
         if (!sent)
           FilledButton(
             onPressed: !_busy && _status?['available'] == true ? _send : null,
-            child: Text(
-              _sign ? _words[1] : t('gate_arrival_button'),
-              textAlign: TextAlign.center,
-            ),
+            child: Text(t('gate_arrival_button'), textAlign: TextAlign.center),
           ),
         TextButton(
           onPressed: _busy ? null : () => _request(),

@@ -252,8 +252,7 @@ class FcmNotificationAdapter {
       },
       data: {
         notificationId: String(notification.id),
-        // Older foreground APKs hardcode Gate 7 for the legacy event.
-        notificationType: notification.type==='CUSTOMER_GATE_ARRIVED' && notification.payload?.gate==='3' ? 'CUSTOMER_SIGN_ARRIVED' : notification.type,
+        notificationType: notification.type,
         bookingNumber: String(notification.booking_number || notification.payload?.bookingNumber || ''),
       },
       android: {
