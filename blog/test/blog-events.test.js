@@ -1,3 +1,5 @@
+import {createRequire} from 'node:module';
+const require = createRequire(import.meta.url);
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const vm = require('node:vm');
