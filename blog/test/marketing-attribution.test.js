@@ -102,8 +102,9 @@ test('each deliberate booking click starts a fresh draft without changing langua
 test('GA4 skips staff entry, events and in-app routes while keeping booking views', () => {
   const html = fs.readFileSync(new URL('../../frontend/web/index.html', import.meta.url), 'utf8');
   const code = html.match(/<script>([\s\S]*?)<\/script>/)[1];
-  for (const pathname of ['/admin', '/admin/home', '/driver', '/driver/home', '/booking']) {
+  for (const pathname of ['/admin', '/admin/home', '/driver', '/driver/home', '/booking', '/booking/lookup']) {
     const w = {location:{pathname},document:{createElement:()=>({}),head:{appendChild:()=>{}}}};
+    if(pathname==='/booking/lookup') w.location.hash='#arrival:example';
     w.window = w;
     vm.runInNewContext(code,w);
     w.trideGa4Init('test');

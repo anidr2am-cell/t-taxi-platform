@@ -27,7 +27,7 @@
       wait_for_update: 500
     });
     function isOperationsPath(path) {
-      if (window.location.hash.startsWith('#arrival:')) return true;
+      if ((window.location.hash || '').startsWith('#arrival:')) return true;
       return /^\/(admin|driver)(?:[/?#]|$)/i.test(path);
     }
     window.trideGa4Init = function (measurementId) {

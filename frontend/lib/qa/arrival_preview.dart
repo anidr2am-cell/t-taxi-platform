@@ -8,7 +8,8 @@ import '../features/admin_dispatch/services/admin_dispatch_api_service.dart';
 import '../l10n/app_localizations.dart';
 
 class FakeGate extends GateArrivalApi {
-  FakeGate(this.gate);
+  FakeGate(this.gate, this.notify);
+  final VoidCallback notify;
   final String gate;
   bool sent = false;
   bool read = false;
@@ -19,7 +20,10 @@ class FakeGate extends GateArrivalApi {
     String? customerToken,
     bool send = false,
   }) async {
-    if (send) sent = true;
+    if (send) {
+      sent = true;
+      notify();
+    }
     return {
       'available': true,
       'sent': sent,
@@ -45,7 +49,11 @@ class Preview extends StatefulWidget {
 
 class _PreviewState extends State<Preview> {
   String lang = 'ko';
-  FakeGate api = FakeGate('3');
+  void changed() {
+    if (mounted) setState(() {});
+  }
+
+  late FakeGate api = FakeGate('3', changed);
   int revision = 0;
   @override
   Widget build(BuildContext context) => MaterialApp(
@@ -92,7 +100,7 @@ class _PreviewState extends State<Preview> {
                         label: Text('Gate $g'),
                         selected: api.gate == g,
                         onSelected: (_) => setState(() {
-                          api = FakeGate(g);
+                          api = FakeGate(g, changed);
                           revision++;
                         }),
                       ),
@@ -113,7 +121,7 @@ class _PreviewState extends State<Preview> {
                   }),
                   child: const Text('QA · 기사 열람 처리'),
                 ),
-                if (!api.read) ArrivalWatch(api: FakeAdmin()),
+                if (api.sent && !api.read) ArrivalWatch(api: FakeAdmin()),
                 const Text('관리자 경고 예시 · 게이트를 다시 선택하면 초기화'),
               ],
             ),
