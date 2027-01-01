@@ -37,7 +37,7 @@ class BookingWizardController extends ChangeNotifier {
        _storage = storage ?? BookingStateStorage(),
        _recentLocations = recentLocationsStorage ?? RecentLocationsStorage(),
        _placesApi = placesApiService ?? PlacesApiService(),
-       _analytics = analytics ?? BookingAnalytics.instance,
+       _analytics = analytics ?? BookingAnalytics.instance.newJourney(),
        _now = now ?? DateTime.now,
        _placesLanguageCode = placesLanguageCode,
        _couponApi = couponApiService ?? CouponApiService(),
@@ -65,6 +65,8 @@ class BookingWizardController extends ChangeNotifier {
 
   BookingAnalytics get analytics => _analytics;
 
+  bool _fromReturnCard = false;
+
   void syncAnalyticsContext({
     required String locale,
     required String deviceType,
@@ -76,6 +78,7 @@ class BookingWizardController extends ChangeNotifier {
             ?.analyticsParams() ??
         const {};
     _analytics.setSessionContext({
+      'booking_entry': _fromReturnCard ? 'return_card' : 'standard',
       'locale': locale,
       'device_type': deviceType,
       'passenger_count': _state.adults + _state.children + _state.infants,
@@ -359,6 +362,7 @@ class BookingWizardController extends ChangeNotifier {
       return;
     }
     _invalidateSubmitIdempotencyKey();
+    _fromReturnCard = returnSeed != null;
     final prefilled = (returnSeed ?? const BookingWizardState()).copyWith(
       serviceType: serviceType,
       origin: origin,

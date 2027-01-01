@@ -14,6 +14,16 @@ import 'package:frontend/features/booking/services/booking_state_storage.dart';
 import 'package:frontend/features/booking/services/recent_locations_storage.dart';
 
 void main() {
+  test('a second journey counts its own start exactly once', () {
+    final sink = RecordingBookingAnalyticsSink();
+    final first = BookingAnalytics(sink);
+    final second = first.newJourney();
+    for (final journey in [first, first, second, second]) {
+      journey.trackBookingStarted(locale: 'ko', deviceType: 'mobile');
+    }
+    expect(sink.named('booking_started'), hasLength(2));
+  });
+
   group('BookingAnalytics', () {
     late RecordingBookingAnalyticsSink sink;
     late BookingAnalytics analytics;

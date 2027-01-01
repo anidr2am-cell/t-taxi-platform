@@ -64,6 +64,10 @@ const here = path.dirname(fileURLToPath(import.meta.url));
 const postsDir = process.env.BLOG_POSTS_DIR ? path.resolve(process.env.BLOG_POSTS_DIR) : path.join(here, 'posts');
 const distDir = process.env.BLOG_DIST_DIR ? path.resolve(process.env.BLOG_DIST_DIR) : path.join(here, 'dist');
 const attributionBytes = fs.readFileSync(path.join(here, 'assets/marketing-attribution.js'));
+const gaId = process.env.APP_ENV === 'production' && /^G-[A-Z0-9]+$/.test(process.env.GA4_MEASUREMENT_ID)
+  ? process.env.GA4_MEASUREMENT_ID : '';
+const eventBytes = fs.readFileSync(path.join(here, 'assets/blog-events.js'));
+const eventAsset = 'blog-events.' + createHash('sha256').update(eventBytes).digest('hex').slice(0, 12) + '.js';
 const attributionAsset = `marketing-attribution.${createHash('sha256').update(attributionBytes).digest('hex').slice(0, 12)}.js`;
 
 const escapeHtml = (value = '') => String(value)
@@ -165,6 +169,7 @@ function page({ title, description, canonical, lang = 'ko', body, image, jsonLd 
   <link rel="stylesheet" href="/blog/assets/blog.css">
   ${body.includes('data-golf-feed') ? '<link rel="stylesheet" href="/blog/assets/golf-budget-v1.css"><script type="module" src="/blog/assets/golf-budget-v2.js"></script>' : ''}
   <script defer src="/blog/assets/${attributionAsset}"></script>
+  ${gaId ? `<script defer data-ga="${gaId}" src="/blog/assets/${eventAsset}"></script>` : ''}
   ${jsonLd.map((item) => `<script type="application/ld+json">${escapeJson(item)}</script>`).join('\n  ')}
 </head>
 <body>
@@ -239,6 +244,7 @@ function build() {
   fs.rmSync(distDir, { recursive: true, force: true });
   fs.mkdirSync(distDir, { recursive: true });
   fs.cpSync(path.join(here, 'assets'), path.join(distDir, 'assets'), { recursive: true });
+  if (gaId) fs.writeFileSync(path.join(distDir, 'assets', eventAsset), eventBytes);
   fs.writeFileSync(path.join(distDir, 'assets', attributionAsset), attributionBytes);
 
   for (const post of posts) {
