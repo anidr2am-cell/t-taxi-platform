@@ -293,11 +293,19 @@ function build() {
       ? `<img class="cover" src="${escapeHtml(post.cover)}" alt="" loading="lazy" decoding="async" width="${Number(post.coverWidth)}" height="${Number(post.coverHeight)}">`
       : '';
     const bookingHref = post.bookingService ? `/booking?service=${post.bookingService}&lang=${bookingLanguage(post.lang)}` : `/booking?lang=${bookingLanguage(post.lang)}`;
-    const supportUrl = post.lang === 'ko' && post.category === 'golf' ? 'https://open.kakao.com/o/s1NCCSWi' : ui.supportUrl;
+    const golf = post.category === 'golf';
+    const golfLine = golf && ['ja','zh-TW','th'].includes(post.lang);
+    const supportUrl = golfLine ? 'https://lin.ee/55A9phq'
+      : golf && post.lang === 'ko' ? 'https://open.kakao.com/o/s1NCCSWi' : ui.supportUrl;
+    const supportLabel = golf ? {
+      ko:'모아모아 카카오톡 상담', en:'Ask MoaMoa on WhatsApp', ja:'LINEでMoaMoaに相談',
+      zh:'通过 WhatsApp 咨询 MoaMoa', 'zh-TW':'透過 LINE 諮詢 MoaMoa',
+      th:'ปรึกษา MoaMoa ทาง LINE', ru:'Связаться с MoaMoa в WhatsApp',
+    }[post.lang] : ui.support;
     // This Korean join guide leads with golf planning; the vehicle form stays available below.
     const isGolfConsultGuide = post.lang === 'ko' && post.slug === 'pattaya-solo-golf-join';
     const primaryCta = isGolfConsultGuide ? { href: supportUrl, label: '골프 조인·라운드 상담' } : undefined;
-    const secondaryCta = isGolfConsultGuide ? { href: bookingHref, label: '골프장 차량만 예약' } : { href: supportUrl, label: ui.support };
+    const secondaryCta = isGolfConsultGuide ? { href: bookingHref, label: '골프장 차량만 예약' } : { href: supportUrl, label: supportLabel };
     const ctaTitle = isGolfConsultGuide ? '⛳ 모아모아 · 조인·라운드와 이동을 함께 상담' : SERVICE_CTA[post.bookingService]?.[post.lang] || ui.cta;
     const body = `<main><article class="article"><nav><a href="${listPath(post.lang)}">${ui.blog}</a> / <a href="${categoryPath(post.lang, post.category)}">${CATEGORY_LABELS[post.lang][post.category]}</a></nav>${languageSwitcher(translations, post.lang)}<h1>${escapeHtml(post.title)}</h1><p class="updated">${ui.updated}: <time datetime="${post.updated}">${post.updated}</time></p>${golfWidget(post,posts)}${cover}<div class="content">${answerBlock}${localizeBookingLinks(marked.parse(post.content), post.lang)}</div>${relatedBlock(post, posts)}<aside class="cta"><strong>${escapeHtml(ctaTitle)}</strong><div><a class="cta-primary" href="${escapeHtml(primaryCta?.href || bookingHref)}">${escapeHtml(primaryCta?.label || ui.book)}</a><a class="cta-secondary" href="${escapeHtml(secondaryCta.href)}" rel="noopener noreferrer">${escapeHtml(secondaryCta.label)}</a></div></aside></article></main>`;
     write(path.join(post.slug, 'index.html'), page({

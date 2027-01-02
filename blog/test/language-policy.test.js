@@ -14,8 +14,8 @@ const posts=fs.readdirSync(path.join(root,'blog/posts')).filter(n=>n.endsWith('.
 const read=(dir,part)=>fs.readFileSync(path.join(dir,part,'index.html'),'utf8');
 const forbidden=/최저가\s*보장|차액\s*환불|price[ -]match|lowest[ -]price|価格保証|最安値保証|价格保[障证]|最低价保证|รับประกันราคาต่ำสุด/i;
 test('landing guide links retain the existing blog language and English SEO is specific',()=>{
- for(const lang of ['ko','en','ja','zh','th']){
-  const html=read(landing,lang==='ko'?'':lang),expected=['en','ja','zh'].includes(lang)?`/blog/lang/${lang}/`:'/blog/';
+ for(const lang of ['ko','en','ja','zh','th','zh-TW','ru']){
+  const html=read(landing,lang==='ko'?'':lang),expected=lang!=='ko'?`/blog/lang/${lang}/`:'/blog/';
   assert.ok(html.includes(`href="${expected}"`),lang);
  }
  const en=read(landing,'en');assert.match(en,/<title>[^<]*Tolls &amp; airport parking included/);assert.doesNotMatch(en,/<title>[^<]*No extra charges/);
@@ -94,7 +94,7 @@ test('airport and localized golf guides preset the correct service without chang
  assert.match(checklist,/final total/);
  assert.doesNotMatch(checklist,/child seat|unlimited waiting|with no extra charges/i);
  const topicPosts=posts.filter(p=>p.category==='golf'||p.translationKey==='pattaya-to-airport-transfer');
- const golfLabels={ko:/골프장/,en:/Golf course/,ja:/ゴルフ場/,zh:/高尔夫球场/,"zh-TW":/高爾夫球場/,ru:/гольфа/};
+ const golfLabels={th:/สนามกอล์ฟ/,ko:/골프장/,en:/Golf course/,ja:/ゴルフ場/,zh:/高尔夫球场/,"zh-TW":/高爾夫球場/,ru:/гольфа/};
  const dropoffLabels={ko:/공항 샌딩/,en:/to the airport/,ja:/空港への/,zh:/送机/,ru:/в аэропорт/};
  for(const post of topicPosts){
   const service=post.category==='golf'?'GOLF_TRANSFER':'AIRPORT_DROPOFF',lang=post.lang, bookingLang=lang;
@@ -168,4 +168,19 @@ test('landing pages distinguish private golf from vehicle booking',()=>{
  assert.match(read(landing,''),/조인골프는 한국인만 신청/);
  assert.match(read(landing,'ja'),/ご同行の方だけで回るラウンドに限ります/);
  assert.match(read(landing,'zh-TW'),/限同行親友獨立成組/);
+});
+
+test('MoaMoa consultation matches the landing page on every golf article',()=>{
+ for(const lang of ['ko','en','ru','th','ja','zh','zh-TW']){
+  const url=lang==='ko'?'https://open.kakao.com/o/s1NCCSWi':
+    ['ja','th','zh-TW'].includes(lang)?'https://lin.ee/55A9phq':'https://wa.me/66815693445';
+  const home=read(landing,lang==='ko'?'':lang);
+  assert.equal(home.match(/id="golf-consult"[\s\S]*?<a [^>]*href="([^"]+)"/)?.[1],url,lang);
+  const golf=posts.filter(p=>p.lang===lang&&p.category==='golf');
+  assert.ok(golf.length,lang);
+  for(const post of golf){
+   const cta=read(blog,post.slug).match(/<aside class="cta">[\s\S]*?<\/aside>/)?.[0];
+   assert.ok(cta?.includes('href="'+url+'"'),post.slug);
+  }
+ }
 });

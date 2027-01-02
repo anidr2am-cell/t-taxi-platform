@@ -20,4 +20,4 @@ updated: 2026-12-16
 
 不同球場請分開試算再加總，整趟住宿費只輸入一次。價目表只列下午費用時，上午請另外詢價。泰國國定假日與球季切換日，請先提供打球日期、希望的開球時間、飯店區域和球袋數量。
 
-[查看一日行程安排](/blog/pattaya-one-day-golf-zh-tw) · [透過 WhatsApp 詢問 MoaMoa](https://wa.me/66815693445)。送出詢問後，請等候時段、總價與訂位確認。
+[查看一日行程安排](/blog/pattaya-one-day-golf-zh-tw) · [透過 LINE 詢問 MoaMoa](https://lin.ee/55A9phq)。送出詢問後，請等候時段、總價與訂位確認。
