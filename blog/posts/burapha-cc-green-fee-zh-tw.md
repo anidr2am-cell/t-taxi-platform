@@ -22,4 +22,4 @@ updated: 2026-12-16
 
 > 想詢問 Burapha 18洞，日期＿＿，希望開球時間＿＿，下場＿＿人，搭車＿＿人，飯店區域＿＿，球袋＿＿個，行李箱＿＿件。請確認能否獨立成組及含接送總價。
 
-[WhatsApp 詢問 Buddy Golf](https://wa.me/66815693445) · [安排芭達雅一日高爾夫行程](/blog/pattaya-one-day-golf-zh-tw)。詢價不代表訂位成功。
+[WhatsApp 詢問 MoaMoa](https://wa.me/66815693445) · [安排芭達雅一日高爾夫行程](/blog/pattaya-one-day-golf-zh-tw)。詢價不代表訂位成功。

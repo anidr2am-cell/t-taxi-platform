@@ -18,7 +18,7 @@ Russian-speaking support. No reservation application change is part of this work
 Airport arrival/return, booking preparation, fare checks and FAQ articles link
 to one another in the same language. The three requested language indexes lead
 with BKK arrivals, DMK arrivals and Pattaya return transfers, followed by booking
-and FAQ guidance before golf planning. Readers can ask about Buddy Golf dates,
+and FAQ guidance before golf planning. Readers can ask about MoaMoa dates,
 joining a round and TRider vehicle transfers together through the existing
 company WhatsApp channel. Confirm available tee times and the complete itinerary
 with the team. Budget guides still distinguish per-player golf costs from

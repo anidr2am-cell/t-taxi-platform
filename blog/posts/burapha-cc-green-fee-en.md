@@ -14,7 +14,7 @@ related:
 ---
 
 
-Planning a round at Burapha CC? International visitors can ask Buddy Golf about private golf for their own group of at least two golfers and discuss vehicle transfers at the same time. Green fees depend on the date, tee time and package inclusions. A rate published for a previous season is not a confirmed quote for a new booking.
+Planning a round at Burapha CC? International visitors can ask MoaMoa about private golf for their own group of at least two golfers and discuss vehicle transfers at the same time. Green fees depend on the date, tee time and package inclusions. A rate published for a previous season is not a confirmed quote for a new booking.
 
 ## What does each golfer pay for 18 holes?
 
@@ -46,7 +46,7 @@ If four people share the THB 2,300 van transfer for an 18-hole round, the transp
 
 ## Discuss your private round and transfers together
 
-Send Buddy Golf your preferred date, number of golfers and hotel through [WhatsApp](https://wa.me/66815693445). We can check available tee times for your group and help coordinate the pickup schedule. If you have already booked your round, you can arrange just the TRider transfer.
+Send MoaMoa your preferred date, number of golfers and hotel through [WhatsApp](https://wa.me/66815693445). We can check available tee times for your group and help coordinate the pickup schedule. If you have already booked your round, you can arrange just the TRider transfer.
 
 ## Final checks before booking
 

@@ -31,7 +31,7 @@ The public landing API remains the live fare/channel source. Refresh the checked
 
 Three cost/payment/delay facts precede expandable details. Avoid unverified automatic-adjustment/response-time guarantees; cancellation, payment and pricing business rules remain unchanged. Cash/card identical final fees were not newly claimed because payment processor/administrator conditions require separate confirmation.
 
-Lookup guidance replaces a misleading messenger-only third step. BKK/DMK/UTP are distinguished, with booking-specific meeting instructions; no BKK gate copied to another airport. Buddy Golf: Korean join/solo/group advice through the provided golf Kakao link; overseas private rounds for at least two actual players; transport-only has no minimum and does not confirm a tee time. Official customer support settings are reused. No sending code or persistent production settings changed.
+Lookup guidance replaces a misleading messenger-only third step. BKK/DMK/UTP are distinguished, with booking-specific meeting instructions; no BKK gate copied to another airport. MoaMoa: Korean join/solo/group advice through the provided golf Kakao link; overseas private rounds for at least two actual players; transport-only has no minimum and does not confirm a tee time. Official customer support settings are reused. No sending code or persistent production settings changed.
 
 ## Preservation and verification
 

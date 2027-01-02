@@ -16,7 +16,7 @@ related:
   - pattaya-golf-transfer-price-en
 ---
 
-If your group wants one round during a Pattaya holiday, choose a day between hotel check-in and the trip back to the airport. Buddy Golf takes enquiries from international visitors for private rounds with at least two people actually playing.
+If your group wants one round during a Pattaya holiday, choose a day between hotel check-in and the trip back to the airport. MoaMoa takes enquiries from international visitors for private rounds with at least two people actually playing.
 
 ## Can we fit in a round before dinner?
 
@@ -40,6 +40,6 @@ On a three-night stay, you could set aside the second morning as your first choi
 
 ## Tell us how many are playing and how many are riding
 
-Send your dates, player count, hotel and golf bag count. If the people riding in the vehicle differ from the people playing, give both counts. Buddy Golf and TRider can discuss the round and hotel-to-course transport together. Check the golf quote per player and the transport quote per vehicle. The course, time and price depend on what can be confirmed for your dates.
+Send your dates, player count, hotel and golf bag count. If the people riding in the vehicle differ from the people playing, give both counts. MoaMoa and TRider can discuss the round and hotel-to-course transport together. Check the golf quote per player and the transport quote per vehicle. The course, time and price depend on what can be confirmed for your dates.
 
-[Ask Buddy Golf about a private round and transport on WhatsApp](https://wa.me/66815693445).
+[Ask MoaMoa about a private round and transport on WhatsApp](https://wa.me/66815693445).

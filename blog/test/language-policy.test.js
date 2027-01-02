@@ -110,7 +110,7 @@ test('airport and localized golf guides preset the correct service without chang
    assert.ok(page.includes('class="cta-primary" href="'+expectedTopic+'"'),post.slug);
   }
   const title=page.match(/<aside class="cta"><strong>([^<]+)<\/strong>/)?.[1];
-  assert.match(title,isJoinGuide?/버디골프.*조인·라운드/: (post.category==='golf'?golfLabels:dropoffLabels)[post.lang],post.slug);
+  assert.match(title,isJoinGuide?/모아모아.*조인·라운드/: (post.category==='golf'?golfLabels:dropoffLabels)[post.lang],post.slug);
   if(post.category==='golf')assert.doesNotMatch(title,/공항|airport|空港|机场|аэропорт/i,post.slug);
   const bookingLinks=[...page.matchAll(/href="(\/booking[^\"]*)"/g)].map(m=>new URL(m[1].replaceAll('&amp;','&'),'https://trider.taxi'));
   assert.ok(bookingLinks.length>=2,post.slug);

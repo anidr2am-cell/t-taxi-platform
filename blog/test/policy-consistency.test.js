@@ -58,7 +58,7 @@ test('golf copy omits unverified benefits, former contact links and price guaran
   }
   for (const post of golf.filter(p => /^(pattaya-golf-price-match-guarantee|trounding-golf-join-bar-benefits|burapha-cc-green-fee)/.test(p.name))) {
     assert.doesNotMatch(post.content, /5\s*%|band\.us\/@trounding/, post.name);
-    assert.match(post.content, /버디골프|Buddy Golf/, post.name);
+    assert.match(post.content, /모아모아|MoaMoa/, post.name);
   }
 });
 
