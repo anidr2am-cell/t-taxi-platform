@@ -34,6 +34,6 @@ translationKey: pattaya-solo-golf-join
 
 ## 조인 예약은 언제 확정되나요?
 
-[카카오톡](https://open.kakao.com/o/s1NCCSWi)이나 [WhatsApp](https://wa.me/66815693445)으로 희망 일정을 보내고, 가능한 코스와 티타임별로 [포함 비용](/blog/pattaya-golf-price-match-guarantee)을 비교하세요. 희망 시간은 실제 가능 여부를 확인한 뒤 정합니다.
+[카카오톡](https://open.kakao.com/o/s1NCCSWi)으로 희망 일정을 보내고, 가능한 코스와 티타임별로 [포함 비용](/blog/pattaya-golf-price-match-guarantee)을 비교하세요. 희망 시간은 실제 가능 여부를 확인한 뒤 정합니다.
 
 [차량만 예약](/booking?service=GOLF_TRANSFER&lang=ko)하실 수도 있습니다. 차량 양식 제출만으로 골프 티타임이 확정되는 것은 아니므로 골프 예약 확정 안내를 별도로 확인하세요. 그다음 [호텔 픽업과 집결 장소 확인 방법](/blog/trounding-golf-join-bar-benefits)을 따라 출발을 준비하세요.
