@@ -9,6 +9,7 @@ const {
   normalizeFlightNumber,
 } = require('../utils/flightNumber.util');
 
+const {lookupNumber,localDay} = require('./publicFlightNumber');
 const SOURCE = 'AERODATABOX';
 const CACHE_TTL_MS = 5 * 60 * 1000;
 
@@ -34,6 +35,7 @@ class FlightService {
     this.config = config;
     this.httpClient = httpClient;
     this.cache = cache;
+    this.pendingLookups = new Map();
     this.provider = provider ?? createFlightProviderAdapter(config, httpClient);
   }
 
@@ -136,13 +138,13 @@ class FlightService {
     return this.getDatePart(item?.departure?.scheduledTime?.utc) === flightDate;
   }
 
-  selectMatchingResults(items, flightNumber, flightDate) {
+  selectMatchingResults(items, flightNumber, flightDate, interactive = false) {
     const candidates = items
       .map((item, index) => ({
         item,
         index,
-        providerFlightNumber: this.buildFlightNumberFromProvider(item),
-        dateMatches: this.matchesRequestedDate(item, flightDate),
+        providerFlightNumber: interactive ? lookupNumber(item?.number) : this.buildFlightNumberFromProvider(item),
+        dateMatches: interactive ? localDay(item?.departure) === flightDate : this.matchesRequestedDate(item, flightDate),
         scheduledAt: item?.departure?.scheduledTime?.utc
           || item?.arrival?.scheduledTime?.utc
           || '',
@@ -240,13 +242,27 @@ class FlightService {
     };
   }
 
-  async search(input) {
-    const flightNumber = this.normalizeFlightNumber(input.flightNumber);
+  async search(input, interactive = false) {
+    const flightNumber = this.normalizeFlightNumber(interactive ? lookupNumber(input.flightNumber) : input.flightNumber);
     const flightDate = this.normalizeFlightDate(input.flightDate);
-    const cacheKey = this.getCacheKey(flightNumber, flightDate);
+    const cacheKey = (interactive ? "public:" : "") + this.getCacheKey(flightNumber, flightDate);
     const cached = this.getCached(cacheKey);
     if (cached) return cached;
 
+    if (!interactive) return this.querySchedule(flightNumber, flightDate, cacheKey, false);
+    if (this.pendingLookups.has(cacheKey)) {
+      return this.cloneValue(await this.pendingLookups.get(cacheKey));
+    }
+    const request = this.querySchedule(flightNumber, flightDate, cacheKey, true);
+    this.pendingLookups.set(cacheKey, request);
+    try {
+      return await request;
+    } finally {
+      this.pendingLookups.delete(cacheKey);
+    }
+  }
+
+  async querySchedule(flightNumber, flightDate, cacheKey, interactive) {
     let providerData;
     try {
       providerData = await this.fetchProviderData(flightNumber, flightDate);
@@ -257,9 +273,12 @@ class FlightService {
       throw mapped;
     }
 
-    const matchingResults = this.selectMatchingResults(providerData, flightNumber, flightDate);
+    const matchingResults = this.selectMatchingResults(providerData, flightNumber, flightDate, interactive);
     lookupHealth.record(flightNumber, matchingResults.length ? 'ok' : 'missing');
     if (matchingResults.length === 0) {
+      if (interactive) logger.info('Interactive flight lookup miss', {
+        reason: !providerData.length ? 'EMPTY' : providerData.some(item => lookupNumber(item?.number) === flightNumber) ? 'DATE' : 'NUMBER',
+      });
       throw new AppError('Flight not found', {
         statusCode: HTTP_STATUS.NOT_FOUND,
         errorCode: ERROR_CODES.FLIGHT_NOT_FOUND,

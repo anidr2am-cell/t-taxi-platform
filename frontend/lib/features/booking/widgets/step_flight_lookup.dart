@@ -272,6 +272,12 @@ class _StepFlightLookupState extends State<StepFlightLookup> {
                 _errorKey == 'flight_lookup_provider_unavailable') &&
             widget.state.flightDate.isNotEmpty)
           TicketEntry(
+            searchAlternate: _errorKey != 'flight_lookup_not_found' ? null : () async {
+              _flightController.text = 'BX545';
+              setState(_clearResult);
+              await widget.controller.updateCustomerInfo(flightNumber: 'BX545');
+              if (mounted && _flightController.text == 'BX545') await _search();
+            },
             number: _flightController.text,
             date: widget.state.flightDate,
             airport: BookingWizardState.airportIataFromOption(

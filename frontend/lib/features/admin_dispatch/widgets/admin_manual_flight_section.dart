@@ -194,6 +194,11 @@ class _AdminManualFlightSectionState extends State<AdminManualFlightSection>
       _lookupConfirmed = true;
       _evaluatePickupTimeConflict(clearSelection: true);
     });
+    final resolved = _lookupResult?.flightNumber;
+    if (resolved != null && resolved.isNotEmpty && resolved != _controller.text) {
+      _controller.text = resolved;
+      widget.onFlightNumberChanged(resolved);
+    }
     widget.onConfirmedLookup?.call(_lookupResult);
   }
 
@@ -410,7 +415,12 @@ class _AdminManualFlightSectionState extends State<AdminManualFlightSection>
               ),
             ),
           if(widget.enabled && _lookupErrorCode != null && _lookupErrorCode != 'INVALID_FLIGHT_NUMBER' && _pickupDateYmd!=null)
-            TicketEntry(number:_controller.text,date:_pickupDateYmd!,airport:widget.airport,
+            TicketEntry(searchAlternate: _lookupErrorCode != 'FLIGHT_NOT_FOUND' ? null : () {
+              _controller.text = 'BX545';
+              widget.onFlightNumberChanged('BX545');
+              _clearLookupState();
+              _searchFlight();
+            },number:_controller.text,date:_pickupDateYmd!,airport:widget.airport,
               onResult:(r)=>setState((){_lookupErrorCode=null;_lookupResult=r;})),
           if (_lookupResult?.departure.scheduledLocal case final String local)
             Text('${_lookupResult?.status == 'MANUAL' ? flightLabels(l10n)[9] : l10n.t('flight_departure_date')} · ${local.replaceFirst('T', ' ')}'),

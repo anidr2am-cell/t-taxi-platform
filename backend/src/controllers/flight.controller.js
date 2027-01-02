@@ -5,7 +5,7 @@ const container = require('../helpers/container');
 const getFlightService = () => container.get('flightService');
 
 const searchFlights = asyncHandler(async (req, res) => {
-  const data = await getFlightService().search(req.query);
+  const data = await getFlightService().search(req.query, true);
   return success(res, data, 'OK');
 });
 

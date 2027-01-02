@@ -1,3 +1,4 @@
+import 'flight_guidance.dart';
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../../../l10n/app_localizations.dart';
@@ -208,7 +209,9 @@ class TicketEntry extends StatelessWidget {
     required this.date,
     required this.airport,
     required this.onResult,
+    this.searchAlternate,
   });
+  final VoidCallback? searchAlternate;
   final String number, date;
   final String? airport;
   final ValueChanged<FlightSearchResult> onResult;
@@ -218,11 +221,23 @@ class TicketEntry extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
+        if (searchAlternate != null &&
+            showAlternate(number, date, airport)) ...[
+          Text(
+            alternateHint[context.l10n.languageCode] ?? alternateHint['en']!,
+          ),
+          if (searchAlternate != null)
+            OutlinedButton.icon(
+              onPressed: searchAlternate,
+              icon: const Icon(Icons.search),
+              label: Text('BX545 · ' + context.l10n.t("flight_lookup_search")),
+            ),
+        ],
         Wrap(
           crossAxisAlignment: WrapCrossAlignment.center,
           children: [
             Text(l[7]),
-            for (final e in officialSchedules.entries)
+            for (final e in {...officialSchedules, ...intlSchedules}.entries)
               TextButton.icon(
                 onPressed: () async {
                   try {
@@ -307,7 +322,13 @@ class _TicketState extends State<_TicketDialog> {
                 for (final z in offsets)
                   DropdownMenuItem(
                     value: z,
-                    child: Text('UTC$z${z == "+09:00" ? " · KR / JP" : ""}'),
+                    child: Text(
+                      'UTC$z${z == "+09:00"
+                          ? " · KR / JP"
+                          : z == "+08:00"
+                          ? " · TW"
+                          : ""}',
+                    ),
                   ),
               ],
               onChanged: (z) => zone = z,
