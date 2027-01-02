@@ -22,7 +22,7 @@
       "destination": "BKK",
       "label": "Suvarnabhumi Airport",
       "prices": {
-        "SEDAN": 500,
+        "SEDAN": 600,
         "SUV": 600,
         "VAN": 1000
       }
@@ -58,7 +58,7 @@
       "destination": "BANGKOK",
       "label": "Bangkok",
       "prices": {
-        "SEDAN": 500,
+        "SEDAN": 600,
         "SUV": 600,
         "VAN": 1000
       }
