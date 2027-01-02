@@ -13,7 +13,7 @@ related:
   - trounding-golf-join-bar-benefits-en
 ---
 
-Pattaya golf costs are easier to compare when the date and inclusions match. Buddy Golf can help international visitors plan a private round for their own group of at least two golfers and discuss TRider transfers in the same conversation.
+Pattaya golf costs are easier to compare when the date and inclusions match. MoaMoa can help international visitors plan a private round for their own group of at least two golfers and discuss TRider transfers in the same conversation.
 
 ## When is the package cheaper than the green fee?
 

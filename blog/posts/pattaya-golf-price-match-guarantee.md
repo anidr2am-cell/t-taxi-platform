@@ -14,7 +14,7 @@ related:
   - pattaya-golf-transfer-price
 ---
 
-파타야 골프 비용은 표시 금액만 비교하기보다 이용 날짜와 포함 항목을 함께 확인해야 합니다. 버디골프(Buddy Golf, 기존 TRounding)의 골프 일정·조인과 TRider 차량 이동을 한 번에 상담해 드리므로 여행 계획을 함께 정리할 수 있습니다.
+파타야 골프 비용은 표시 금액만 비교하기보다 이용 날짜와 포함 항목을 함께 확인해야 합니다. 모아모아의 골프 일정·조인과 TRider 차량 이동을 한 번에 상담해 드리므로 여행 계획을 함께 정리할 수 있습니다.
 
 ## 두 견적의 차액으로 판단하는 법
 
@@ -54,4 +54,4 @@ related:
 
 ## 파타야 골프 비용을 정리하는 순서
 
-희망 골프장과 날짜를 정하고 라운딩 견적과 이동비를 구분해 합산하세요. 한국인 중심 파타야 골프 여행 브랜드인 버디골프의 골프 일정·조인·차량 이동을 [골프 카카오톡](https://open.kakao.com/o/s1NCCSWi)이나 [WhatsApp](https://wa.me/66815693445)으로 함께 상담할 수 있습니다. [부라파CC 비용 확인](/blog/burapha-cc-green-fee)과 [차량별 골프장 이동 요금](/blog/pattaya-golf-transfer-price)을 참고하고, 안내받은 이동 차량은 [TRider 예약 페이지](/booking?service=GOLF_TRANSFER&lang=ko)에서 예약하세요.
+희망 골프장과 날짜를 정하고 라운딩 견적과 이동비를 구분해 합산하세요. 한국인 중심 파타야 골프 여행 브랜드인 모아모아의 골프 일정·조인·차량 이동을 [골프 카카오톡](https://open.kakao.com/o/s1NCCSWi)이나 [WhatsApp](https://wa.me/66815693445)으로 함께 상담할 수 있습니다. [부라파CC 비용 확인](/blog/burapha-cc-green-fee)과 [차량별 골프장 이동 요금](/blog/pattaya-golf-transfer-price)을 참고하고, 안내받은 이동 차량은 [TRider 예약 페이지](/booking?service=GOLF_TRANSFER&lang=ko)에서 예약하세요.

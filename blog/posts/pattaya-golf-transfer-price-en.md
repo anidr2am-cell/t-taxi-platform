@@ -62,9 +62,9 @@ This is a cost-sharing example, not a promise about vehicle capacity or luggage 
 
 ## Discuss private golf and transport together
 
-Send your preferred course, date, tee time, hotel, number of golfers and luggage through [WhatsApp](https://wa.me/66815693445). Buddy Golf can check tee-time availability for your own group of **at least two golfers** and discuss TRider pickup together.
+Send your preferred course, date, tee time, hotel, number of golfers and luggage through [WhatsApp](https://wa.me/66815693445). MoaMoa can check tee-time availability for your own group of **at least two golfers** and discuss TRider pickup together.
 
-If you have your own tee time and only need transport, use the TRider vehicle booking page below. The two-player minimum applies to Buddy Golf’s private round arrangements.
+If you have your own tee time and only need transport, use the TRider vehicle booking page below. The two-player minimum applies to MoaMoa’s private round arrangements.
 
 ## Check the details before booking
 

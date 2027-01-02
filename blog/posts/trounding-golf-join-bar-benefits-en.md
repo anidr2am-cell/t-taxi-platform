@@ -1,6 +1,6 @@
 ---
 title: "Pattaya golf pickup checklist: hotel, tee time and return"
-description: "Confirm where to meet your driver, when to leave the hotel and where to go after your round with Buddy Golf in Pattaya."
+description: "Confirm where to meet your driver, when to leave the hotel and where to go after your round with MoaMoa in Pattaya."
 slug: trounding-golf-join-bar-benefits-en
 lang: en
 category: golf
@@ -13,7 +13,7 @@ related:
   - burapha-cc-green-fee-en
 ---
 
-Buddy Golf arranges private golf in Pattaya for international visitors travelling with their own group of **at least two players**. Use [WhatsApp](https://wa.me/66815693445) to discuss the golf schedule and TRider vehicle transfers together. Use this checklist to confirm the details before booking.
+MoaMoa arranges private golf in Pattaya for international visitors travelling with their own group of **at least two players**. Use [WhatsApp](https://wa.me/66815693445) to discuss the golf schedule and TRider vehicle transfers together. Use this checklist to confirm the details before booking.
 
 ## Is the tee time also the pickup time?
 

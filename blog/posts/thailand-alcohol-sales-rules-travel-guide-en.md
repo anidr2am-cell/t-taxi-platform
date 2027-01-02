@@ -15,7 +15,7 @@ related:
   - pattaya-one-day-golf-en
 ---
 
-Checked 26 November 2026. All times are local to Thailand. This TRider and Buddy Golf guide helps you plan meals, golf and transport.
+Checked 26 November 2026. All times are local to Thailand. This TRider and MoaMoa guide helps you plan meals, golf and transport.
 
 ## Check the current rule, not an old afternoon timetable
 
@@ -27,7 +27,7 @@ Checked 26 November 2026. All times are local to Thailand. This TRider and Buddy
 
 For airport transfers, send BKK or DMK, the flight, Thai arrival date, hotel address, passengers and luggage. Give return-flight and hotel-pickup details separately. If you plan to drink, arrange transport rather than driving yourself. Read our [airport booking guide](/blog/thailand-airport-taxi-booking-guide-en) and [book a vehicle](https://trider.taxi/booking?lang=en) after reviewing its final quote.
 
-For Buddy Golf, send preferred dates, actual players, course and hotel, plus any airport or course transfers. International golf enquiries are for **private rounds with your own group of at least two actual players**. Course acceptance, tee time, price and inclusions need confirmation. Transport-only bookings have no two-golfer requirement, and a vehicle form does not confirm golf. [Ask about the whole itinerary on WhatsApp](https://wa.me/66815693445).
+For MoaMoa, send preferred dates, actual players, course and hotel, plus any airport or course transfers. International golf enquiries are for **private rounds with your own group of at least two actual players**. Course acceptance, tee time, price and inclusions need confirmation. Transport-only bookings have no two-golfer requirement, and a vehicle form does not confirm golf. [Ask about the whole itinerary on WhatsApp](https://wa.me/66815693445).
 
 The cover is an AI illustration with a Korean summary, not an official government poster or an actual venue photograph. Recheck official notices before travel.
 

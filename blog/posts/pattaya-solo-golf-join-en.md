@@ -1,6 +1,6 @@
 ---
 title: "Pattaya golf for two: how to request a private tee time"
-description: "Ask Buddy Golf about a two-player round in Pattaya, what to send before choosing a course and how to confirm who will play and who needs a ride."
+description: "Ask MoaMoa about a two-player round in Pattaya, what to send before choosing a course and how to confirm who will play and who needs a ride."
 slug: pattaya-solo-golf-join-en
 translationKey: pattaya-solo-golf-join
 lang: en
@@ -14,7 +14,7 @@ related:
   - trounding-golf-join-bar-benefits-en
 ---
 
-Planning a private golf round in Pattaya? International visitors can enquire with Buddy Golf for a round with their own group of **at least two golfers**. Share your dates, preferred course and hotel through [WhatsApp](https://wa.me/66815693445). You can discuss golf and TRider airport or course transfers in the same conversation.
+Planning a private golf round in Pattaya? International visitors can enquire with MoaMoa for a round with their own group of **at least two golfers**. Share your dates, preferred course and hotel through [WhatsApp](https://wa.me/66815693445). You can discuss golf and TRider airport or course transfers in the same conversation.
 
 ## Can a non-playing companion count as the second golfer?
 
@@ -34,9 +34,9 @@ If the club can offer only a shared start, ask for another time or course. [Comp
 
 ## Bring your own group of at least two golfers
 
-Count only the people who will play. Buddy Golf accepts private golf requests for international visitors with two or more golfers in their party. We check whether your preferred course can accommodate your party size and date, then confirm available tee times and prices. You can book a TRider transfer on its own under the regular vehicle booking terms.
+Count only the people who will play. MoaMoa accepts private golf requests for international visitors with two or more golfers in their party. We check whether your preferred course can accommodate your party size and date, then confirm available tee times and prices. You can book a TRider transfer on its own under the regular vehicle booking terms.
 
-## Discuss your golf plans with Buddy Golf
+## Discuss your golf plans with MoaMoa
 
 Through [WhatsApp](https://wa.me/66815693445), share your golf dates, player count and transport plans. Copy the short enquiry below and fill in what you know; write “not decided” where needed.
 
@@ -71,6 +71,6 @@ Once the playing arrangements are confirmed, check the pickup location and sched
 
 ## Book around your confirmed itinerary
 
-Read the [golf cost checklist](/blog/pattaya-golf-price-match-guarantee-en) and [Buddy Golf private trip checklist](/blog/trounding-golf-join-bar-benefits-en), then discuss golf and transport together through [WhatsApp](https://wa.me/66815693445). Start with your dates and number of golfers, then confirm the round and pickup arrangements before booking.
+Read the [golf cost checklist](/blog/pattaya-golf-price-match-guarantee-en) and [MoaMoa private trip checklist](/blog/trounding-golf-join-bar-benefits-en), then discuss golf and transport together through [WhatsApp](https://wa.me/66815693445). Start with your dates and number of golfers, then confirm the round and pickup arrangements before booking.
 
 You can book the agreed vehicle arrangements through the [TRider golf transfer booking page in English](/booking?service=GOLF_TRANSFER&lang=en), available 24 hours a day. Confirm the golf arrangements and vehicle quote before finalising your trip.
